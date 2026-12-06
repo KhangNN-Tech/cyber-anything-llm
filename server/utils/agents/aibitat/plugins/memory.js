@@ -1,9 +1,14 @@
-const { v4 } = require("uuid");
 const {
   getVectorDbClass,
   resolveProviderConnector,
 } = require("../../../helpers");
 const { Deduplicator } = require("../utils/dedupe");
+const {
+  recallWorkspaceKnowledge,
+} = require("../../../knowledgeMemory/recall");
+const {
+  submitRawInput,
+} = require("../../../knowledgeMemory/ingestionPipeline");
 
 const memory = {
   name: "rag-memory",
@@ -90,17 +95,30 @@ const memory = {
                   prompt: query,
                 });
               const vectorDB = getVectorDbClass();
-              const { contextTexts = [], sources = [] } =
-                await vectorDB.performSimilaritySearch({
-                  namespace: workspace.slug,
-                  input: query,
-                  LLMConnector,
-                  similarityThreshold: workspace?.similarityThreshold ?? 0.25,
-                  topN: workspace?.topN ?? 4,
-                  rerank: workspace?.vectorSearchMode === "rerank",
-                });
+              const [{ contextTexts = [], sources = [] }, kmRecall] =
+                await Promise.all([
+                  vectorDB.performSimilaritySearch({
+                    namespace: workspace.slug,
+                    input: query,
+                    LLMConnector,
+                    similarityThreshold: workspace?.similarityThreshold ?? 0.25,
+                    topN: workspace?.topN ?? 4,
+                    rerank: workspace?.vectorSearchMode === "rerank",
+                  }),
+                  recallWorkspaceKnowledge({ workspace, prompt: query }),
+                ]);
 
-              if (contextTexts.length === 0) {
+              const kmLines = [
+                ...(kmRecall.active || []).map(
+                  (m) => `[${m.publicId}] (${m.status || "UNSET"}) ${m.title}: ${m.content}`
+                ),
+                ...(kmRecall.associative || []).map(
+                  ({ material: m, relationType }) =>
+                    `[${m.publicId}] (${relationType}) ${m.title}: ${m.content}`
+                ),
+              ];
+
+              if (contextTexts.length === 0 && kmLines.length === 0) {
                 this.super.introspect(
                   `${this.caller}: I didn't find anything locally that would help answer this question.`
                 );
@@ -108,13 +126,22 @@ const memory = {
               }
 
               this.super.introspect(
-                `${this.caller}: Found ${contextTexts.length} additional piece of context to help answer this question.`
+                `${this.caller}: Found ${kmLines.length} Knowledge Memory items and ${contextTexts.length} document chunks.`
               );
 
-              this.super.addCitation?.(sources);
+              if (sources.length > 0) this.super.addCitation?.(sources);
 
-              let combinedText = "Additional context for query:\n";
-              for (const text of contextTexts) combinedText += text + "\n\n";
+              let combinedText = "";
+              if (kmLines.length > 0) {
+                combinedText +=
+                  "Workspace Knowledge Memory (STORED):\n" +
+                  kmLines.join("\n") +
+                  "\n\n";
+              }
+              if (contextTexts.length > 0) {
+                combinedText += "Additional document context for query:\n";
+                for (const text of contextTexts) combinedText += text + "\n\n";
+              }
               return combinedText;
             } catch (error) {
               this.super.handlerProps.log(
@@ -126,37 +153,22 @@ const memory = {
           store: async function (content = "") {
             try {
               const workspace = this.super.handlerProps.invocation.workspace;
-              const vectorDB = getVectorDbClass();
-              const { error } = await vectorDB.addDocumentToNamespace(
-                workspace.slug,
-                {
-                  docId: v4(),
-                  id: v4(),
-                  url: "file://embed-via-agent.txt",
-                  title: "agent-memory.txt",
-                  docAuthor: "@agent",
-                  description: "Unknown",
-                  docSource: "a text file stored by the workspace agent.",
-                  chunkSource: "",
-                  published: new Date().toLocaleString(),
-                  wordCount: content.split(" ").length,
-                  pageContent: content,
-                  token_count_estimate: 0,
-                },
-                null
-              );
+              const { rawInput, run } = await submitRawInput({
+                workspace,
+                user: null,
+                content,
+                triggerType: "agent_propose",
+              });
 
-              if (!!error)
-                return "The content was failed to be embedded properly.";
               this.super.introspect(
-                `${this.caller}: I saved the content to long-term memory in this workspaces vector database.`
+                `${this.caller}: Proposed new knowledge to Workspace Knowledge Memory (Raw Input #${rawInput.id}, Run #${run.id}).`
               );
-              return "The content given was successfully embedded. There is nothing else to do.";
+              return `Submitted to Workspace Knowledge Memory for analysis (Raw Input #${rawInput.id}, Run #${run.id}). Any conflicts with confirmed knowledge will be routed to the Review Queue.`;
             } catch (error) {
               this.super.handlerProps.log(
                 `memory.store raised an error. ${error.message}`
               );
-              return `Let the user know this action was not successful. An error was raised while storing data in the vector database. ${error.message}`;
+              return `Let the user know this action was not successful. An error was raised while proposing knowledge. ${error.message}`;
             }
           },
         });

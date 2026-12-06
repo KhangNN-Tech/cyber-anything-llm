@@ -538,6 +538,7 @@ model knowledge_materials {
   outgoingRelationships knowledge_relationships[] @relation("RelationshipFrom")
   incomingRelationships knowledge_relationships[] @relation("RelationshipTo")
   pendingActions        knowledge_pending_actions[]
+  revisions             knowledge_revisions[]
 
   @@index([workspaceId, status, archivedAt])
   @@index([workspaceId, createdAt])
@@ -615,4 +616,20 @@ model knowledge_pending_actions {
 
   @@index([workspaceId, status, createdAt])
   @@index([targetMaterialId])
+}
+
+model knowledge_revisions {
+  id              Int      @id @default(autoincrement())
+  materialId      Int      @map("material_id")
+  previousTitle   String   @map("previous_title")
+  previousContent String   @map("previous_content")
+  previousStatus  String?  @map("previous_status")
+  changeType      String   @default("correction") @map("change_type")
+  reason          String?
+  changedByUserId Int?     @map("changed_by_user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  material knowledge_materials @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@index([materialId, createdAt])
 }

@@ -77,6 +77,58 @@ const KnowledgeMemory = {
       .then((res) => res.json())
       .catch((e) => ({ error: e.message }));
   },
+
+  getMaterial: async function (slug, publicId) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/materials/${encodeURIComponent(publicId)}`,
+      {
+        method: "GET",
+        headers: baseHeaders(),
+      }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  updateMaterial: async function (slug, publicId, payload) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/materials/${encodeURIComponent(publicId)}`,
+      {
+        method: "PATCH",
+        headers: baseHeaders(),
+        body: JSON.stringify(payload),
+      }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  archiveMaterial: async function (slug, publicId) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/materials/${encodeURIComponent(publicId)}/archive`,
+      { method: "POST", headers: baseHeaders() }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  restoreMaterial: async function (slug, publicId) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/materials/${encodeURIComponent(publicId)}/restore`,
+      { method: "POST", headers: baseHeaders() }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  permanentDeleteMaterial: async function (slug, publicId) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/materials/${encodeURIComponent(publicId)}/permanent`,
+      { method: "DELETE", headers: baseHeaders() }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
 };
 
 export default KnowledgeMemory;

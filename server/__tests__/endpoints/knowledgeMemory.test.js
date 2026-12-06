@@ -641,4 +641,143 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     });
     expect(skippedPrompt).not.toContain(cloudMat.publicId);
   });
+
+  it("supports manual Correction (with Revision), Evolution (with SUPERSEDES), Archive/Restore, Permanent Delete, and RBAC", async () => {
+    const mat = await mockTestPrisma.knowledge_materials.create({
+      data: {
+        publicId: "MAT-LIFE0001",
+        workspaceId: wsA.id,
+        title: "Concurrency Limit",
+        content: "Supports 500 concurrent users.",
+        normalizedContent: "concurrency limit supports 500 concurrent users",
+        kind: "fact",
+        status: "CONFIRMED",
+      },
+    });
+
+    // Multi-user RBAC blocks default user from editing CONFIRMED Material
+    mockIsMultiUser = true;
+    mockCurrentUser = { id: 42, role: "default" };
+    const blocked = await request(
+      app,
+      "PATCH",
+      `/workspaces/${wsA.slug}/knowledge/materials/${mat.publicId}`,
+      { mode: "correction", content: "Supports 5000 concurrent users." }
+    );
+    expect(blocked.status).toBe(403);
+
+    // Admin performs Correction (in-place + Revision)
+    mockCurrentUser = { id: 1, role: "admin" };
+    const corrRes = await request(
+      app,
+      "PATCH",
+      `/workspaces/${wsA.slug}/knowledge/materials/${mat.publicId}`,
+      {
+        mode: "correction",
+        content: "Supports 5000 concurrent users.",
+        reason: "Fixed typo 500 -> 5000",
+      }
+    );
+    expect(corrRes.status).toBe(200);
+    expect(corrRes.body.material.publicId).toBe("MAT-LIFE0001");
+    expect(corrRes.body.material.content).toBe("Supports 5000 concurrent users.");
+
+    const detailRes = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/materials/${mat.publicId}`
+    );
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.material.revisions).toHaveLength(1);
+    expect(detailRes.body.material.revisions[0].previousContent).toBe(
+      "Supports 500 concurrent users."
+    );
+
+    // Admin performs Evolution (new Material + SUPERSEDES)
+    const evoRes = await request(
+      app,
+      "PATCH",
+      `/workspaces/${wsA.slug}/knowledge/materials/${mat.publicId}`,
+      {
+        mode: "evolution",
+        title: "Concurrency Limit v2",
+        content: "Clustered architecture now supports 50,000 concurrent users.",
+        reason: "Migrated to horizontal cluster",
+      }
+    );
+    expect(evoRes.status).toBe(200);
+    const successorPublicId = evoRes.body.material.publicId;
+    expect(successorPublicId).not.toBe("MAT-LIFE0001");
+
+    const oldAfterEvo = await mockTestPrisma.knowledge_materials.findUnique({
+      where: { publicId: "MAT-LIFE0001" },
+    });
+    expect(oldAfterEvo.status).toBe("SUPERSEDED");
+
+    // Archive & Restore & Permanent Delete
+    const archRes = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/materials/${successorPublicId}/archive`
+    );
+    expect(archRes.status).toBe(200);
+    expect(archRes.body.material.archivedAt).not.toBeNull();
+
+    const restoreRes = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/materials/${successorPublicId}/restore`
+    );
+    expect(restoreRes.status).toBe(200);
+    expect(restoreRes.body.material.archivedAt).toBeNull();
+
+    const delRes = await request(
+      app,
+      "DELETE",
+      `/workspaces/${wsA.slug}/knowledge/materials/${successorPublicId}/permanent`
+    );
+    expect(delRes.status).toBe(200);
+    const gone = await mockTestPrisma.knowledge_materials.findUnique({
+      where: { publicId: successorPublicId },
+    });
+    expect(gone).toBeNull();
+  });
+
+  it("upgrades @agent rag-memory plugin to search Knowledge Memory and store via agent_propose instead of dumping agent-memory.txt", async () => {
+    const { memory } = require("../../utils/agents/aibitat/plugins/memory");
+    let registeredFn = null;
+    const fakeAibitat = {
+      handlerProps: {
+        invocation: { workspace: wsA },
+        log: jest.fn(),
+      },
+      introspect: jest.fn(),
+      addCitation: jest.fn(),
+      function: (def) => {
+        registeredFn = def;
+      },
+    };
+    memory.plugin().setup(fakeAibitat);
+    expect(registeredFn).toBeDefined();
+
+    // Store via @agent must create a Raw Input (triggerType: agent_propose), NOT write to wsA.slug RAG namespace
+    const storeMsg = await registeredFn.handler({
+      action: "store",
+      content: "Agent observed that Redis cache TTL should be 300s.",
+    });
+    expect(storeMsg).toMatch(/Knowledge Memory/i);
+    expect(vectorStore.has(wsA.slug)).toBe(false);
+
+    const rawInputs = await mockTestPrisma.knowledge_raw_inputs.findMany({
+      where: { workspaceId: wsA.id, triggerType: "agent_propose" },
+    });
+    expect(rawInputs.length).toBeGreaterThanOrEqual(1);
+
+    // Search via @agent should return Knowledge Memory Materials
+    const searchMsg = await registeredFn.handler({
+      action: "search",
+      content: "What storage engine do we use?",
+    });
+    expect(searchMsg).toContain("Cloud Storage Engine");
+  });
 });
