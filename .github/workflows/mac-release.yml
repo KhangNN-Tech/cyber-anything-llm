@@ -45,6 +45,8 @@ jobs:
       - name: Build macOS Runtime Archive & latest.json
         env:
           GITHUB_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: |
           chmod +x scripts/build-mac-runtime.sh scripts/build-mac-dmg.sh
           ./scripts/build-mac-runtime.sh "${{ steps.meta.outputs.version }}"
