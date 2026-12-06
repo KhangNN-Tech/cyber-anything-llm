@@ -277,6 +277,35 @@ const Workspace = {
       .catch(() => null);
     return capabilities ?? { reasoning: "unknown", reasoningOptions: [] };
   },
+  agentCliStatus: async function (slug = "") {
+    if (!slug) return { active: false, status: "not_applicable" };
+    return await fetch(`${API_BASE}/workspace/${slug}/agent-cli/status`, {
+      headers: baseHeaders(),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(res.statusText);
+        return res.json();
+      })
+      .catch(() => ({ active: false, status: "not_applicable" }));
+  },
+  warmUpAgentCli: async function (slug = "") {
+    if (!slug) return { active: false, status: "not_applicable" };
+    return await fetch(`${API_BASE}/workspace/${slug}/agent-cli/warm-up`, {
+      method: "POST",
+      headers: baseHeaders(),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(res.statusText);
+        return res.json();
+      })
+      .catch((e) => ({
+        active: true,
+        status: "error",
+        warm: false,
+        warming: false,
+        error: e?.message || "Failed to warm up Agent CLI",
+      }));
+  },
   delete: async function (slug) {
     const result = await fetch(`${API_BASE}/workspace/${slug}`, {
       method: "DELETE",

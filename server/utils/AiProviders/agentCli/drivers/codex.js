@@ -49,6 +49,35 @@ class CodexCliDriver {
     };
   }
 
+  getReadinessStatus({ cliPath = null } = {}) {
+    const resolvedPath = this.detectPath(cliPath);
+    if (!resolvedPath) {
+      return {
+        cliType: this.id,
+        installed: false,
+        warm: false,
+        warming: false,
+        busy: false,
+        status: "offline",
+        error:
+          "OpenAI Codex CLI (codex) not found. Install `@openai/codex` or configure its binary path.",
+      };
+    }
+    return {
+      cliType: this.id,
+      installed: true,
+      warm: true,
+      warming: false,
+      busy: false,
+      status: "ready",
+      error: null,
+    };
+  }
+
+  async warmUp({ cliPath = null } = {}) {
+    return this.getReadinessStatus({ cliPath });
+  }
+
   async listModels(customPath = null) {
     const cliPath = this.detectPath(customPath);
     if (!cliPath) {

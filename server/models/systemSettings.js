@@ -664,6 +664,7 @@ const SystemSettings = {
           "3"
         )) || 3
       ),
+      AgentCliModels: await this.getAgentCliModelsMap(),
     };
   },
 
@@ -1184,6 +1185,56 @@ const SystemSettings = {
       // if the no login redirect is not a valid URL or is not set, return null
       return null;
     },
+  },
+
+  /**
+   * Returns saved Agent CLI models map keyed by CLI type (`agy`, `codex`, ...).
+   * @returns {Promise<Record<string, { models: Array<{id: string, name?: string}>, cliPath: string|null, updatedAt?: string }>>}
+   */
+  getAgentCliModelsMap: async function () {
+    try {
+      const setting = await this.get({ label: "agent_cli_models" });
+      const parsed = safeJsonParse(setting?.value, {});
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch (error) {
+      console.error(error.message);
+      return {};
+    }
+  },
+
+  /**
+   * Persists discovered Agent CLI models for a CLI type into system settings.
+   * @param {string} cliType
+   * @param {Array<{id: string, name?: string}>} models
+   * @param {string|null} cliPath
+   * @returns {Promise<boolean>}
+   */
+  saveAgentCliModels: async function (cliType, models = [], cliPath = null) {
+    try {
+      const key = String(cliType || "agy")
+        .toLowerCase()
+        .trim();
+      if (!key || !Array.isArray(models)) return false;
+      const existing = await this.getAgentCliModelsMap();
+      const normalizedPath = cliPath ? String(cliPath).trim() || null : null;
+      const updated = {
+        ...existing,
+        [key]: {
+          models,
+          cliPath: normalizedPath,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+      const { success } = await this._updateSettings({
+        agent_cli_models: JSON.stringify(updated),
+      });
+      return success;
+    } catch (error) {
+      console.error("FAILED TO SAVE AGENT CLI MODELS", error.message);
+      return false;
+    }
   },
 };
 

@@ -1,10 +1,6 @@
 const os = require("os");
 const { spawn } = require("child_process");
-const {
-  detectBinaryPath,
-  runExecFile,
-  supportsEffortFlag,
-} = require("./base");
+const { detectBinaryPath, runExecFile, supportsEffortFlag } = require("./base");
 
 /**
  * Persistent warm session for Antigravity CLI (`agy`) using NDJSON stream-json protocol.
@@ -54,6 +50,8 @@ class PersistentAgySession {
       stdio: ["pipe", "pipe", "pipe"],
       env: process.env,
     });
+
+    this.process.stdin.on("error", () => this.#handleEOF());
 
     this.process.stdout.setEncoding("utf8");
     this.process.stdout.on("data", (chunk) => this.#handleStdoutChunk(chunk));
@@ -190,6 +188,11 @@ class AgyCliDriver {
     this.binaryName = "agy";
     this.persistentSession = null;
     this.turnQueue = Promise.resolve();
+    this.isTurnInFlight = false;
+    this.warmingKey = null;
+    this.warmingPromise = null;
+    this.lastWarmError = null;
+    this.lastWarmErrorKey = null;
   }
 
   detectPath(customPath = null) {
@@ -264,6 +267,201 @@ class AgyCliDriver {
     return { models, error: null };
   }
 
+  #buildSessionKey({ cliPath, model = null, effort = "auto" }) {
+    const workingDirectory = os.tmpdir();
+    const rawModel =
+      String(model || "")
+        .trim()
+        .split(/\s+/)[0] || "";
+    const cleanModel = rawModel.toLowerCase() === "default" ? "" : rawModel;
+    const normalizedEffort =
+      String(effort || "auto")
+        .toLowerCase()
+        .trim() || "auto";
+    return {
+      workingDirectory,
+      cleanModel,
+      effort: normalizedEffort,
+      key: JSON.stringify({
+        cliPath,
+        model: cleanModel,
+        effort: normalizedEffort,
+        workingDirectory,
+      }),
+    };
+  }
+
+  /**
+   * Returns current readiness status of the Antigravity CLI session without
+   * spawning any subprocesses.
+   */
+  getReadinessStatus({ model = null, effort = "auto", cliPath = null } = {}) {
+    const resolvedPath = this.detectPath(cliPath);
+    if (!resolvedPath) {
+      return {
+        cliType: this.id,
+        installed: false,
+        warm: false,
+        warming: false,
+        busy: false,
+        status: "offline",
+        error:
+          "Antigravity CLI (agy) not found. Please install `agy` or set AGENT_CLI_PATH.",
+      };
+    }
+
+    const { key } = this.#buildSessionKey({
+      cliPath: resolvedPath,
+      model,
+      effort,
+    });
+
+    if (
+      this.persistentSession &&
+      this.persistentSession.key === key &&
+      this.persistentSession.isAlive &&
+      this.persistentSession.isInitialized
+    ) {
+      return {
+        cliType: this.id,
+        installed: true,
+        warm: true,
+        warming: false,
+        busy: this.isTurnInFlight,
+        status: "ready",
+        error: null,
+      };
+    }
+
+    if (this.warmingKey === key && this.warmingPromise) {
+      return {
+        cliType: this.id,
+        installed: true,
+        warm: false,
+        warming: true,
+        busy: this.isTurnInFlight,
+        status: "warming",
+        error: null,
+      };
+    }
+
+    if (this.isTurnInFlight) {
+      return {
+        cliType: this.id,
+        installed: true,
+        warm: false,
+        warming: true,
+        busy: true,
+        status: "warming",
+        error: null,
+      };
+    }
+
+    if (this.lastWarmError && this.lastWarmErrorKey === key) {
+      return {
+        cliType: this.id,
+        installed: true,
+        warm: false,
+        warming: false,
+        busy: false,
+        status: "error",
+        error: this.lastWarmError,
+      };
+    }
+
+    return {
+      cliType: this.id,
+      installed: true,
+      warm: false,
+      warming: false,
+      busy: false,
+      status: "idle",
+      error: null,
+    };
+  }
+
+  /**
+   * Pre-warms a persistent `agy` stream-json session so first chat turns
+   * avoid cold-start initialization errors and latency.
+   */
+  async warmUp({
+    model = null,
+    effort = "auto",
+    cliPath = null,
+    timeoutSeconds = 45,
+  } = {}) {
+    const resolvedPath = this.detectPath(cliPath);
+    if (!resolvedPath) {
+      const error =
+        "Antigravity CLI (agy) not found. Please install `agy` or set AGENT_CLI_PATH.";
+      return {
+        cliType: this.id,
+        installed: false,
+        warm: false,
+        warming: false,
+        busy: false,
+        status: "offline",
+        error,
+      };
+    }
+
+    const { key } = this.#buildSessionKey({
+      cliPath: resolvedPath,
+      model,
+      effort,
+    });
+
+    if (
+      this.persistentSession &&
+      this.persistentSession.key === key &&
+      this.persistentSession.isAlive &&
+      this.persistentSession.isInitialized
+    ) {
+      this.lastWarmError = null;
+      this.lastWarmErrorKey = null;
+      return this.getReadinessStatus({ model, effort, cliPath });
+    }
+
+    if (this.warmingKey === key && this.warmingPromise) {
+      return await this.warmingPromise;
+    }
+
+    if (this.isTurnInFlight) {
+      return this.getReadinessStatus({ model, effort, cliPath });
+    }
+
+    const runWarm = async () => {
+      if (this.isTurnInFlight) {
+        return this.getReadinessStatus({ model, effort, cliPath });
+      }
+      try {
+        this.lastWarmError = null;
+        this.lastWarmErrorKey = null;
+        await this.#ensureSession({
+          cliPath: resolvedPath,
+          model,
+          effort,
+          timeoutSeconds: Math.max(15, Number(timeoutSeconds) || 45),
+        });
+      } catch (err) {
+        this.lastWarmError = err?.message || "Failed to initialize agy CLI.";
+        this.lastWarmErrorKey = key;
+      } finally {
+        if (this.warmingKey === key) {
+          this.warmingKey = null;
+          this.warmingPromise = null;
+        }
+      }
+      return this.getReadinessStatus({ model, effort, cliPath });
+    };
+
+    this.warmingKey = key;
+    const next = this.turnQueue.then(runWarm, runWarm);
+    this.turnQueue = next.catch(() => {});
+    this.warmingPromise = next;
+    return await next;
+  }
+
   #invalidateSession(session) {
     if (this.persistentSession === session) {
       this.persistentSession = null;
@@ -272,15 +470,12 @@ class AgyCliDriver {
   }
 
   async #ensureSession({ cliPath, model, effort, timeoutSeconds, signal }) {
-    const workingDirectory = os.tmpdir();
-    const rawModel = String(model || "").trim().split(/\s+/)[0] || "";
-    const cleanModel = rawModel.toLowerCase() === "default" ? "" : rawModel;
-    const key = JSON.stringify({
-      cliPath,
-      model: cleanModel,
-      effort: effort || "auto",
+    const {
       workingDirectory,
-    });
+      cleanModel,
+      effort: normalizedEffort,
+      key,
+    } = this.#buildSessionKey({ cliPath, model, effort });
 
     if (
       this.persistentSession &&
@@ -299,7 +494,7 @@ class AgyCliDriver {
     const session = new PersistentAgySession({
       cliPath,
       model: cleanModel,
-      effort: effort || "auto",
+      effort: normalizedEffort,
       workingDirectory,
     });
     this.persistentSession = session;
@@ -312,6 +507,7 @@ class AgyCliDriver {
     const onAbort = () => this.#invalidateSession(session);
     signal?.addEventListener("abort", onAbort, { once: true });
 
+    let initError = null;
     try {
       while (true) {
         const rawLine = await session.nextLine();
@@ -323,7 +519,20 @@ class AgyCliDriver {
           if (evt.event === "init") {
             session.isInitialized = true;
             session.conversationId = evt.conversation_id || null;
+            this.lastWarmError = null;
+            this.lastWarmErrorKey = null;
             return session;
+          }
+          if (
+            evt.event === "result" &&
+            evt.result &&
+            (String(evt.result.status || "").toUpperCase() === "ERROR" ||
+              evt.result.error)
+          ) {
+            initError =
+              evt.result.error ||
+              "Failed to initialize Antigravity CLI session.";
+            break;
           }
         } catch {}
       }
@@ -332,7 +541,12 @@ class AgyCliDriver {
       signal?.removeEventListener("abort", onAbort);
     }
 
-    const errDetails = session.recentStderr();
+    if (signal?.aborted) {
+      this.#invalidateSession(session);
+      throw new Error("Request aborted.");
+    }
+
+    const errDetails = initError || session.recentStderr();
     this.#invalidateSession(session);
     throw classifyAgyError(
       errDetails || "Failed to initialize Antigravity CLI session.",
@@ -354,103 +568,108 @@ class AgyCliDriver {
     signal = null,
   }) {
     const run = async () => {
-      const resolvedPath = this.detectPath(cliPath);
-      if (!resolvedPath) {
-        throw new Error(
-          "Antigravity CLI (agy) not found. Please install `agy` or set AGENT_CLI_PATH."
-        );
-      }
-
-      const effectiveTimeout = Math.max(15, Number(timeoutSeconds) || 120);
-      const session = await this.#ensureSession({
-        cliPath: resolvedPath,
-        model,
-        effort,
-        timeoutSeconds: effectiveTimeout,
-        signal,
-      });
-
-      const watchdog = setTimeout(() => {
-        this.#invalidateSession(session);
-      }, effectiveTimeout * 1000);
-
-      const onAbort = () => this.#invalidateSession(session);
-      signal?.addEventListener("abort", onAbort, { once: true });
-
+      this.isTurnInFlight = true;
       try {
-        session.sendUserMessage(prompt);
+        const resolvedPath = this.detectPath(cliPath);
+        if (!resolvedPath) {
+          throw new Error(
+            "Antigravity CLI (agy) not found. Please install `agy` or set AGENT_CLI_PATH."
+          );
+        }
 
-        let streamedText = "";
-        while (true) {
-          const rawLine = await session.nextLine();
-          if (rawLine === null) break;
+        const effectiveTimeout = Math.max(15, Number(timeoutSeconds) || 120);
+        const session = await this.#ensureSession({
+          cliPath: resolvedPath,
+          model,
+          effort,
+          timeoutSeconds: effectiveTimeout,
+          signal,
+        });
+
+        const watchdog = setTimeout(() => {
+          this.#invalidateSession(session);
+        }, effectiveTimeout * 1000);
+
+        const onAbort = () => this.#invalidateSession(session);
+        signal?.addEventListener("abort", onAbort, { once: true });
+
+        try {
+          session.sendUserMessage(prompt);
+
+          let streamedText = "";
+          while (true) {
+            const rawLine = await session.nextLine();
+            if (rawLine === null) break;
+            if (signal?.aborted) {
+              this.#invalidateSession(session);
+              throw new Error("Request aborted.");
+            }
+
+            const trimmed = rawLine.trim();
+            if (!trimmed.startsWith("{")) continue;
+
+            let evt;
+            try {
+              evt = JSON.parse(trimmed);
+            } catch {
+              continue;
+            }
+
+            if (evt.event === "step_update" && evt.step_update) {
+              const step = evt.step_update;
+              if (step.thinking_delta && onDelta) {
+                onDelta({ type: "thinking", content: step.thinking_delta });
+              }
+              if (step.text_delta) {
+                streamedText += step.text_delta;
+                if (onDelta) {
+                  onDelta({ type: "text", content: step.text_delta });
+                }
+              }
+            } else if (evt.event === "result" && evt.result) {
+              const res = evt.result;
+              if (
+                String(res.status || "").toUpperCase() === "ERROR" ||
+                res.error
+              ) {
+                throw classifyAgyError(
+                  res.error || "Unknown error",
+                  effectiveTimeout
+                );
+              }
+              if (res.finished_reason === "print_timeout") {
+                throw new Error(
+                  `Antigravity CLI timed out after ${effectiveTimeout}s.`
+                );
+              }
+
+              const finalText = res.response || streamedText || "";
+              return {
+                text: finalText,
+                streamed: streamedText.length > 0,
+                usage: {
+                  prompt_tokens: res.usage?.input_tokens || 0,
+                  completion_tokens: res.usage?.output_tokens || 0,
+                },
+              };
+            }
+          }
+
           if (signal?.aborted) {
-            this.#invalidateSession(session);
             throw new Error("Request aborted.");
           }
-
-          const trimmed = rawLine.trim();
-          if (!trimmed.startsWith("{")) continue;
-
-          let evt;
-          try {
-            evt = JSON.parse(trimmed);
-          } catch {
-            continue;
-          }
-
-          if (evt.event === "step_update" && evt.step_update) {
-            const step = evt.step_update;
-            if (step.thinking_delta && onDelta) {
-              onDelta({ type: "thinking", content: step.thinking_delta });
-            }
-            if (step.text_delta) {
-              streamedText += step.text_delta;
-              if (onDelta) {
-                onDelta({ type: "text", content: step.text_delta });
-              }
-            }
-          } else if (evt.event === "result" && evt.result) {
-            const res = evt.result;
-            if (
-              String(res.status || "").toUpperCase() === "ERROR" ||
-              res.error
-            ) {
-              throw classifyAgyError(
-                res.error || "Unknown error",
-                effectiveTimeout
-              );
-            }
-            if (res.finished_reason === "print_timeout") {
-              throw new Error(
-                `Antigravity CLI timed out after ${effectiveTimeout}s.`
-              );
-            }
-
-            const finalText = res.response || streamedText || "";
-            return {
-              text: finalText,
-              streamed: streamedText.length > 0,
-              usage: {
-                prompt_tokens: res.usage?.input_tokens || 0,
-                completion_tokens: res.usage?.output_tokens || 0,
-              },
-            };
-          }
+          const errDetails = session.recentStderr();
+          this.#invalidateSession(session);
+          throw classifyAgyError(
+            errDetails || "Antigravity CLI process exited unexpectedly.",
+            effectiveTimeout
+          );
+        } finally {
+          clearTimeout(watchdog);
+          signal?.removeEventListener("abort", onAbort);
         }
-
-        if (signal?.aborted) {
-          throw new Error("Request aborted.");
-        }
-        const errDetails = session.recentStderr();
-        this.#invalidateSession(session);
-        throw classifyAgyError(
-          errDetails || "Antigravity CLI process exited unexpectedly.",
-          effectiveTimeout
-        );
       } finally {
-        clearTimeout(watchdog);
-        signal?.removeEventListener("abort", onAbort);
+        this.isTurnInFlight = false;
       }
     };
 

@@ -47,6 +47,28 @@ const {
   workspaceDeletionProtection,
 } = require("../utils/middleware/workspaceDeletionProtection");
 
+function resolveWorkspaceAgentCliConfig(workspace) {
+  const effectiveProvider =
+    workspace?.chatProvider || process.env.LLM_PROVIDER || null;
+  if (usesModelRouter(workspace) || effectiveProvider !== "agent-cli") {
+    return null;
+  }
+  const { getCliDriver } = require("../utils/AiProviders/agentCli/drivers");
+  const cliType = (process.env.AGENT_CLI_TYPE || "agy").toLowerCase().trim();
+  const cliPath = process.env.AGENT_CLI_PATH || null;
+  const effort = (process.env.AGENT_CLI_EFFORT || "auto").toLowerCase().trim();
+  const model = workspace?.chatModel || process.env.AGENT_CLI_MODEL_PREF || "";
+  const timeoutSeconds = Number(process.env.AGENT_CLI_TIMEOUT_SECONDS) || 120;
+  return {
+    driver: getCliDriver(cliType),
+    cliType,
+    cliPath,
+    effort,
+    model,
+    timeoutSeconds,
+  };
+}
+
 function workspaceEndpoints(app) {
   if (!app) return;
   const responseCache = new Map();
@@ -442,6 +464,79 @@ function workspaceEndpoints(app) {
         console.error(e.message, e);
         return response.status(200).json({
           capabilities: { reasoning: "unknown", reasoningOptions: [] },
+        });
+      }
+    }
+  );
+
+  app.get(
+    "/workspace/:slug/agent-cli/status",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (_request, response) => {
+      try {
+        const config = resolveWorkspaceAgentCliConfig(
+          response.locals.workspace
+        );
+        if (!config) {
+          return response
+            .status(200)
+            .json({ active: false, status: "not_applicable" });
+        }
+        const status = config.driver.getReadinessStatus({
+          model: config.model,
+          effort: config.effort,
+          cliPath: config.cliPath,
+        });
+        return response.status(200).json({
+          active: true,
+          model: config.model || "default",
+          ...status,
+        });
+      } catch (e) {
+        console.error(e.message, e);
+        return response.status(200).json({
+          active: true,
+          status: "error",
+          warm: false,
+          warming: false,
+          error: e.message,
+        });
+      }
+    }
+  );
+
+  app.post(
+    "/workspace/:slug/agent-cli/warm-up",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (_request, response) => {
+      try {
+        const config = resolveWorkspaceAgentCliConfig(
+          response.locals.workspace
+        );
+        if (!config) {
+          return response
+            .status(200)
+            .json({ active: false, status: "not_applicable" });
+        }
+        const status = await config.driver.warmUp({
+          model: config.model,
+          effort: config.effort,
+          cliPath: config.cliPath,
+          timeoutSeconds: Math.min(45, Math.max(15, config.timeoutSeconds)),
+        });
+        return response.status(200).json({
+          active: true,
+          model: config.model || "default",
+          ...status,
+        });
+      } catch (e) {
+        console.error(e.message, e);
+        return response.status(200).json({
+          active: true,
+          status: "error",
+          warm: false,
+          warming: false,
+          error: e.message,
         });
       }
     }

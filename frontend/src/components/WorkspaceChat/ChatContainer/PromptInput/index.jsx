@@ -7,6 +7,7 @@ import { Tooltip } from "react-tooltip";
 import AttachmentManager from "./Attachments";
 import AttachItem from "./AttachItem";
 import ReasoningEffortButton from "./ReasoningEffortButton";
+import AgentCliStatusBadge from "./AgentCliStatusBadge";
 import WorkspaceModelPicker from "../WorkspaceModelPicker";
 import {
   ATTACHMENTS_PROCESSED_EVENT,
@@ -410,6 +411,9 @@ export default function PromptInput({
                   />
                 </div>
                 <div className="flex gap-x-2 items-center">
+                  <AgentCliStatusBadge
+                    workspaceSlug={workspaceSlug ?? workspace?.slug}
+                  />
                   <WorkspaceModelPicker
                     workspaceSlug={workspaceSlug ?? workspace?.slug}
                     centered={centered}

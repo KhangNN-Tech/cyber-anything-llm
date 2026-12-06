@@ -1773,10 +1773,40 @@ async function getOpenRouterImageModels() {
 async function getAgentCliModels(basePath = null, options = {}) {
   try {
     const { getCliDriver } = require("../AiProviders/agentCli/drivers");
-    const cliType = options?.cliType || process.env.AGENT_CLI_TYPE || "agy";
-    const cliPath = basePath || process.env.AGENT_CLI_PATH || null;
+    const { SystemSettings } = require("../../models/systemSettings");
+    const cliType = String(
+      options?.cliType || process.env.AGENT_CLI_TYPE || "agy"
+    )
+      .toLowerCase()
+      .trim();
+    const rawCliPath = basePath || process.env.AGENT_CLI_PATH || null;
+    const cliPath = rawCliPath ? String(rawCliPath).trim() || null : null;
+    const forceRefresh = Boolean(options?.refresh);
+
+    const savedMap = await SystemSettings.getAgentCliModelsMap();
+    const cachedEntry = savedMap?.[cliType];
+    const cachedModels = Array.isArray(cachedEntry?.models)
+      ? cachedEntry.models
+      : [];
+    const cachedCliPath = cachedEntry?.cliPath
+      ? String(cachedEntry.cliPath).trim() || null
+      : null;
+    const samePath = cachedCliPath === cliPath;
+
+    if (!forceRefresh && cachedModels.length > 0 && samePath) {
+      return { models: cachedModels, error: null };
+    }
+
     const driver = getCliDriver(cliType);
-    return await driver.listModels(cliPath);
+    const result = await driver.listModels(cliPath);
+    if (
+      !result?.error &&
+      Array.isArray(result?.models) &&
+      result.models.length > 0
+    ) {
+      await SystemSettings.saveAgentCliModels(cliType, result.models, cliPath);
+    }
+    return result;
   } catch (error) {
     console.error("AgentCli:listModels", error.message);
     return { models: [], error: error.message };

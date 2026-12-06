@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import System from "@/models/system";
 import {
@@ -7,6 +7,20 @@ import {
   ArrowsClockwise,
   Terminal,
 } from "@phosphor-icons/react";
+
+function normalizeCliPath(value) {
+  return value ? String(value).trim() : "";
+}
+
+function getCachedModels(cacheMap, targetCliType, targetCliPath) {
+  const entry = cacheMap?.[targetCliType];
+  if (!entry || !Array.isArray(entry.models) || entry.models.length === 0) {
+    return null;
+  }
+  return normalizeCliPath(entry.cliPath) === normalizeCliPath(targetCliPath)
+    ? entry.models
+    : null;
+}
 
 export default function AgentCliOptions({ settings }) {
   const { t } = useTranslation();
@@ -34,8 +48,11 @@ export default function AgentCliOptions({ settings }) {
     { value: "xhigh", label: t("llm.providers.agent_cli.effort_xhigh") },
     { value: "max", label: t("llm.providers.agent_cli.effort_max") },
   ];
-  const [cliType, setCliType] = useState(settings?.AgentCliType || "agy");
-  const [cliPath, setCliPath] = useState(settings?.AgentCliPath || "");
+  const initialCliType = settings?.AgentCliType || "agy";
+  const initialCliPath = settings?.AgentCliPath || "";
+
+  const [cliType, setCliType] = useState(initialCliType);
+  const [cliPath, setCliPath] = useState(initialCliPath);
   const [selectedModel, setSelectedModel] = useState(
     settings?.AgentCliModelPref || ""
   );
@@ -45,19 +62,32 @@ export default function AgentCliOptions({ settings }) {
   const [detectedAgents, setDetectedAgents] = useState({});
   const [detecting, setDetecting] = useState(false);
 
-  const [models, setModels] = useState([]);
+  const modelsCacheRef = useRef(settings?.AgentCliModels || {});
+  const lastCheckedPathRef = useRef(initialCliPath);
+  const fetchRequestIdRef = useRef(0);
+  const cliPathRef = useRef(cliPath);
+  cliPathRef.current = cliPath;
+
+  const [models, setModels] = useState(
+    () =>
+      getCachedModels(
+        settings?.AgentCliModels,
+        initialCliType,
+        initialCliPath
+      ) || []
+  );
   const [loadingModels, setLoadingModels] = useState(false);
   const [modelError, setModelError] = useState(null);
 
   const runDetection = useCallback(
-    async (customPathOverride = null) => {
+    async (targetCliType = cliType, customPathOverride = null) => {
       setDetecting(true);
       try {
         const customPaths = {};
-        if (customPathOverride) {
-          customPaths[cliType] = customPathOverride;
-        } else if (cliPath) {
-          customPaths[cliType] = cliPath;
+        const effectivePath =
+          customPathOverride !== null ? customPathOverride : cliPathRef.current;
+        if (effectivePath) {
+          customPaths[targetCliType] = effectivePath;
         }
         const { agents = [] } = await System.detectAgentClis(customPaths);
         const map = {};
@@ -71,11 +101,16 @@ export default function AgentCliOptions({ settings }) {
         setDetecting(false);
       }
     },
-    [cliType, cliPath]
+    [cliType]
   );
 
   const fetchModels = useCallback(
-    async (targetCliType = cliType, targetCliPath = cliPath) => {
+    async (
+      targetCliType = cliType,
+      targetCliPath = cliPathRef.current,
+      { refresh = false } = {}
+    ) => {
+      const requestId = ++fetchRequestIdRef.current;
       setLoadingModels(true);
       setModelError(null);
       try {
@@ -84,29 +119,53 @@ export default function AgentCliOptions({ settings }) {
           null,
           targetCliPath || null,
           20000,
-          { cliType: targetCliType }
+          { cliType: targetCliType, refresh }
         );
+        if (requestId !== fetchRequestIdRef.current) return;
+        if (!error && fetched.length > 0) {
+          modelsCacheRef.current = {
+            ...modelsCacheRef.current,
+            [targetCliType]: {
+              models: fetched,
+              cliPath: normalizeCliPath(targetCliPath) || null,
+            },
+          };
+        }
         setModels(fetched);
         if (error) setModelError(error);
       } catch (e) {
+        if (requestId !== fetchRequestIdRef.current) return;
         setModelError(
           e?.message || t("llm.providers.agent_cli.load_models_error")
         );
         setModels([]);
       } finally {
-        setLoadingModels(false);
+        if (requestId === fetchRequestIdRef.current) {
+          setLoadingModels(false);
+        }
       }
     },
-    [cliType, cliPath, t]
+    [cliType, t]
   );
 
   useEffect(() => {
-    runDetection();
-  }, [runDetection]);
+    runDetection(initialCliType, initialCliPath);
+  }, []);
 
   useEffect(() => {
-    fetchModels(cliType, cliPath);
-  }, [cliType, cliPath, fetchModels]);
+    const cached = getCachedModels(
+      modelsCacheRef.current,
+      cliType,
+      cliPathRef.current
+    );
+    if (cached) {
+      setModels(cached);
+      setModelError(null);
+      setLoadingModels(false);
+      return;
+    }
+    fetchModels(cliType, cliPathRef.current, { refresh: false });
+  }, [cliType, fetchModels]);
 
   const activeDetection = detectedAgents[cliType];
   const activeAgentMeta =
@@ -124,8 +183,8 @@ export default function AgentCliOptions({ settings }) {
           <button
             type="button"
             onClick={() => {
-              runDetection();
-              fetchModels(cliType, cliPath);
+              runDetection(cliType, cliPath);
+              fetchModels(cliType, cliPath, { refresh: true });
             }}
             disabled={detecting}
             className="text-xs text-sky-400 hover:text-sky-300 flex items-center gap-x-1 disabled:opacity-50"
@@ -212,7 +271,7 @@ export default function AgentCliOptions({ settings }) {
             </label>
             <button
               type="button"
-              onClick={() => fetchModels(cliType, cliPath)}
+              onClick={() => fetchModels(cliType, cliPath, { refresh: true })}
               disabled={loadingModels}
               className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50"
             >
@@ -304,6 +363,14 @@ export default function AgentCliOptions({ settings }) {
             name="AgentCliPath"
             value={cliPath}
             onChange={(e) => setCliPath(e.target.value)}
+            onBlur={() => {
+              const trimmed = cliPath.trim();
+              if (trimmed === normalizeCliPath(lastCheckedPathRef.current))
+                return;
+              lastCheckedPathRef.current = trimmed;
+              runDetection(cliType, trimmed);
+              fetchModels(cliType, trimmed, { refresh: true });
+            }}
             placeholder={activeDetection?.path || `/usr/local/bin/${cliType}`}
             autoComplete="off"
             spellCheck={false}
