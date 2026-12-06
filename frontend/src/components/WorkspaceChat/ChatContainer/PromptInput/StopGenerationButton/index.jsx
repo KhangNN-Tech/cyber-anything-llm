@@ -1,11 +1,19 @@
+import { useParams } from "react-router-dom";
 import { ABORT_STREAM_EVENT } from "@/utils/chat";
+import { getChatStreamKey } from "@/utils/chat/backgroundStreams";
 import { Tooltip } from "react-tooltip";
 import { useTranslation } from "react-i18next";
 
 export default function StopGenerationButton() {
   const { t } = useTranslation();
+  const { slug = null, threadSlug = null } = useParams();
   function emitHaltEvent() {
-    window.dispatchEvent(new CustomEvent(ABORT_STREAM_EVENT));
+    const chatKey = getChatStreamKey(slug, threadSlug);
+    window.dispatchEvent(
+      new CustomEvent(ABORT_STREAM_EVENT, {
+        detail: chatKey ? { chatKey } : undefined,
+      })
+    );
   }
 
   return (

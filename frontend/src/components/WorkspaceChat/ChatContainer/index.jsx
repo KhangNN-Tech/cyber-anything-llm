@@ -40,6 +40,14 @@ import SourcesSidebar from "./SourcesSidebar";
 import MemoriesSidebar from "./MemoriesSidebar";
 import KnowledgeMemorySidebar from "./KnowledgeMemorySidebar";
 import ActiveGenerationGuard from "./ActiveGenerationGuard";
+import {
+  getBackgroundSession,
+  getChatStreamKey,
+  startBackgroundStream,
+  subscribeToSession,
+  unsubscribeFromSession,
+  updateBackgroundSessionHistory,
+} from "@/utils/chat/backgroundStreams";
 
 export default function ChatContainer({
   workspace,
@@ -48,14 +56,57 @@ export default function ChatContainer({
 }) {
   const navigate = useNavigate();
   const greeting = useGreeting();
-  const [loadingResponse, setLoadingResponse] = useState(false);
-  const [chatHistory, setChatHistory] = useState(knownHistory);
-  const [socketId, setSocketId] = useState(null);
-  const [websocket, setWebsocket] = useState(null);
+  const activeThreadSlug = threadSlug;
+  const streamKey = getChatStreamKey(workspace?.slug, activeThreadSlug);
+  const initialBgSession = getBackgroundSession(streamKey);
+
+  const [loadingResponse, setLoadingResponse] = useState(
+    initialBgSession ? initialBgSession.loadingResponse : false
+  );
+  const [chatHistory, setChatHistory] = useState(
+    initialBgSession ? initialBgSession.chatHistory : knownHistory
+  );
+  const [socketId, setSocketId] = useState(
+    initialBgSession ? initialBgSession.socketId : null
+  );
+  const [websocket, setWebsocket] = useState(
+    initialBgSession ? initialBgSession.websocket : null
+  );
   const { files, parseAttachments } = useContext(DndUploaderContext);
   const { chatHistoryRef } = useChatContainerQuickScroll();
   const pendingMessageChecked = useRef(false);
-  const activeThreadSlug = threadSlug;
+  const sessionListenerRef = useRef(null);
+  const stableListenerRef = useRef(null);
+
+  sessionListenerRef.current = (snapshot) => {
+    setChatHistory(snapshot.chatHistory);
+    setLoadingResponse(snapshot.loadingResponse);
+    setSocketId(snapshot.socketId);
+    setWebsocket(snapshot.websocket);
+  };
+
+  useEffect(() => {
+    if (!streamKey) return;
+    const listener = (snapshot) => sessionListenerRef.current?.(snapshot);
+    stableListenerRef.current = listener;
+    const existing = getBackgroundSession(streamKey);
+    if (existing) {
+      listener({
+        chatHistory: existing.chatHistory,
+        loadingResponse: existing.loadingResponse,
+        socketId: existing.socketId,
+        websocket: existing.websocket,
+      });
+    }
+    const unsubscribe = subscribeToSession(streamKey, listener);
+    return () => {
+      unsubscribe();
+      unsubscribeFromSession(streamKey, listener);
+      if (stableListenerRef.current === listener) {
+        stableListenerRef.current = null;
+      }
+    };
+  }, [streamKey]);
 
   const isEmpty =
     chatHistory.length === 0 && !sessionStorage.getItem(PENDING_HOME_MESSAGE);
@@ -301,22 +352,17 @@ export default function ChatContainer({
     async function fetchReply() {
       const promptMessage =
         chatHistory.length > 0 ? chatHistory[chatHistory.length - 1] : null;
-      const remHistory = chatHistory.length > 0 ? chatHistory.slice(0, -1) : [];
-      var _chatHistory = [...remHistory];
 
       // Override hook for new messages to now go to agents until the connection closes
       if (!!websocket) {
         if (!promptMessage || !promptMessage?.userMessage) return false;
 
-        // Session start re-triggers this effect (setLoadingResponse(true) in
-        // handleWSS) while the socket is still CONNECTING. The server already
-        // begins working on the invocation prompt itself on connect, so there
-        // is no feedback to relay yet - sending here would both throw
-        // (InvalidStateError) and duplicate the opening prompt.
+        // Session start re-triggers this effect while the socket is still CONNECTING.
         if (websocket.readyState !== WebSocket.OPEN) return;
 
         const attachments = promptMessage?.attachments ?? parseAttachments();
         window.dispatchEvent(new CustomEvent(CLEAR_ATTACHMENTS_EVENT));
+        updateBackgroundSessionHistory(streamKey, chatHistory, true);
         websocket.send(
           JSON.stringify({
             type: "awaitingFeedback",
@@ -336,6 +382,10 @@ export default function ChatContainer({
         if (promptMessage.userMessage.trim() !== "/reset") return;
       }
 
+      // If this thread already has an active background stream running,
+      // don't start a duplicate request when re-mounting or re-rendering.
+      if (getBackgroundSession(streamKey)?.loadingResponse) return;
+
       if (!promptMessage || !promptMessage?.userMessage) return false;
 
       // If running and edit or regeneration, this history will already have attachments
@@ -343,129 +393,22 @@ export default function ChatContainer({
       const attachments = promptMessage?.attachments ?? parseAttachments();
       window.dispatchEvent(new CustomEvent(CLEAR_ATTACHMENTS_EVENT));
 
-      await Workspace.multiplexStream({
+      await startBackgroundStream({
         workspaceSlug: workspace.slug,
         threadSlug: activeThreadSlug,
         prompt: promptMessage.userMessage,
-        chatHandler: (chatResult) =>
-          handleChat(
-            chatResult,
-            setLoadingResponse,
-            setChatHistory,
-            remHistory,
-            _chatHistory,
-            setSocketId
-          ),
+        initialHistory: chatHistory,
         attachments,
         reasoningEffort: getSessionReasoningEffort(
           workspace.slug,
           activeThreadSlug
         ),
+        onAttachListener: stableListenerRef.current,
       });
       return;
     }
     loadingResponse === true && fetchReply();
   }, [loadingResponse, chatHistory, workspace]);
-
-  // TODO: Simplify this WSS stuff
-  useEffect(() => {
-    let socket = null;
-    let onAbortStream = null;
-
-    function removeAbortListener() {
-      if (!onAbortStream) return;
-      window.removeEventListener(ABORT_STREAM_EVENT, onAbortStream);
-      onAbortStream = null;
-    }
-
-    function handleWSS() {
-      try {
-        if (!socketId || !!websocket) return;
-        socket = new WebSocket(
-          `${websocketURI()}/api/agent-invocation/${socketId}`
-        );
-        socket.supportsAgentStreaming = false;
-
-        onAbortStream = () => {
-          setAgentSessionActive(false);
-          setAgentSessionSocket(null);
-          window.dispatchEvent(new CustomEvent(AGENT_SESSION_END));
-          socket?.close();
-        };
-        window.addEventListener(ABORT_STREAM_EVENT, onAbortStream);
-
-        socket.addEventListener("message", (event) => {
-          try {
-            // Keep the stop generation button visible for the entire
-            // execution loop - only swap back to the send button when the
-            // agent pauses to wait on the user. Passive bookkeeping events
-            // (null) leave the loading state as-is.
-            const data = safeJsonParse(event.data, null);
-            const loadingState = agentEventLoadingState(data);
-            if (loadingState !== null) setLoadingResponse(loadingState);
-            handleSocketResponse(socket, event, setChatHistory);
-          } catch {
-            console.error("Failed to parse data");
-            setAgentSessionActive(false);
-            window.dispatchEvent(new CustomEvent(AGENT_SESSION_END));
-            setLoadingResponse(false);
-            socket.close();
-          }
-        });
-
-        socket.addEventListener("close", (_event) => {
-          removeAbortListener();
-          setAgentSessionActive(false);
-          setAgentSessionSocket(null);
-          window.dispatchEvent(new CustomEvent(AGENT_SESSION_END));
-          // Session end is stream plumbing, not conversation, so nothing is
-          // appended. Still sweep content-less placeholders (e.g. the pending
-          // dots from the @agent handoff) in case no agent event replaced them.
-          setChatHistory((prev) => prev.filter((msg) => !!msg.content));
-          setLoadingResponse(false);
-          setWebsocket(null);
-          setSocketId(null);
-        });
-        setWebsocket(socket);
-        setAgentSessionActive(true);
-        setAgentSessionSocket(socket);
-        // The agent immediately begins working on the prompt that opened
-        // this session, so restore the loading state that the closing
-        // "Swapping over to agent chat" statusResponse cleared.
-        setLoadingResponse(true);
-        window.dispatchEvent(new CustomEvent(AGENT_SESSION_START));
-        window.dispatchEvent(new CustomEvent(CLEAR_ATTACHMENTS_EVENT));
-      } catch (e) {
-        setChatHistory((prev) => [
-          ...prev.filter((msg) => !!msg.content),
-          {
-            uuid: v4(),
-            type: "abort",
-            content: e.message,
-            role: "assistant",
-            sources: [],
-            closed: true,
-            error: e.message,
-            animate: false,
-            pending: false,
-          },
-        ]);
-        setLoadingResponse(false);
-        setWebsocket(null);
-        setSocketId(null);
-      }
-    }
-    handleWSS();
-
-    return () => {
-      removeAbortListener();
-      if (socket) {
-        setAgentSessionActive(false);
-        window.dispatchEvent(new CustomEvent(AGENT_SESSION_END));
-        socket.close();
-      }
-    };
-  }, [socketId]);
 
   if (isEmpty) {
     return (

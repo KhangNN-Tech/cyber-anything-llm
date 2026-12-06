@@ -174,7 +174,10 @@ const Workspace = {
     // to early abort the streaming response. On abort we send a special `stopGeneration`
     // event to be handled which resets the UI for us to be able to send another message.
     // The backend response abort handling is done in each LLM's handleStreamResponse.
-    const onAbortStream = () => {
+    const streamChatKey = `${slug}:default`;
+    const onAbortStream = (event) => {
+      const targetKey = event?.detail?.chatKey;
+      if (targetKey && targetKey !== streamChatKey) return;
       ctrl.abort();
       handleChat({ id: v4(), type: "stopGeneration" });
     };

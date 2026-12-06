@@ -11,6 +11,10 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  isChatStreamActive,
+  subscribeActiveStreams,
+} from "@/utils/chat/backgroundStreams";
 
 const THREAD_CALLOUT_DETAIL_WIDTH = 26;
 export default function ThreadItem({
@@ -28,6 +32,16 @@ export default function ThreadItem({
   const workspaceSlug = workspace?.slug ?? urlSlug;
   const optionsContainer = useRef(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [isStreamingInBg, setIsStreamingInBg] = useState(() =>
+    isChatStreamActive(workspaceSlug, thread.slug)
+  );
+
+  useEffect(() => {
+    const sync = () =>
+      setIsStreamingInBg(isChatStreamActive(workspaceSlug, thread.slug));
+    sync();
+    return subscribeActiveStreams(sync);
+  }, [workspaceSlug, thread.slug]);
   const linkTo = thread.virtual
     ? "/"
     : !thread.slug
@@ -101,9 +115,15 @@ export default function ThreadItem({
             to={linkTo}
             data-tooltip-id="workspace-thread-name"
             data-tooltip-content={thread.name}
-            className="w-full pl-2 py-1 overflow-hidden"
+            className="w-full pl-2 py-1 overflow-hidden flex items-center gap-x-1.5"
             aria-current={isActive ? "page" : ""}
           >
+            {isStreamingInBg && (
+              <span
+                className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"
+                title="Generating response..."
+              />
+            )}
             <p
               className={`text-left text-sm truncate max-w-[150px] ${
                 isActive
