@@ -156,6 +156,8 @@ model workspaces {
   knowledge_raw_inputs         knowledge_raw_inputs[]
   knowledge_materials          knowledge_materials[]
   knowledge_ingestion_runs     knowledge_ingestion_runs[]
+  knowledge_relationships      knowledge_relationships[]
+  knowledge_pending_actions    knowledge_pending_actions[]
 }
 
 model workspace_threads {
@@ -533,6 +535,9 @@ model knowledge_materials {
 
   workspace   workspaces                   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   sourceLinks knowledge_material_sources[]
+  outgoingRelationships knowledge_relationships[] @relation("RelationshipFrom")
+  incomingRelationships knowledge_relationships[] @relation("RelationshipTo")
+  pendingActions        knowledge_pending_actions[]
 
   @@index([workspaceId, status, archivedAt])
   @@index([workspaceId, createdAt])
@@ -569,4 +574,45 @@ model knowledge_ingestion_runs {
 
   @@index([workspaceId, createdAt])
   @@index([rawInputId])
+}
+
+model knowledge_relationships {
+  id             Int      @id @default(autoincrement())
+  workspaceId    Int      @map("workspace_id")
+  fromMaterialId Int      @map("from_material_id")
+  toMaterialId   Int      @map("to_material_id")
+  type           String   @default("RELATED_TO")
+  origin         String   @default("ai_inferred")
+  note           String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  workspace    workspaces          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  fromMaterial knowledge_materials @relation("RelationshipFrom", fields: [fromMaterialId], references: [id], onDelete: Cascade)
+  toMaterial   knowledge_materials @relation("RelationshipTo", fields: [toMaterialId], references: [id], onDelete: Cascade)
+
+  @@unique([fromMaterialId, toMaterialId, type])
+  @@index([workspaceId, type])
+  @@index([toMaterialId])
+}
+
+model knowledge_pending_actions {
+  id               Int       @id @default(autoincrement())
+  workspaceId      Int       @map("workspace_id")
+  ingestionRunId   Int?      @map("ingestion_run_id")
+  rawInputId       Int?      @map("raw_input_id")
+  actionType       String    @map("action_type")
+  status           String    @default("pending")
+  targetMaterialId Int?      @map("target_material_id")
+  payloadJson      String    @map("payload_json")
+  reasoning        String?
+  resolvedByUserId Int?      @map("resolved_by_user_id")
+  resolutionNote   String?   @map("resolution_note")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  resolvedAt       DateTime? @map("resolved_at")
+
+  workspace      workspaces           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  targetMaterial knowledge_materials? @relation(fields: [targetMaterialId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status, createdAt])
+  @@index([targetMaterialId])
 }

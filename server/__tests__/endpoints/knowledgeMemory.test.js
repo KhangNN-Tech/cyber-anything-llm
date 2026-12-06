@@ -37,10 +37,13 @@ jest.mock("../../utils/middleware/multiUserProtected", () => ({
   flexUserRoleValid: () => (_req, _res, next) => next(),
   ROLES: { all: "all", admin: "admin", manager: "manager", default: "default" },
 }));
+let mockCurrentUser = null;
+let mockIsMultiUser = false;
+
 jest.mock("../../utils/http", () => ({
   reqBody: (req) => req.body || {},
-  userFromSession: async () => null,
-  multiUserMode: () => false,
+  userFromSession: async () => mockCurrentUser,
+  multiUserMode: () => mockIsMultiUser,
 }));
 jest.mock("../../utils/middleware/validWorkspace", () => ({
   validWorkspaceSlug: async (req, res, next) => {
@@ -208,6 +211,8 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
 
   beforeEach(() => {
     vectorStore.clear();
+    mockCurrentUser = null;
+    mockIsMultiUser = false;
     jest.clearAllMocks();
   });
 
@@ -465,5 +470,110 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     expect(oldIdea).toBeLessThan(DECAY_FLOOR);
     expect(oldConfirmed).toBeGreaterThanOrEqual(DECAY_FLOOR);
     expect(oldPinned).toBeGreaterThanOrEqual(DECAY_FLOOR);
+  });
+
+  it("routes contradictions against CONFIRMED Materials to Review Queue and resolves via Accept Evolution, Keep Both, and Reject with RBAC", async () => {
+    // Seed a CONFIRMED Material in wsA
+    const confirmedMat = await mockTestPrisma.knowledge_materials.create({
+      data: {
+        publicId: "MAT-CONF0001",
+        workspaceId: wsA.id,
+        title: "Local Storage Engine",
+        content: "We store all local knowledge in SQLite.",
+        normalizedContent: "local storage engine we store all local knowledge in sqlite",
+        kind: "decision",
+        status: "CONFIRMED",
+      },
+    });
+    vectorStore.set(`km_ws_${wsA.id}`, [
+      { docId: confirmedMat.publicId, title: confirmedMat.title, pageContent: confirmedMat.content },
+    ]);
+
+    // Submit contradicting input
+    mockLlmConnector.getChatCompletion.mockResolvedValueOnce({
+      textResponse: JSON.stringify({
+        materials: [
+          {
+            title: "Cloud Storage Engine",
+            content: "Migrate all knowledge storage to MongoDB Atlas.",
+            kind: "decision",
+            status: "PROPOSED",
+            classification: "contradiction",
+            matchedPublicId: "MAT-CONF0001",
+            reasoning: "Directly contradicts the confirmed SQLite decision.",
+          },
+        ],
+      }),
+    });
+
+    const submit = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/learn`,
+      { content: "Switch all storage to MongoDB Atlas." }
+    );
+    const run = await waitForRunComplete(app, wsA.slug, submit.body.run.id);
+    expect(run.status).toBe("completed");
+    expect(run.resultSummary.createdMaterials).toHaveLength(0);
+    expect(run.resultSummary.pendingActions).toHaveLength(1);
+
+    // Original CONFIRMED Material must remain untouched
+    const stillConfirmed = await mockTestPrisma.knowledge_materials.findUnique({
+      where: { publicId: "MAT-CONF0001" },
+    });
+    expect(stillConfirmed.status).toBe("CONFIRMED");
+
+    // Fetch Review Queue
+    const queueRes = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/review-queue`
+    );
+    expect(queueRes.status).toBe(200);
+    expect(queueRes.body.pendingCount).toBe(1);
+    const actionId = queueRes.body.actions[0].id;
+
+    // Multi-user RBAC: default user is blocked (403) when knowledgeAllowMemberReview is false
+    mockIsMultiUser = true;
+    mockCurrentUser = { id: 42, role: "default" };
+    const forbiddenRes = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/review-queue/${actionId}/resolve`,
+      { decision: "accept_evolution" }
+    );
+    expect(forbiddenRes.status).toBe(403);
+
+    // Admin resolves via accept_evolution
+    mockCurrentUser = { id: 1, role: "admin" };
+    const resolveRes = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/review-queue/${actionId}/resolve`,
+      { decision: "accept_evolution", note: "Approved cloud migration" }
+    );
+    expect(resolveRes.status).toBe(200);
+    expect(resolveRes.body.material.status).toBe("CONFIRMED");
+
+    // Prior Material is now SUPERSEDED and removed from active vector index
+    const oldAfter = await mockTestPrisma.knowledge_materials.findUnique({
+      where: { publicId: "MAT-CONF0001" },
+    });
+    expect(oldAfter.status).toBe("SUPERSEDED");
+    const activeVecIds = (vectorStore.get(`km_ws_${wsA.id}`) || []).map((d) => d.docId);
+    expect(activeVecIds).not.toContain("MAT-CONF0001");
+    expect(activeVecIds).toContain(resolveRes.body.material.publicId);
+
+    // Confirmed SUPERSEDES relationship exists
+    const rels = await mockTestPrisma.knowledge_relationships.findMany({
+      where: {
+        workspaceId: wsA.id,
+        fromMaterialId: resolveRes.body.material.id,
+        toMaterialId: confirmedMat.id,
+        type: "SUPERSEDES",
+      },
+    });
+    expect(rels).toHaveLength(1);
+    expect(rels[0].origin).toBe("human_confirmed");
   });
 });

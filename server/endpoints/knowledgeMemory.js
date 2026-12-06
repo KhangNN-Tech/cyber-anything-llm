@@ -1,5 +1,5 @@
 const prisma = require("../utils/prisma");
-const { reqBody, userFromSession } = require("../utils/http");
+const { reqBody, userFromSession, multiUserMode } = require("../utils/http");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
 const {
   flexUserRoleValid,
@@ -11,6 +11,10 @@ const {
   retryIngestionRun,
 } = require("../utils/knowledgeMemory/ingestionPipeline");
 const { searchMaterialsFts } = require("../utils/knowledgeMemory/ftsIndex");
+const {
+  canReviewWorkspaceKnowledge,
+  resolvePendingAction,
+} = require("../utils/knowledgeMemory/reviewResolver");
 
 function serializeRun(run) {
   if (!run) return null;
@@ -165,6 +169,97 @@ function knowledgeMemoryEndpoints(app) {
         return response.status(200).json({ materials });
       } catch (error) {
         console.error("[KnowledgeMemory] list materials error:", error);
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
+
+  app.get(
+    "/workspaces/:slug/knowledge/review-queue",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (request, response) => {
+      try {
+        const workspace = response.locals.workspace;
+        const status = String(request.query?.status || "pending");
+        const actions = await prisma.knowledge_pending_actions.findMany({
+          where: { workspaceId: workspace.id, status },
+          include: { targetMaterial: true },
+          orderBy: { createdAt: "desc" },
+          take: 100,
+        });
+
+        const pendingCount =
+          status === "pending"
+            ? actions.length
+            : await prisma.knowledge_pending_actions.count({
+                where: { workspaceId: workspace.id, status: "pending" },
+              });
+
+        const formatted = actions.map((a) => {
+          let payload = {};
+          try {
+            payload = JSON.parse(a.payloadJson || "{}");
+          } catch {
+            payload = {};
+          }
+          return { ...a, payload };
+        });
+
+        return response
+          .status(200)
+          .json({ actions: formatted, pendingCount });
+      } catch (error) {
+        console.error("[KnowledgeMemory] review-queue error:", error);
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
+
+  app.post(
+    "/workspaces/:slug/knowledge/review-queue/:actionId/resolve",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (request, response) => {
+      try {
+        const user = await userFromSession(request, response);
+        const workspace = response.locals.workspace;
+        const isMultiUser = multiUserMode(response);
+
+        if (!canReviewWorkspaceKnowledge(workspace, user, isMultiUser)) {
+          return response.status(403).json({
+            error:
+              "Only Workspace admins or managers can resolve Review Queue items.",
+          });
+        }
+
+        const actionId = Number(request.params.actionId);
+        if (!Number.isInteger(actionId)) {
+          return response.status(400).json({ error: "Invalid actionId." });
+        }
+
+        const {
+          decision = "",
+          note = null,
+          saveAsRejectedMaterial = false,
+        } = reqBody(request);
+
+        const result = await resolvePendingAction({
+          workspace,
+          actionId,
+          decision,
+          note,
+          saveAsRejectedMaterial,
+          user,
+        });
+
+        if (result.error) {
+          return response
+            .status(result.statusCode || 400)
+            .json({ error: result.error });
+        }
+
+        return response.status(200).json(result);
+      } catch (error) {
+        console.error("[KnowledgeMemory] resolve error:", error);
         return response.status(500).json({ error: error.message });
       }
     }

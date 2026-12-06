@@ -143,8 +143,9 @@ Return ONLY valid JSON matching this exact schema:
       "content": "Self-contained, clear statement of the knowledge",
       "kind": "fact | decision | concept | procedure | lesson | requirement",
       "status": "IDEA | PROPOSED",
-      "classification": "new | semantic_duplicate | extension",
-      "matchedPublicId": "MAT-XXXXXXXX or null"
+      "classification": "new | semantic_duplicate | extension | contradiction | evolution | uncertain",
+      "matchedPublicId": "MAT-XXXXXXXX or null",
+      "reasoning": "Brief reason if contradiction/evolution/uncertain"
     }
   ]
 }
@@ -195,7 +196,19 @@ function normalizeExtractedMaterials(parsed, fallbackContent) {
         typeof m.matchedPublicId === "string" && m.matchedPublicId.trim()
           ? m.matchedPublicId.trim()
           : null;
-      return { title, content, kind, status, classification, matchedPublicId };
+      const reasoning =
+        typeof m.reasoning === "string" && m.reasoning.trim()
+          ? m.reasoning.trim()
+          : null;
+      return {
+        title,
+        content,
+        kind,
+        status,
+        classification,
+        matchedPublicId,
+        reasoning,
+      };
     });
 }
 
@@ -324,22 +337,68 @@ async function processIngestionRun(runId) {
 
     const createdMaterials = [];
     const reinforcedMaterials = [];
+    const pendingActions = [];
+
+    const REVIEW_GATED_CLASSIFICATIONS = new Set([
+      "contradiction",
+      "evolution",
+      "uncertain",
+    ]);
 
     for (const item of extracted) {
-      if (item.classification === "semantic_duplicate" && item.matchedPublicId) {
-        const matched = await prisma.knowledge_materials.findFirst({
+      let matched = null;
+      if (item.matchedPublicId) {
+        matched = await prisma.knowledge_materials.findFirst({
           where: {
             workspaceId: run.workspaceId,
             publicId: item.matchedPublicId,
             archivedAt: null,
           },
         });
-        if (matched) {
-          reinforcedMaterials.push(
-            await reinforceExistingMaterial(matched, run.rawInputId)
-          );
-          continue;
-        }
+      }
+
+      if (item.classification === "semantic_duplicate" && matched) {
+        reinforcedMaterials.push(
+          await reinforceExistingMaterial(matched, run.rawInputId)
+        );
+        continue;
+      }
+
+      if (REVIEW_GATED_CLASSIFICATIONS.has(item.classification)) {
+        const actionType =
+          item.classification === "contradiction"
+            ? "resolve_contradiction"
+            : item.classification === "evolution"
+              ? "accept_evolution"
+              : "merge_duplicate";
+
+        const pending = await prisma.knowledge_pending_actions.create({
+          data: {
+            workspaceId: run.workspaceId,
+            ingestionRunId: run.id,
+            rawInputId: run.rawInputId,
+            actionType,
+            status: "pending",
+            targetMaterialId: matched?.id ?? null,
+            payloadJson: JSON.stringify({
+              title: item.title,
+              content: item.content,
+              kind: item.kind,
+              status: item.status,
+              classification: item.classification,
+              matchedPublicId: matched?.publicId ?? item.matchedPublicId,
+            }),
+            reasoning: item.reasoning,
+          },
+        });
+
+        pendingActions.push({
+          id: pending.id,
+          actionType: pending.actionType,
+          targetPublicId: matched?.publicId ?? null,
+          title: item.title,
+        });
+        continue;
       }
 
       const publicId = generateMaterialPublicId();
@@ -362,6 +421,27 @@ async function processIngestionRun(runId) {
         },
       });
 
+      if (item.classification === "extension" && matched) {
+        await prisma.knowledge_relationships.upsert({
+          where: {
+            fromMaterialId_toMaterialId_type: {
+              fromMaterialId: material.id,
+              toMaterialId: matched.id,
+              type: "EXTENDS",
+            },
+          },
+          create: {
+            workspaceId: run.workspaceId,
+            fromMaterialId: material.id,
+            toMaterialId: matched.id,
+            type: "EXTENDS",
+            origin: "ai_inferred",
+            note: item.reasoning,
+          },
+          update: {},
+        });
+      }
+
       await upsertMaterialFts(material);
       await upsertMaterialVector(material);
       createdMaterials.push({
@@ -381,7 +461,7 @@ async function processIngestionRun(runId) {
           exactDuplicate: false,
           createdMaterials,
           reinforcedMaterials,
-          pendingActions: [],
+          pendingActions,
         }),
         completedAt: new Date(),
       },

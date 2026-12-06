@@ -36,6 +36,15 @@ const router = createBrowserRouter([
         element: <SimpleSSOPassthrough />,
       },
       {
+        path: "/workspace/:slug/knowledge",
+        lazy: async () => {
+          const { default: WorkspaceKnowledge } = await import(
+            "@/pages/WorkspaceKnowledge"
+          );
+          return { element: <PrivateRoute Component={WorkspaceKnowledge} /> };
+        },
+      },
+      {
         path: "/workspace/:slug/settings/:tab",
         lazy: async () => {
           const { default: WorkspaceSettings } = await import(

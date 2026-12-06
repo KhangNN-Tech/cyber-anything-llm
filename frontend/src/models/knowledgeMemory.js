@@ -48,6 +48,35 @@ const KnowledgeMemory = {
       .then((res) => res.json())
       .catch((e) => ({ materials: [], error: e.message }));
   },
+
+  getReviewQueue: async function (slug, status = "pending") {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/review-queue?status=${encodeURIComponent(status)}`,
+      {
+        method: "GET",
+        headers: baseHeaders(),
+      }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ actions: [], pendingCount: 0, error: e.message }));
+  },
+
+  resolveReviewAction: async function (
+    slug,
+    actionId,
+    { decision, note = null, saveAsRejectedMaterial = false }
+  ) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/review-queue/${actionId}/resolve`,
+      {
+        method: "POST",
+        headers: baseHeaders(),
+        body: JSON.stringify({ decision, note, saveAsRejectedMaterial }),
+      }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
 };
 
 export default KnowledgeMemory;

@@ -1,5 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
-import { Brain, MagnifyingGlass, X, ArrowClockwise } from "@phosphor-icons/react";
+import { Link } from "react-router-dom";
+import {
+  Brain,
+  MagnifyingGlass,
+  X,
+  ArrowClockwise,
+  ArrowSquareOut,
+} from "@phosphor-icons/react";
 import ChatSidebar, { useKnowledgeSidebar } from "../ChatSidebar";
 import KnowledgeMemory from "@/models/knowledgeMemory";
 
@@ -14,6 +21,7 @@ const STATUS_BADGE = {
 export default function KnowledgeMemorySidebar({ workspace }) {
   const { sidebarOpen, closeSidebar } = useKnowledgeSidebar();
   const [materials, setMaterials] = useState([]);
+  const [pendingCount, setPendingCount] = useState(0);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,10 +29,12 @@ export default function KnowledgeMemorySidebar({ workspace }) {
     if (!workspace?.slug) return;
     setLoading(true);
     try {
-      const res = await KnowledgeMemory.listMaterials(workspace.slug, {
-        q: query.trim(),
-      });
-      setMaterials(Array.isArray(res?.materials) ? res.materials : []);
+      const [matRes, queueRes] = await Promise.all([
+        KnowledgeMemory.listMaterials(workspace.slug, { q: query.trim() }),
+        KnowledgeMemory.getReviewQueue(workspace.slug, "pending"),
+      ]);
+      setMaterials(Array.isArray(matRes?.materials) ? matRes.materials : []);
+      setPendingCount(Number(queueRes?.pendingCount || 0));
     } finally {
       setLoading(false);
     }
@@ -43,8 +53,22 @@ export default function KnowledgeMemorySidebar({ workspace }) {
           <div className="flex items-center gap-2">
             <Brain size={18} className="text-sky-400 light:text-sky-600" />
             <h3 className="text-sm font-semibold">Knowledge Memory</h3>
+            {pendingCount > 0 && (
+              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">
+                {pendingCount}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1">
+            {workspace?.slug && (
+              <Link
+                to={`/workspace/${workspace.slug}/knowledge`}
+                className="p-1.5 rounded hover:bg-zinc-800 light:hover:bg-slate-100 text-zinc-400 hover:text-white light:hover:text-slate-800"
+                title="Open full Knowledge Memory Manager"
+              >
+                <ArrowSquareOut size={15} />
+              </Link>
+            )}
             <button
               type="button"
               onClick={fetchMaterials}
