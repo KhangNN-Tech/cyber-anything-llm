@@ -83,6 +83,7 @@ const Actions = ({
 };
 
 function RememberMessageButton({ slug, message, chatId }) {
+  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
 
   async function handleRemember() {
@@ -95,10 +96,20 @@ function RememberMessageButton({ slug, message, chatId }) {
         sourceChatId: chatId ?? null,
       });
       if (res?.error) {
-        showToast(`Failed to save to Knowledge Memory: ${res.error}`, "error");
-      } else {
         showToast(
-          `Saved Raw Input (#${res?.rawInput?.id}) to Knowledge Memory for analysis.`,
+          t("knowledge_memory.save_failed", { error: res.error }),
+          "error"
+        );
+      } else {
+        if (res?.run?.id) {
+          window.dispatchEvent(
+            new CustomEvent("knowledge-memory-run-created", {
+              detail: { slug, runId: res.run.id },
+            })
+          );
+        }
+        showToast(
+          t("knowledge_memory.saved_raw_input", { id: res?.rawInput?.id }),
           "success"
         );
       }
@@ -113,9 +124,9 @@ function RememberMessageButton({ slug, message, chatId }) {
         type="button"
         disabled={saving}
         onClick={handleRemember}
-        title="Remember this message in Workspace Knowledge Memory"
+        title={t("knowledge_memory.remember_message_tooltip")}
         className="text-zinc-300 light:text-slate-500 hover:text-sky-400 light:hover:text-sky-600 disabled:opacity-50"
-        aria-label="Remember this message"
+        aria-label={t("knowledge_memory.remember_message_aria")}
       >
         <Brain size={20} className="mb-1" />
       </button>

@@ -14,6 +14,10 @@ const {
   knowledgeVectorNamespace,
 } = require("./vectorIndex");
 const { reinforceSalience } = require("./salience");
+const {
+  CLASSIFICATION,
+  REVIEW_GATED_CLASSIFICATIONS,
+} = require("./constants");
 
 const VALID_KINDS = new Set([
   "fact",
@@ -323,7 +327,7 @@ async function processIngestionRun(runId) {
       llmConnector
     );
 
-    // Step 3: Consolidated LLM analysis with JSON repair
+    // Step 3: Consolidated LLM analysis with JSON repair retry (ADR-0003)
     const completion = await llmConnector.getChatCompletion(
       buildIngestionPrompt(run.rawInput.content, candidates),
       { temperature: 0.1 }
@@ -332,18 +336,42 @@ async function processIngestionRun(runId) {
       typeof completion === "string"
         ? completion
         : completion?.textResponse || "";
-    const parsed = parseAnalyzerJson(responseText);
+    let parsed = parseAnalyzerJson(responseText);
+
+    if (!parsed && responseText.trim()) {
+      try {
+        const repairCompletion = await llmConnector.getChatCompletion(
+          [
+            {
+              role: "system",
+              content:
+                'You are a strict JSON repairer. Return ONLY valid JSON matching {"materials":[{"title":"...","content":"...","kind":"fact|decision|concept|procedure|lesson|requirement","classification":"new|semantic_duplicate|contradiction|evolution|uncertain","matchedPublicId":null,"relationshipType":null,"reasoning":"..."}]} with no markdown fences or prose.',
+            },
+            {
+              role: "user",
+              content: `Repair this malformed JSON output into the required schema:\n${responseText.slice(0, 4000)}`,
+            },
+          ],
+          { temperature: 0 }
+        );
+        const repairedText =
+          typeof repairCompletion === "string"
+            ? repairCompletion
+            : repairCompletion?.textResponse || "";
+        parsed = parseAnalyzerJson(repairedText);
+      } catch (repairErr) {
+        console.warn(
+          "[KnowledgeMemory] JSON repair retry failed:",
+          repairErr.message
+        );
+      }
+    }
+
     const extracted = normalizeExtractedMaterials(parsed, run.rawInput.content);
 
     const createdMaterials = [];
     const reinforcedMaterials = [];
     const pendingActions = [];
-
-    const REVIEW_GATED_CLASSIFICATIONS = new Set([
-      "contradiction",
-      "evolution",
-      "uncertain",
-    ]);
 
     for (const item of extracted) {
       let matched = null;
@@ -357,7 +385,7 @@ async function processIngestionRun(runId) {
         });
       }
 
-      if (item.classification === "semantic_duplicate" && matched) {
+      if (item.classification === CLASSIFICATION.SEMANTIC_DUPLICATE && matched) {
         reinforcedMaterials.push(
           await reinforceExistingMaterial(matched, run.rawInputId)
         );

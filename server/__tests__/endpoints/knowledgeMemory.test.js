@@ -823,6 +823,27 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     expect(exportRes.status).toBe(200);
     expect(exportRes.body.version).toBe(1);
     expect(exportRes.body.materials.length).toBeGreaterThan(0);
+    expect(Array.isArray(exportRes.body.materialSources)).toBe(true);
+    expect(exportRes.body.rawInputs.length).toBeGreaterThan(0);
+
+    // RBAC: member in multi-user mode cannot export or import
+    mockIsMultiUser = true;
+    mockCurrentUser = { id: 99, role: "default" };
+    const memberExport = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/export`
+    );
+    expect(memberExport.status).toBe(403);
+    const memberImport = await request(
+      app,
+      "POST",
+      `/workspaces/${wsB.slug}/knowledge/import`,
+      exportRes.body
+    );
+    expect(memberImport.status).toBe(403);
+    mockIsMultiUser = false;
+    mockCurrentUser = null;
 
     const importRes = await request(
       app,
@@ -833,6 +854,12 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     expect(importRes.status).toBe(200);
     expect(importRes.body.importedMaterials).toBe(
       exportRes.body.materials.length
+    );
+    expect(importRes.body.importedRawInputs).toBe(
+      exportRes.body.rawInputs.length
+    );
+    expect(importRes.body.importedRevisions).toBe(
+      exportRes.body.revisions.length
     );
 
     // Verify FTS5 & isolated vector index were rebuilt for wsB
