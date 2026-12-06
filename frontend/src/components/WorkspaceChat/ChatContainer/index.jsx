@@ -6,19 +6,10 @@ import PromptInput, {
   PROMPT_INPUT_ID,
 } from "./PromptInput";
 import Workspace from "@/models/workspace";
-import handleChat, { ABORT_STREAM_EVENT } from "@/utils/chat";
 import { isMobile } from "react-device-detect";
 import { SidebarMobileHeader } from "../../Sidebar";
 import { useNavigate } from "react-router-dom";
-import { v4 } from "uuid";
-import handleSocketResponse, {
-  websocketURI,
-  AGENT_SESSION_END,
-  AGENT_SESSION_START,
-  agentEventLoadingState,
-  setAgentSessionActive,
-  setAgentSessionSocket,
-} from "@/utils/chat/agent";
+
 import DnDFileUploaderWrapper from "./DnDWrapper";
 import SpeechRecognition, {
   useSpeechRecognition,
@@ -53,10 +44,19 @@ export default function ChatContainer({
   workspace,
   threadSlug = null,
   knownHistory = [],
+  paneId = null,
+  isSplitPane = false,
+  onSwitchThread = null,
+  initialPendingMessage = null,
+  onClearPendingMessage = null,
 }) {
   const navigate = useNavigate();
   const greeting = useGreeting();
   const activeThreadSlug = threadSlug;
+  const promptInputId = paneId
+    ? `${PROMPT_INPUT_ID}-${paneId}`
+    : PROMPT_INPUT_ID;
+  const containerRef = useRef(null);
   const streamKey = getChatStreamKey(workspace?.slug, activeThreadSlug);
   const initialBgSession = getBackgroundSession(streamKey);
 
@@ -117,8 +117,13 @@ export default function ChatContainer({
    */
   useEffect(() => {
     if (isEmpty) return;
-    const wrapper = document.getElementById("prompt-input-wrapper");
-    const chatEl = document.getElementById("chat-history");
+    const root = containerRef.current;
+    const wrapper = root
+      ? root.querySelector('[data-prompt-input-wrapper="true"]')
+      : document.getElementById("prompt-input-wrapper");
+    const chatEl = root
+      ? root.querySelector("#chat-history")
+      : document.getElementById("chat-history");
     if (!wrapper || !chatEl) return;
 
     const observer = new ResizeObserver(([entry]) => {
@@ -143,15 +148,14 @@ export default function ChatContainer({
   function setMessageEmit(messageContent = "", writeMode = "replace") {
     window.dispatchEvent(
       new CustomEvent(PROMPT_INPUT_EVENT, {
-        detail: { messageContent, writeMode },
+        detail: { messageContent, writeMode, targetInputId: promptInputId },
       })
     );
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const currentMessage =
-      document.getElementById(PROMPT_INPUT_ID)?.value || "";
+    const currentMessage = document.getElementById(promptInputId)?.value || "";
     if (!currentMessage) return false;
 
     // Clear the localStorage draft for this thread/workspace so that if the
@@ -163,6 +167,13 @@ export default function ChatContainer({
     if (!activeThreadSlug && chatHistory.length === 0) {
       const { thread } = await Workspace.threads.new(workspace.slug);
       if (thread) {
+        if (isSplitPane && onSwitchThread) {
+          onSwitchThread(workspace.slug, thread.slug, {
+            message: currentMessage,
+            attachments: parseAttachments(),
+          });
+          return;
+        }
         sessionStorage.setItem(
           PENDING_HOME_MESSAGE,
           JSON.stringify({
@@ -230,7 +241,7 @@ export default function ChatContainer({
     }
 
     if (writeMode === "prepend") {
-      const currentText = document.getElementById(PROMPT_INPUT_ID)?.value ?? "";
+      const currentText = document.getElementById(promptInputId)?.value ?? "";
       text = currentText + " " + text;
     }
 
@@ -239,7 +250,7 @@ export default function ChatContainer({
     // @note: `message` will not work here since it is not updated yet.
     // If text is still empty, after this, then we should just return.
     if (writeMode === "append") {
-      const currentText = document.getElementById(PROMPT_INPUT_ID)?.value ?? "";
+      const currentText = document.getElementById(promptInputId)?.value ?? "";
       text = currentText + text;
     }
 
@@ -250,6 +261,13 @@ export default function ChatContainer({
     if (!activeThreadSlug && chatHistory.length === 0 && history.length === 0) {
       const { thread } = await Workspace.threads.new(workspace.slug);
       if (thread) {
+        if (isSplitPane && onSwitchThread) {
+          onSwitchThread(workspace.slug, thread.slug, {
+            message: text,
+            attachments,
+          });
+          return;
+        }
         sessionStorage.setItem(
           PENDING_HOME_MESSAGE,
           JSON.stringify({ message: text, attachments })
@@ -332,7 +350,22 @@ export default function ChatContainer({
   );
 
   useEffect(() => {
-    if (pendingMessageChecked.current || !workspace?.slug) return;
+    if (!workspace?.slug) return;
+    if (isSplitPane) {
+      if (!initialPendingMessage?.message) return;
+      const pending = initialPendingMessage;
+      onClearPendingMessage?.();
+      setTimeout(() => {
+        sendCommand({
+          text: pending.message,
+          attachments: pending.attachments || [],
+          autoSubmit: true,
+        });
+      }, 50);
+      return;
+    }
+
+    if (pendingMessageChecked.current) return;
     pendingMessageChecked.current = true;
 
     const pending = safeJsonParse(sessionStorage.getItem(PENDING_HOME_MESSAGE));
@@ -346,7 +379,7 @@ export default function ChatContainer({
         });
       }, 100);
     }
-  }, [workspace?.slug]);
+  }, [workspace?.slug, activeThreadSlug, initialPendingMessage, isSplitPane]);
 
   useEffect(() => {
     async function fetchReply() {
@@ -412,17 +445,27 @@ export default function ChatContainer({
 
   if (isEmpty) {
     return (
-      <ChatSidebarProvider>
+      <ChatSidebarProvider isSplitPane={isSplitPane}>
         <div
-          style={{ height: isMobile ? "100%" : "calc(100% - 32px)" }}
-          className="relative flex md:ml-[2px] md:mr-[16px] md:my-[16px] w-full h-full z-[2]"
+          ref={containerRef}
+          style={{
+            height: isSplitPane
+              ? "100%"
+              : isMobile
+                ? "100%"
+                : "calc(100% - 32px)",
+          }}
+          className={`relative flex flex-1 min-w-0 h-full z-[2] ${
+            isSplitPane ? "" : "md:ml-[2px] md:mr-[16px] md:my-[16px]"
+          }`}
         >
-          <ChatSettingsMenu
-            history={chatHistory}
-            workspace={workspace}
-            threadSlug={activeThreadSlug}
-          />
           <div className="flex-1 min-w-0 relative md:rounded-[16px] bg-zinc-900 light:bg-white w-full h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
+            <ChatSettingsMenu
+              history={chatHistory}
+              workspace={workspace}
+              threadSlug={activeThreadSlug}
+              isSplitPane={isSplitPane}
+            />
             {isMobile && <SidebarMobileHeader />}
             <DnDFileUploaderWrapper>
               <div className="flex flex-col h-full w-full items-center justify-center">
@@ -432,6 +475,9 @@ export default function ChatContainer({
                   </h1>
                   <PromptInput
                     workspace={workspace}
+                    workspaceSlug={workspace?.slug}
+                    threadSlug={activeThreadSlug}
+                    promptInputId={promptInputId}
                     submit={handleSubmit}
                     isStreaming={loadingResponse}
                     sendCommand={sendCommand}
@@ -469,48 +515,67 @@ export default function ChatContainer({
   }
 
   return (
-    <ChatSidebarProvider>
+    <ChatSidebarProvider isSplitPane={isSplitPane}>
       <ActiveGenerationGuard isGenerating={loadingResponse} />
       <div
-        style={{ height: isMobile ? "100%" : "calc(100% - 32px)" }}
-        className="relative flex md:ml-[2px] md:mr-[16px] md:my-[16px] w-full h-full z-[2]"
+        ref={containerRef}
+        style={{
+          height: isSplitPane
+            ? "100%"
+            : isMobile
+              ? "100%"
+              : "calc(100% - 32px)",
+        }}
+        className={`relative flex flex-1 min-w-0 h-full z-[2] ${
+          isSplitPane ? "" : "md:ml-[2px] md:mr-[16px] md:my-[16px]"
+        }`}
       >
-        <ChatSettingsMenu
-          history={chatHistory}
-          workspace={workspace}
-          threadSlug={activeThreadSlug}
-        />
-        <div className="flex-1 min-w-0 relative md:rounded-[16px] bg-zinc-900 light:bg-white text-white light:text-slate-900 h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
+        <div className="flex-1 min-w-0 relative flex flex-col md:rounded-[16px] bg-zinc-900 light:bg-white text-white light:text-slate-900 h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
           {isMobile && <SidebarMobileHeader />}
-          <DnDFileUploaderWrapper>
-            <div className="flex flex-col h-full w-full pb-20 md:pb-0">
-              <div className="contents">
-                <MetricsProvider>
-                  <ChatHistory
-                    ref={chatHistoryRef}
-                    history={chatHistory}
+          <div className="flex items-center justify-end px-4 pt-3 pb-1 flex-shrink-0 relative z-30">
+            <ChatSettingsMenu
+              history={chatHistory}
+              workspace={workspace}
+              threadSlug={activeThreadSlug}
+              inline={true}
+              isSplitPane={isSplitPane}
+            />
+          </div>
+          <div className="flex-1 min-h-0 flex flex-col relative">
+            <DnDFileUploaderWrapper>
+              <div className="flex flex-col h-full w-full pb-20 md:pb-0">
+                <div className="contents">
+                  <MetricsProvider>
+                    <ChatHistory
+                      ref={chatHistoryRef}
+                      history={chatHistory}
+                      workspace={workspace}
+                      sendCommand={sendCommand}
+                      updateHistory={setChatHistory}
+                      regenerateAssistantMessage={regenerateAssistantMessage}
+                      websocket={websocket}
+                    />
+                  </MetricsProvider>
+                  <PromptInput
                     workspace={workspace}
+                    workspaceSlug={workspace?.slug}
+                    threadSlug={activeThreadSlug}
+                    promptInputId={promptInputId}
+                    submit={handleSubmit}
+                    isStreaming={loadingResponse}
                     sendCommand={sendCommand}
-                    updateHistory={setChatHistory}
-                    regenerateAssistantMessage={regenerateAssistantMessage}
-                    websocket={websocket}
+                    attachments={files}
+                    centered={false}
                   />
-                </MetricsProvider>
-                <PromptInput
-                  workspace={workspace}
-                  submit={handleSubmit}
-                  isStreaming={loadingResponse}
-                  sendCommand={sendCommand}
-                  attachments={files}
-                  centered={false}
-                />
+                </div>
               </div>
-            </div>
-          </DnDFileUploaderWrapper>
+            </DnDFileUploaderWrapper>
+          </div>
           <ChatTooltips />
         </div>
         <SourcesSidebar />
         <MemoriesSidebar workspace={workspace} />
+        <KnowledgeMemorySidebar workspace={workspace} />
       </div>
     </ChatSidebarProvider>
   );

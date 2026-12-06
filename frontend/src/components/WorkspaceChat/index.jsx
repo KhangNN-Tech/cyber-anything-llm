@@ -24,9 +24,20 @@ import { PROMPT_INPUT_ID } from "./ChatContainer/PromptInput";
 import { movePromptInputDraft } from "@/hooks/usePromptInputStorage";
 import useDelayedFlag from "@/hooks/useDelayedFlag";
 
-export default function WorkspaceChat({ loading, workspace }) {
+export default function WorkspaceChat({
+  loading,
+  workspace,
+  overrideThreadSlug = undefined,
+  paneId = null,
+  isSplitPane = false,
+  onSwitchThread = null,
+  initialPendingMessage = null,
+  onClearPendingMessage = null,
+}) {
   useWatchForAutoPlayAssistantTTSResponse();
-  const { threadSlug = null } = useParams();
+  const { threadSlug: routeThreadSlug = null } = useParams();
+  const threadSlug =
+    overrideThreadSlug !== undefined ? overrideThreadSlug : routeThreadSlug;
   const navigate = useNavigate();
   // Stores { key, workspace, history } currently rendered. Lags the props so
   // the previous chat stays mounted while the next one's history loads,
@@ -160,6 +171,11 @@ export default function WorkspaceChat({ loading, workspace }) {
           workspace={loaded.workspace}
           threadSlug={loaded.threadSlug}
           knownHistory={loaded.history}
+          paneId={paneId}
+          isSplitPane={isSplitPane}
+          onSwitchThread={onSwitchThread}
+          initialPendingMessage={initialPendingMessage}
+          onClearPendingMessage={onClearPendingMessage}
         />
       </DnDWrapper>
     </TTSProvider>

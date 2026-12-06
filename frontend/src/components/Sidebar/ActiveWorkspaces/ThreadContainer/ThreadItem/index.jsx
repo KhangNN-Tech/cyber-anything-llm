@@ -4,6 +4,7 @@ import paths from "@/utils/paths";
 import showToast from "@/utils/toast";
 import {
   ArrowCounterClockwise,
+  Columns,
   DotsThree,
   PencilSimple,
   Trash,
@@ -11,6 +12,8 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { isMobile } from "react-device-detect";
+import { useSplitConversation } from "@/components/contexts/SplitConversationContext";
 import {
   isChatStreamActive,
   subscribeActiveStreams,
@@ -29,6 +32,7 @@ export default function ThreadItem({
   ctrlPressed = false,
 }) {
   const { slug: urlSlug, threadSlug = null } = useParams();
+  const { openSplitPane } = useSplitConversation();
   const workspaceSlug = workspace?.slug ?? urlSlug;
   const optionsContainer = useRef(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -136,8 +140,26 @@ export default function ThreadItem({
           </Link>
         )}
         {!!thread.slug && !thread.deleted && !thread.virtual && (
-          <div ref={optionsContainer} className="flex items-center">
-            {" "}
+          <div ref={optionsContainer} className="flex items-center gap-x-0.5">
+            {!isMobile && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  openSplitPane({
+                    workspaceSlug,
+                    threadSlug: thread.slug,
+                    title: thread.name,
+                  });
+                }}
+                title="Open in split view"
+                aria-label="Open in split view"
+                className="opacity-0 group-hover/thread:opacity-100 transition-opacity p-1 rounded text-zinc-400 hover:text-white light:text-slate-500 light:hover:text-slate-900"
+              >
+                <Columns size={15} />
+              </button>
+            )}{" "}
             {/* Added flex and items-center */}
             {ctrlPressed ? (
               <button

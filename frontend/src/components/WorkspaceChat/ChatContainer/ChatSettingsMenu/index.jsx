@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { SlidersHorizontal } from "@phosphor-icons/react";
+import { SlidersHorizontal, Columns } from "@phosphor-icons/react";
+import { isMobile } from "react-device-detect";
 import useLoginMode from "@/hooks/useLoginMode";
+import { useSplitConversation } from "@/components/contexts/SplitConversationContext";
 import TextSizeRow from "./TextSize";
 import MemoriesRow from "./Memories";
 import KnowledgeMemoryRow from "./KnowledgeMemory";
@@ -11,8 +13,11 @@ export default function ChatSettingsMenu({
   history = [],
   workspace = null,
   threadSlug = null,
+  inline = false,
+  isSplitPane = false,
 }) {
   const mode = useLoginMode();
+  const { splitPanes, openNewSplitThread } = useSplitConversation();
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
   const buttonRef = useRef(null);
@@ -34,11 +39,30 @@ export default function ChatSettingsMenu({
   }, [showMenu]);
 
   const hasUserIcon = mode !== null;
+  const canOpenSplit = !isMobile && workspace?.slug && splitPanes.length < 2;
 
   return (
     <div
-      className={`absolute top-3 md:top-5 z-30 ${hasUserIcon ? "right-[55px] md:right-[67px]" : "right-4 md:right-6"}`}
+      className={
+        inline
+          ? `relative z-30 flex items-center gap-1 ${hasUserIcon && !isSplitPane ? "mr-[44px]" : ""}`
+          : `absolute top-3 md:top-5 z-30 flex items-center gap-1 ${hasUserIcon ? "right-[55px] md:right-[67px]" : "right-4 md:right-6"}`
+      }
     >
+      {canOpenSplit && (
+        <button
+          type="button"
+          onClick={() => openNewSplitThread(workspace.slug)}
+          title="Split conversation"
+          aria-label="Split conversation"
+          className="group border-none cursor-pointer flex items-center justify-center w-[35px] h-[35px] rounded-full transition-all hover:bg-zinc-700 light:hover:bg-slate-200"
+        >
+          <Columns
+            size={18}
+            className="text-zinc-300 light:text-slate-600 group-hover:text-white light:group-hover:text-slate-800"
+          />
+        </button>
+      )}
       <button
         ref={buttonRef}
         type="button"

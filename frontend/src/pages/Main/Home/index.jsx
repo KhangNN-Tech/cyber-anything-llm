@@ -37,6 +37,7 @@ import {
   setSessionReasoningEffort,
 } from "@/utils/chat/reasoningEffort";
 import MemoriesSidebar from "@/components/WorkspaceChat/ChatContainer/MemoriesSidebar";
+import KnowledgeMemorySidebar from "@/components/WorkspaceChat/ChatContainer/KnowledgeMemorySidebar";
 
 async function getTargetWorkspace() {
   const lastVisited = safeJsonParse(
@@ -335,8 +336,8 @@ function HomeContent({ workspace, setWorkspace, threadSlug, setThreadSlug }) {
         style={{ height: isMobile ? "100%" : "calc(100% - 32px)" }}
         className="relative flex md:ml-[2px] md:mr-[16px] md:my-[16px] w-full h-full z-[2]"
       >
-        <ChatSettingsMenu />
         <div className="flex-1 min-w-0 transition-all duration-500 relative md:rounded-[16px] bg-zinc-900 light:bg-white w-full h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
+          <ChatSettingsMenu workspace={workspace} threadSlug={threadSlug} />
           {isMobile && <SidebarMobileHeader />}
           <DnDFileUploaderWrapper>
             <div className="flex flex-col h-full w-full items-center justify-center">
@@ -373,6 +374,7 @@ function HomeContent({ workspace, setWorkspace, threadSlug, setThreadSlug }) {
           <ChatTooltips />
         </div>
         <MemoriesSidebar workspace={workspace} />
+        <KnowledgeMemorySidebar workspace={workspace} />
       </div>
     </ChatSidebarProvider>
   );

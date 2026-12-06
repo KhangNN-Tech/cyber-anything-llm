@@ -48,6 +48,7 @@ export default function PromptInput({
   workspaceSlug = null,
   threadSlug = null,
   reasoningSessionSlug = null,
+  promptInputId = PROMPT_INPUT_ID,
 }) {
   const { t } = useTranslation();
   const { showAgentCommand = true } = workspace ?? {};
@@ -95,7 +96,16 @@ export default function PromptInput({
    * @param {{detail: {messageContent: string, writeMode: 'replace' | 'append'}}} e
    */
   function handlePromptUpdate(e) {
-    const { messageContent, writeMode = "replace" } = e?.detail ?? {};
+    const {
+      messageContent,
+      writeMode = "replace",
+      targetInputId = null,
+    } = e?.detail ?? {};
+    if (targetInputId) {
+      if (targetInputId !== promptInputId) return;
+    } else if (promptInputId !== PROMPT_INPUT_ID) {
+      return;
+    }
     if (writeMode === "append") setPromptInput((prev) => prev + messageContent);
     else if (writeMode === "prepend")
       setPromptInput((prev) => messageContent + " " + prev);
@@ -107,7 +117,7 @@ export default function PromptInput({
       window.addEventListener(PROMPT_INPUT_EVENT, handlePromptUpdate);
     return () =>
       window?.removeEventListener(PROMPT_INPUT_EVENT, handlePromptUpdate);
-  }, []);
+  }, [promptInputId]);
 
   useEffect(() => {
     if (!isStreaming && textareaRef.current) textareaRef.current.focus();
@@ -327,7 +337,12 @@ export default function PromptInput({
 
   return (
     <div
-      id="prompt-input-wrapper"
+      id={
+        promptInputId === PROMPT_INPUT_ID
+          ? "prompt-input-wrapper"
+          : `${promptInputId}-wrapper`
+      }
+      data-prompt-input-wrapper="true"
       className={
         centered
           ? "w-full relative flex justify-center items-center"
@@ -345,7 +360,7 @@ export default function PromptInput({
         <div
           className={`flex items-center rounded-lg md:w-full ${centered ? "mb-0" : "mb-4"}`}
         >
-          <div className="relative w-[95vw] md:w-[750px]">
+          <div className="relative w-[95vw] md:w-full max-w-[750px] px-2 md:px-4">
             <ToolsMenu
               workspace={workspace}
               showing={showTools}
@@ -359,7 +374,7 @@ export default function PromptInput({
               <AttachmentManager attachments={attachments} />
               <div className="flex items-center">
                 <textarea
-                  id={PROMPT_INPUT_ID}
+                  id={promptInputId}
                   ref={textareaRef}
                   onChange={handleChange}
                   onKeyDown={captureEnterOrUndo}
@@ -420,7 +435,10 @@ export default function PromptInput({
                   />
                   <SpeechToText sendCommand={sendCommand} />
                   {isStreaming ? (
-                    <StopGenerationButton />
+                    <StopGenerationButton
+                      workspaceSlug={workspaceSlug ?? workspace?.slug}
+                      threadSlug={threadSlug}
+                    />
                   ) : (
                     <SendPromptButton
                       formRef={formRef}

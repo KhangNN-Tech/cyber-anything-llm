@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react";
 
 const ChatSidebarContext = createContext();
 
-export function ChatSidebarProvider({ children }) {
+export function ChatSidebarProvider({ children, isSplitPane = false }) {
   const [activeSidebar, setActiveSidebar] = useState(null);
   const [sidebarData, setSidebarData] = useState(null);
 
@@ -26,6 +26,7 @@ export function ChatSidebarProvider({ children }) {
       value={{
         activeSidebar,
         sidebarData,
+        isSplitPane,
         openSidebar,
         closeSidebar,
         toggleSidebar,
@@ -78,6 +79,32 @@ export function useKnowledgeSidebar() {
  * 500+ message nodes).
  */
 export default function ChatSidebar({ isOpen, children }) {
+  const { isSplitPane } = useContext(ChatSidebarContext) ?? {};
+
+  if (isSplitPane) {
+    return (
+      <div
+        className={`absolute top-0 right-0 bottom-0 z-40 overflow-hidden shadow-2xl ${
+          isOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+        style={{
+          width: isOpen ? "min(366px, 100%)" : "0px",
+          transition: "width 300ms cubic-bezier(0.4,0,0.2,1)",
+        }}
+      >
+        <div
+          className="h-full w-full"
+          style={{
+            transform: isOpen ? "translateX(0)" : "translateX(100%)",
+            transition: "transform 300ms cubic-bezier(0.4,0,0.2,1)",
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="h-full flex-shrink-0 overflow-hidden"

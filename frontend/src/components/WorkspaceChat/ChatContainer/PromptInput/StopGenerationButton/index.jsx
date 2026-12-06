@@ -4,11 +4,18 @@ import { getChatStreamKey } from "@/utils/chat/backgroundStreams";
 import { Tooltip } from "react-tooltip";
 import { useTranslation } from "react-i18next";
 
-export default function StopGenerationButton() {
+export default function StopGenerationButton({
+  workspaceSlug = null,
+  threadSlug: threadSlugProp = undefined,
+}) {
   const { t } = useTranslation();
-  const { slug = null, threadSlug = null } = useParams();
+  const { slug = null, threadSlug: routeThreadSlug = null } = useParams();
+  const resolvedSlug = workspaceSlug ?? slug;
+  const resolvedThreadSlug =
+    threadSlugProp !== undefined ? threadSlugProp : routeThreadSlug;
+
   function emitHaltEvent() {
-    const chatKey = getChatStreamKey(slug, threadSlug);
+    const chatKey = getChatStreamKey(resolvedSlug, resolvedThreadSlug);
     window.dispatchEvent(
       new CustomEvent(ABORT_STREAM_EVENT, {
         detail: chatKey ? { chatKey } : undefined,
