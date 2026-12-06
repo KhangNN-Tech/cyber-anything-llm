@@ -257,6 +257,12 @@ function getModelTag() {
     case "vertex":
       model = process.env.VERTEX_AI_LLM_MODEL_PREF;
       break;
+    case "agent-cli":
+      model =
+        process.env.AGENT_CLI_MODEL_PREF ||
+        process.env.AGENT_CLI_TYPE ||
+        "agy";
+      break;
     default:
       model = "--";
       break;

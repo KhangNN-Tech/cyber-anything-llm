@@ -30,6 +30,7 @@ const FREE_PROVIDERS = [
   "lemonade",
   "llmman",
   "foundry",
+  "agent-cli",
 ];
 
 /**

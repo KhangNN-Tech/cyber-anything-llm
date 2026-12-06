@@ -88,6 +88,7 @@ import CerebrasLLMOptions from "@/components/LLMSelection/CerebrasLLMOptions";
 import LLMItem from "@/components/LLMSelection/LLMItem";
 import CTAButton from "@/components/lib/CTAButton";
 import OMLXOptions from "@/components/LLMSelection/OMLXOptions";
+import AgentCliOptions from "@/components/LLMSelection/AgentCliOptions";
 import ProviderSearchMenu from "@/components/lib/ProviderSearchMenu";
 
 export const MODEL_ROUTER_PROVIDER = {
@@ -422,6 +423,15 @@ export const AVAILABLE_LLM_PROVIDERS = [
     options: (settings) => <OMLXOptions settings={settings} />,
     description: "Run MLX models on Apple Silicon with smart caching.",
     requiredConfig: ["OMLXLLMBasePath"],
+  },
+  {
+    name: "AI Agent CLI",
+    value: "agent-cli",
+    logo: AnythingLLMIcon,
+    options: (settings) => <AgentCliOptions settings={settings} />,
+    description:
+      "Import local AI Agent CLIs (Antigravity agy, OpenAI Codex) directly as an LLM provider.",
+    requiredConfig: [],
   },
   {
     name: "Generic OpenAI",

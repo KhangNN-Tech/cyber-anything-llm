@@ -1118,6 +1118,24 @@ function systemEndpoints(app) {
   );
 
   app.post(
+    "/system/agent-cli/detect",
+    [validatedRequest, flexUserRoleValid([ROLES.admin])],
+    async (request, response) => {
+      try {
+        const { customPaths = {} } = reqBody(request);
+        const {
+          detectAllCliAgents,
+        } = require("../utils/AiProviders/agentCli/drivers");
+        const agents = await detectAllCliAgents(customPaths);
+        return response.status(200).json({ agents });
+      } catch (error) {
+        console.error(error);
+        response.status(500).json({ agents: [], error: error.message });
+      }
+    }
+  );
+
+  app.post(
     "/system/custom-models",
     [validatedRequest, flexUserRoleValid([ROLES.admin])],
     async (request, response) => {

@@ -1112,6 +1112,32 @@ const KEY_MAPPING = {
     checks: [],
   },
 
+  // AI Agent CLI Options (agy, codex, etc.)
+  AgentCliType: {
+    envKey: "AGENT_CLI_TYPE",
+    checks: [],
+  },
+  AgentCliPath: {
+    envKey: "AGENT_CLI_PATH",
+    checks: [],
+  },
+  AgentCliModelPref: {
+    envKey: "AGENT_CLI_MODEL_PREF",
+    checks: [],
+  },
+  AgentCliEffort: {
+    envKey: "AGENT_CLI_EFFORT",
+    checks: [],
+  },
+  AgentCliTimeoutSeconds: {
+    envKey: "AGENT_CLI_TIMEOUT_SECONDS",
+    checks: [],
+  },
+  AgentCliTokenLimit: {
+    envKey: "AGENT_CLI_TOKEN_LIMIT",
+    checks: [],
+  },
+
   // Agent Skill Settings
   AgentSkillMaxToolCalls: {
     envKey: "AGENT_MAX_TOOL_CALLS",
@@ -1288,6 +1314,7 @@ function supportedLLM(input = "") {
     "omlx",
     "anythingllm-router",
     "vertex",
+    "agent-cli",
   ].includes(input);
   return validSelection ? null : `${input} is not a valid LLM provider.`;
 }

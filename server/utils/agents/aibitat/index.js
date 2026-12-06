@@ -1592,6 +1592,8 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
         return new Providers.CerebrasProvider({ model: config.model });
       case "vertex":
         return new Providers.VertexProvider({ model: config.model });
+      case "agent-cli":
+        return new Providers.AgentCliProvider({ model: config.model });
       default:
         throw new Error(
           `Unknown provider: ${config.provider}. Please use a valid provider.`

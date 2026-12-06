@@ -36,6 +36,7 @@ import PrivateModeLogo from "@/media/llmprovider/privatemode.png";
 import SambaNovaLogo from "@/media/llmprovider/sambanova.png";
 import LemonadeLogo from "@/media/llmprovider/lemonade.png";
 import OMLXLogo from "@/media/llmprovider/omlx.png";
+import AnythingLLMIcon from "@/media/logo/anything-llm-icon.png";
 import MinimaxLogo from "@/media/llmprovider/minimax.png";
 import CerebrasLogo from "@/media/llmprovider/cerebras.png";
 
@@ -76,6 +77,7 @@ import SambaNovaOptions from "@/components/LLMSelection/SambaNovaOptions";
 import LemonadeOptions from "@/components/LLMSelection/LemonadeOptions";
 import { withEmbeddedLemonade } from "@/components/LLMSelection/EmbeddedLemonadeOptions";
 import OMLXOptions from "@/components/LLMSelection/OMLXOptions";
+import AgentCliOptions from "@/components/LLMSelection/AgentCliOptions";
 import MinimaxOptions from "@/components/LLMSelection/MinimaxOptions";
 import CerebrasLLMOptions from "@/components/LLMSelection/CerebrasLLMOptions";
 
@@ -159,6 +161,14 @@ const LLMS = [
     logo: OMLXLogo,
     options: (settings) => <OMLXOptions settings={settings} />,
     description: "Run MLX models on Apple Silicon with smart caching.",
+  },
+  {
+    name: "AI Agent CLI",
+    value: "agent-cli",
+    logo: AnythingLLMIcon,
+    options: (settings) => <AgentCliOptions settings={settings} />,
+    description:
+      "Import local AI Agent CLIs (Antigravity agy, OpenAI Codex) directly as an LLM provider.",
   },
   {
     name: "Local AI",

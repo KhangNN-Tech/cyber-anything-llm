@@ -587,6 +587,21 @@ const System = {
         return false;
       });
   },
+  detectAgentClis: async function (customPaths = {}) {
+    return fetch(`${API_BASE}/system/agent-cli/detect`, {
+      method: "POST",
+      headers: baseHeaders(),
+      body: JSON.stringify({ customPaths }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(res.statusText);
+        return res.json();
+      })
+      .catch((e) => {
+        console.error(e);
+        return { agents: [], error: e.message };
+      });
+  },
   customModels: async function (
     provider,
     apiKey = null,

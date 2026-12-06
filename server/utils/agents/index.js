@@ -314,6 +314,19 @@ class AgentHandler {
             "Vertex AI API key and project ID must be provided to use agents."
           );
         break;
+      case "agent-cli": {
+        const { getCliDriver } = require("../AiProviders/agentCli/drivers");
+        const cliType = (process.env.AGENT_CLI_TYPE || "agy")
+          .toLowerCase()
+          .trim();
+        const driver = getCliDriver(cliType);
+        if (!driver.detectPath(process.env.AGENT_CLI_PATH || null)) {
+          throw new Error(
+            `AI Agent CLI (${cliType}) binary was not found on this machine.`
+          );
+        }
+        break;
+      }
       default:
         throw new Error(
           "No workspace agent provider set. Please set your agent provider in the workspace's settings"
@@ -412,6 +425,8 @@ class AgentHandler {
         return process.env.CEREBRAS_MODEL_PREF ?? "gpt-oss-120b";
       case "vertex":
         return process.env.VERTEX_AI_LLM_MODEL_PREF ?? "gemini-2.5-flash";
+      case "agent-cli":
+        return process.env.AGENT_CLI_MODEL_PREF || "default";
       default:
         return null;
     }

@@ -293,6 +293,9 @@ function getLLMProviderConnector({ provider = null, model = null } = {}) {
     case "vertex":
       const { VertexLLM } = require("../AiProviders/vertex");
       return new VertexLLM(embedder, model);
+    case "agent-cli":
+      const { AgentCliLLM } = require("../AiProviders/agentCli");
+      return new AgentCliLLM(embedder, model);
     case "anythingllm-router":
       // Model router is handled separately in stream.js via AnythingLLMModelRouter.
       // This case should not be hit directly - if it is, throw a descriptive error.
@@ -532,6 +535,9 @@ function getLLMProviderClass({ provider = null } = {}) {
     case "vertex":
       const { VertexLLM } = require("../AiProviders/vertex");
       return VertexLLM;
+    case "agent-cli":
+      const { AgentCliLLM } = require("../AiProviders/agentCli");
+      return AgentCliLLM;
     case "anythingllm-router":
       const { AnythingLLMModelRouter } = require("../AiProviders/modelRouter");
       return AnythingLLMModelRouter;
@@ -625,6 +631,8 @@ function getBaseLLMProviderModel({ provider = null } = {}) {
       return process.env.CEREBRAS_MODEL_PREF;
     case "vertex":
       return process.env.VERTEX_AI_LLM_MODEL_PREF;
+    case "agent-cli":
+      return process.env.AGENT_CLI_MODEL_PREF;
     default:
       return null;
   }

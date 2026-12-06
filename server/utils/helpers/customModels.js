@@ -54,6 +54,7 @@ const SUPPORT_CUSTOM_MODELS = [
   "bedrock",
   "generic-openai",
   "vertex",
+  "agent-cli",
   // Image Generation Engines
   // These are suffixed with `-imggen` so that a provider that supports both
   // chat and image generation (eg: ollama) can return only its image-capable
@@ -209,6 +210,8 @@ async function getCustomModels(
       return await getBedrockModels(apiKey, options);
     case "vertex":
       return await getVertexModels();
+    case "agent-cli":
+      return await getAgentCliModels(basePath, options);
     case "generic-openai":
       return await getGenericOpenAiModels(basePath, apiKey);
     case "deepgram-stt":
@@ -1765,6 +1768,19 @@ async function getOpenRouterImageModels() {
       return [];
     });
   return { models, error: null };
+}
+
+async function getAgentCliModels(basePath = null, options = {}) {
+  try {
+    const { getCliDriver } = require("../AiProviders/agentCli/drivers");
+    const cliType = options?.cliType || process.env.AGENT_CLI_TYPE || "agy";
+    const cliPath = basePath || process.env.AGENT_CLI_PATH || null;
+    const driver = getCliDriver(cliType);
+    return await driver.listModels(cliPath);
+  } catch (error) {
+    console.error("AgentCli:listModels", error.message);
+    return { models: [], error: error.message };
+  }
 }
 
 module.exports = {

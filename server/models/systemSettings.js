@@ -1102,6 +1102,14 @@ const SystemSettings = {
       OMLXLLMApiKey: !!process.env.OMLX_LLM_API_KEY,
       OMLXLLMModelPref: process.env.OMLX_LLM_MODEL_PREF,
       OMLXLLMTokenLimit: process.env.OMLX_LLM_TOKEN_LIMIT,
+
+      // AI Agent CLI Keys
+      AgentCliType: process.env.AGENT_CLI_TYPE || "agy",
+      AgentCliPath: process.env.AGENT_CLI_PATH,
+      AgentCliModelPref: process.env.AGENT_CLI_MODEL_PREF,
+      AgentCliEffort: process.env.AGENT_CLI_EFFORT || "auto",
+      AgentCliTimeoutSeconds: process.env.AGENT_CLI_TIMEOUT_SECONDS || "120",
+      AgentCliTokenLimit: process.env.AGENT_CLI_TOKEN_LIMIT || "128000",
     };
   },
 

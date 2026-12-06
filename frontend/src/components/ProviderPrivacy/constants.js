@@ -262,6 +262,13 @@ const LLM_PROVIDER_PRIVACY_MAP = {
     ],
     logo: OMLXLogo,
   },
+  "agent-cli": {
+    name: "AI Agent CLI",
+    description: [
+      "Prompts are executed via your locally installed AI Agent CLI (Antigravity agy or OpenAI Codex) using your CLI account.",
+    ],
+    logo: AnythingLLMIcon,
+  },
   minimax: {
     name: "Minimax",
     policyUrl: "https://platform.minimax.io/protocol/privacy-policy",

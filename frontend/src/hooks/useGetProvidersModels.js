@@ -27,6 +27,7 @@ const PROVIDER_DEFAULT_MODELS = {
   "generic-openai": [],
   bedrock: [],
   vertex: [],
+  "agent-cli": [],
   xai: ["grok-beta"],
 };
 
