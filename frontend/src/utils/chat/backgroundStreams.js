@@ -146,7 +146,7 @@ export async function startBackgroundStream({
     session.chatHistory.length > 0
       ? session.chatHistory.slice(0, -1)
       : [];
-  const workingHistory = [...session.chatHistory];
+  const workingHistory = [...remHistory];
 
   const setSessionLoading = (nextLoading) => {
     session.loadingResponse = Boolean(nextLoading);
