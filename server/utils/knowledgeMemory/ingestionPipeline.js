@@ -14,10 +14,7 @@ const {
   knowledgeVectorNamespace,
 } = require("./vectorIndex");
 const { reinforceSalience } = require("./salience");
-const {
-  CLASSIFICATION,
-  REVIEW_GATED_CLASSIFICATIONS,
-} = require("./constants");
+const { CLASSIFICATION, REVIEW_GATED_CLASSIFICATIONS } = require("./constants");
 
 const VALID_KINDS = new Set([
   "fact",
@@ -29,6 +26,50 @@ const VALID_KINDS = new Set([
 ]);
 // AI ingestion may never auto-promote directly to CONFIRMED without human review
 const ALLOWED_INGESTION_STATUSES = new Set(["IDEA", "PROPOSED"]);
+
+/**
+ * Returns true if an error reflects a transient SQLite lock/timeout condition
+ * worth retrying briefly before failing the background run.
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+function isTransientSqliteError(error) {
+  const msg = String(error?.message || error || "").toLowerCase();
+  return (
+    msg.includes("timed out during query execution") ||
+    msg.includes("sqlite_busy") ||
+    msg.includes("database is locked") ||
+    msg.includes("database table is locked")
+  );
+}
+
+/**
+ * Execute a Prisma operation with bounded backoff retries on transient SQLite locks.
+ * @template T
+ * @param {() => Promise<T>} operation
+ * @param {{ attempts?: number, baseDelayMs?: number }} [opts]
+ * @returns {Promise<T>}
+ */
+async function withSqliteRetry(
+  operation,
+  { attempts = 3, baseDelayMs = 150 } = {}
+) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+      if (!isTransientSqliteError(error) || attempt === attempts) {
+        throw error;
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, baseDelayMs * attempt)
+      );
+    }
+  }
+  throw lastError;
+}
 
 /** @type {Map<number, any>} */
 const workspaceQueues = new Map();
@@ -252,22 +293,26 @@ async function reinforceExistingMaterial(material, rawInputId) {
 }
 
 async function processIngestionRun(runId) {
-  const run = await prisma.knowledge_ingestion_runs.findUnique({
-    where: { id: runId },
-    include: { rawInput: true, workspace: true },
-  });
-  if (!run || !run.rawInput || !run.workspace) return null;
-
-  await prisma.knowledge_ingestion_runs.update({
-    where: { id: runId },
-    data: {
-      status: "running",
-      attempts: { increment: 1 },
-      errorMessage: null,
-    },
-  });
-
   try {
+    const run = await withSqliteRetry(() =>
+      prisma.knowledge_ingestion_runs.findUnique({
+        where: { id: runId },
+        include: { rawInput: true, workspace: true },
+      })
+    );
+    if (!run || !run.rawInput || !run.workspace) return null;
+
+    await withSqliteRetry(() =>
+      prisma.knowledge_ingestion_runs.update({
+        where: { id: runId },
+        data: {
+          status: "running",
+          attempts: { increment: 1 },
+          errorMessage: null,
+        },
+      })
+    );
+
     // Step 1: Exact SHA-256 duplicate short-circuit (zero LLM calls)
     const priorExactInputs = await prisma.knowledge_raw_inputs.findMany({
       where: {
@@ -385,7 +430,10 @@ async function processIngestionRun(runId) {
         });
       }
 
-      if (item.classification === CLASSIFICATION.SEMANTIC_DUPLICATE && matched) {
+      if (
+        item.classification === CLASSIFICATION.SEMANTIC_DUPLICATE &&
+        matched
+      ) {
         reinforcedMaterials.push(
           await reinforceExistingMaterial(matched, run.rawInputId)
         );
@@ -481,28 +529,44 @@ async function processIngestionRun(runId) {
       });
     }
 
-    return await prisma.knowledge_ingestion_runs.update({
-      where: { id: runId },
-      data: {
-        status: "completed",
-        resultSummaryJson: JSON.stringify({
-          exactDuplicate: false,
-          createdMaterials,
-          reinforcedMaterials,
-          pendingActions,
-        }),
-        completedAt: new Date(),
-      },
-    });
+    return await withSqliteRetry(() =>
+      prisma.knowledge_ingestion_runs.update({
+        where: { id: runId },
+        data: {
+          status: "completed",
+          resultSummaryJson: JSON.stringify({
+            exactDuplicate: false,
+            createdMaterials,
+            reinforcedMaterials,
+            pendingActions,
+          }),
+          completedAt: new Date(),
+        },
+      })
+    );
   } catch (error) {
-    return await prisma.knowledge_ingestion_runs.update({
-      where: { id: runId },
-      data: {
-        status: "failed",
-        errorMessage: error?.message || "Knowledge ingestion failed.",
-        completedAt: new Date(),
-      },
-    });
+    console.error(
+      `[KnowledgeMemory] Ingestion run #${runId} failed:`,
+      error?.message || error
+    );
+    try {
+      return await withSqliteRetry(() =>
+        prisma.knowledge_ingestion_runs.update({
+          where: { id: runId },
+          data: {
+            status: "failed",
+            errorMessage: error?.message || "Knowledge ingestion failed.",
+            completedAt: new Date(),
+          },
+        })
+      );
+    } catch (persistError) {
+      console.error(
+        `[KnowledgeMemory] Failed to persist error status for run #${runId}:`,
+        persistError?.message || persistError
+      );
+      return null;
+    }
   }
 }
 
@@ -550,7 +614,14 @@ async function submitRawInput({
   });
 
   const queue = getWorkspaceQueue(workspace.id);
-  queue.add(() => processIngestionRun(run.id));
+  queue
+    .add(() => processIngestionRun(run.id))
+    .catch((err) =>
+      console.error(
+        `[KnowledgeMemory] Unhandled queue error for run #${run.id}:`,
+        err?.message || err
+      )
+    );
 
   return { rawInput, run };
 }
@@ -575,7 +646,14 @@ async function retryIngestionRun(workspaceId, runId) {
   });
 
   const queue = getWorkspaceQueue(workspaceId);
-  queue.add(() => processIngestionRun(updated.id));
+  queue
+    .add(() => processIngestionRun(updated.id))
+    .catch((err) =>
+      console.error(
+        `[KnowledgeMemory] Unhandled queue retry error for run #${updated.id}:`,
+        err?.message || err
+      )
+    );
   return updated;
 }
 

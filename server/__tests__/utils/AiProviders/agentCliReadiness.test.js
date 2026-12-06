@@ -133,6 +133,33 @@ describe("Agent CLI readiness & warmUp", () => {
     driver.persistentSession?.terminate();
   });
 
+  it("rejects immediately without spawning if signal aborts while queued behind warmUp", async () => {
+    const driver = new AgyCliDriver();
+    jest.spyOn(driver, "detectPath").mockReturnValue("/usr/local/bin/agy");
+
+    const proc = createFakeProcess();
+    spawn.mockReturnValue(proc);
+
+    const warmPromise = driver.warmUp({ model: "gemini-3-pro" });
+    const ac = new AbortController();
+    const promptPromise = driver.runPrompt({
+      prompt: "Should abort",
+      model: "gemini-3-pro",
+      signal: ac.signal,
+    });
+
+    ac.abort();
+    proc.stdout.write(
+      JSON.stringify({ event: "init", conversation_id: "conv-3" }) + "\n"
+    );
+    await warmPromise;
+
+    await expect(promptPromise).rejects.toThrow("Request aborted.");
+    expect(spawn).toHaveBeenCalledTimes(1);
+
+    driver.persistentSession?.terminate();
+  });
+
   it("surfaces auth error when CLI returns an error event during warmUp", async () => {
     const driver = new AgyCliDriver();
     jest.spyOn(driver, "detectPath").mockReturnValue("/usr/local/bin/agy");

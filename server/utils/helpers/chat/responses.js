@@ -364,6 +364,47 @@ function writeResponseChunk(response, data) {
 }
 
 /**
+ * Periodically emits SSE comment keepalives while a stream is waiting on a
+ * cold-start provider or long reasoning phase so browsers (e.g. Safari) and
+ * proxies do not abort idle connections with a network error.
+ * @param {import("express").Response} response
+ * @param {number} [intervalMs=15000]
+ * @returns {() => void} Stop callback
+ */
+function startSseKeepalive(response, intervalMs = 15000) {
+  let stopped = false;
+  let timer = null;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    response?.removeListener?.("close", stop);
+  };
+
+  timer = setInterval(() => {
+    if (stopped || !response || response.writableEnded || response.destroyed) {
+      stop();
+      return;
+    }
+    try {
+      response.write(": keepalive\n\n");
+    } catch {
+      stop();
+    }
+  }, intervalMs);
+
+  if (typeof timer.unref === "function") {
+    timer.unref();
+  }
+  response?.on?.("close", stop);
+  return stop;
+}
+
+/**
  * Formats the chat history to re-use attachments in the chat history
  * that might have existed in the conversation earlier.
  * @param {{role:string, content:string, attachments?: Object[]}[]} chatHistory
@@ -411,6 +452,7 @@ module.exports = {
   convertToChatHistory,
   convertToPromptHistory,
   writeResponseChunk,
+  startSseKeepalive,
   clientAbortedHandler,
   formatChatHistory,
   safeJSONStringify,

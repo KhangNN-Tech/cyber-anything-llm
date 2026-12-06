@@ -12,7 +12,10 @@ const {
   validWorkspaceAndThreadSlug,
   validWorkspaceSlug,
 } = require("../utils/middleware/validWorkspace");
-const { writeResponseChunk } = require("../utils/helpers/chat/responses");
+const {
+  writeResponseChunk,
+  startSseKeepalive,
+} = require("../utils/helpers/chat/responses");
 const { WorkspaceThread } = require("../models/workspaceThread");
 const { User } = require("../models/user");
 const { getModelTag } = require("./utils");
@@ -60,19 +63,25 @@ function chatEndpoints(app) {
             close: true,
             error: `You have met your maximum 24 hour chat quota of ${user.dailyMessageLimit} chats. Try again later.`,
           });
+          response.end();
           return;
         }
 
-        await streamChatWithWorkspace(
-          response,
-          workspace,
-          message,
-          workspace?.chatMode,
-          user,
-          null,
-          attachments,
-          typeof reasoningEffort === "string" ? reasoningEffort : null
-        );
+        const stopKeepalive = startSseKeepalive(response);
+        try {
+          await streamChatWithWorkspace(
+            response,
+            workspace,
+            message,
+            workspace?.chatMode,
+            user,
+            null,
+            attachments,
+            typeof reasoningEffort === "string" ? reasoningEffort : null
+          );
+        } finally {
+          stopKeepalive();
+        }
         await Telemetry.sendTelemetry("sent_chat", {
           multiUserMode: multiUserMode(response),
           LLMSelection: process.env.LLM_PROVIDER || "openai",
@@ -152,19 +161,25 @@ function chatEndpoints(app) {
             close: true,
             error: `You have met your maximum 24 hour chat quota of ${user.dailyMessageLimit} chats. Try again later.`,
           });
+          response.end();
           return;
         }
 
-        await streamChatWithWorkspace(
-          response,
-          workspace,
-          message,
-          workspace?.chatMode,
-          user,
-          thread,
-          attachments,
-          typeof reasoningEffort === "string" ? reasoningEffort : null
-        );
+        const stopKeepalive = startSseKeepalive(response);
+        try {
+          await streamChatWithWorkspace(
+            response,
+            workspace,
+            message,
+            workspace?.chatMode,
+            user,
+            thread,
+            attachments,
+            typeof reasoningEffort === "string" ? reasoningEffort : null
+          );
+        } finally {
+          stopKeepalive();
+        }
 
         // If thread was renamed emit event to frontend via special `action` response.
         await WorkspaceThread.autoRenameThread({

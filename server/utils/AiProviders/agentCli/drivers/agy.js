@@ -470,6 +470,10 @@ class AgyCliDriver {
   }
 
   async #ensureSession({ cliPath, model, effort, timeoutSeconds, signal }) {
+    if (signal?.aborted) {
+      throw new Error("Request aborted.");
+    }
+
     const {
       workingDirectory,
       cleanModel,
@@ -568,6 +572,9 @@ class AgyCliDriver {
     signal = null,
   }) {
     const run = async () => {
+      if (signal?.aborted) {
+        throw new Error("Request aborted.");
+      }
       this.isTurnInFlight = true;
       try {
         const resolvedPath = this.detectPath(cliPath);

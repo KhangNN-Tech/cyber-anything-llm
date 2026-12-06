@@ -12,7 +12,7 @@ generator client {
 // }
 datasource db {
   provider = "sqlite"
-  url      = "file:../storage/anythingllm.db"
+  url      = "file:../storage/anythingllm.db?connection_limit=1&socket_timeout=15"
 }
 
 model api_keys {
