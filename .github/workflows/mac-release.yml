@@ -1,0 +1,65 @@
+name: Release macOS Thin App & Runtime
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.20.1)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable Yarn
+        run: corepack enable || npm install -g yarn
+
+      - name: Determine release tag & version
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW="${{ github.event.inputs.version }}"
+          else
+            RAW="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${RAW#v}"
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Build macOS Runtime Archive & latest.json
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          chmod +x scripts/build-mac-runtime.sh scripts/build-mac-dmg.sh
+          ./scripts/build-mac-runtime.sh "${{ steps.meta.outputs.version }}"
+
+      - name: Build Thin .dmg Installer
+        run: |
+          ./scripts/build-mac-dmg.sh "${{ steps.meta.outputs.version }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Cyber AnythingLLM ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            dist/mac/CyberAnythingLLM.dmg
+            dist/mac/runtime-darwin-arm64.tar.gz
+            dist/mac/latest.json

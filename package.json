@@ -34,6 +34,8 @@
     "prisma:reset": "node -e \"require('fs').writeFileSync('server/storage/anythingllm.db', '')\" && yarn prisma:migrate",
     "prod:server": "cd server && yarn start",
     "prod:frontend": "cd frontend && yarn build",
+    "mac:runtime": "./scripts/build-mac-runtime.sh",
+    "mac:dmg": "./scripts/build-mac-dmg.sh",
     "translations:verify": "cd frontend/src/locales && node verifyTranslations.mjs",
     "translations:normalize": "cd frontend/src/locales && node normalizeEn.mjs && cd ../../.. && cd frontend && yarn lint && cd .. && yarn translations:verify",
     "translations:prune": "cd frontend/src/locales && node findUnusedTranslations.mjs --delete && cd ../../../ && yarn translations:normalize",
