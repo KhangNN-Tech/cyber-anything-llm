@@ -107,7 +107,11 @@ jest.mock("../../utils/helpers", () => ({
 }));
 
 const { knowledgeMemoryEndpoints } = require("../../endpoints/knowledgeMemory");
-const { VALID_COMMANDS, grepCommand } = require("../../utils/chats");
+const {
+  VALID_COMMANDS,
+  grepCommand,
+  chatPrompt,
+} = require("../../utils/chats");
 
 function buildTestApp() {
   const app = express();
@@ -575,5 +579,66 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     });
     expect(rels).toHaveLength(1);
     expect(rels[0].origin).toBe("human_confirmed");
+  });
+
+  it("injects grounded Associative Recall, excludes SUPERSEDED by default, and surfaces SUPERSEDED lineage on Historical Recall", async () => {
+    const { upsertMaterialFts } = require("../../utils/knowledgeMemory/ftsIndex");
+
+    // Create a linked Material that DEPENDS_ON the new CONFIRMED Cloud Storage Engine
+    const activeMats = await mockTestPrisma.knowledge_materials.findMany({
+      where: { workspaceId: wsA.id, status: "CONFIRMED" },
+    });
+    const cloudMat = activeMats.find((m) => m.title === "Cloud Storage Engine");
+    expect(cloudMat).toBeDefined();
+
+    const depMat = await mockTestPrisma.knowledge_materials.create({
+      data: {
+        publicId: "MAT-DEP00001",
+        workspaceId: wsA.id,
+        title: "Atlas Connection Pool",
+        content: "Keep connection pool maxSize at 20 for serverless functions.",
+        normalizedContent:
+          "atlas connection pool keep connection pool maxsize at 20 for serverless functions",
+        kind: "procedure",
+        status: "CONFIRMED",
+      },
+    });
+    await upsertMaterialFts(depMat);
+
+    await mockTestPrisma.knowledge_relationships.create({
+      data: {
+        workspaceId: wsA.id,
+        fromMaterialId: depMat.id,
+        toMaterialId: cloudMat.id,
+        type: "DEPENDS_ON",
+        origin: "human_confirmed",
+      },
+    });
+
+    // 1. Default current-state query: should include cloudMat + 1-hop depMat, and EXCLUDE SUPERSEDED MAT-CONF0001
+    const defaultPrompt = await chatPrompt(wsA, null, {
+      prompt: "What storage engine do we use?",
+    });
+    expect(defaultPrompt).toContain("Knowledge Memory");
+    expect(defaultPrompt).toContain(cloudMat.publicId);
+    expect(defaultPrompt).toContain("MAT-DEP00001"); // 1-hop associative expansion
+    expect(defaultPrompt).not.toContain("MAT-CONF0001"); // SUPERSEDED excluded by default
+    expect(defaultPrompt).toContain("STORED");
+    expect(defaultPrompt).toContain("INFERRED");
+    expect(defaultPrompt).toContain("PROPOSED");
+
+    // 2. Historical query: should include SUPERSEDED MAT-CONF0001 via Historical Recall
+    const historicalPrompt = await chatPrompt(wsA, null, {
+      prompt: "Trước đây ta từng dùng storage engine nào và tại sao đổi?",
+    });
+    expect(historicalPrompt).toContain("MAT-CONF0001");
+    expect(historicalPrompt).toContain("SUPERSEDED");
+
+    // 3. Skip injection when skipMemories is true (anonymous embeds)
+    const skippedPrompt = await chatPrompt(wsA, null, {
+      prompt: "What storage engine do we use?",
+      skipMemories: true,
+    });
+    expect(skippedPrompt).not.toContain(cloudMat.publicId);
   });
 });

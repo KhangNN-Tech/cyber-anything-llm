@@ -144,12 +144,19 @@ async function chatPrompt(workspace, user = null, opts = {}) {
   // null userId. Never inject them into anonymous/unauthenticated contexts.
   if (opts.skipMemories === true) return systemPrompt;
 
-  return promptWithMemories({
+  const withPersonalization = await promptWithMemories({
     systemPrompt,
     userId: user?.id ?? null,
     workspaceId: workspace?.id,
     prompt: opts.prompt ?? "",
     rawHistory: opts.rawHistory ?? [],
+  });
+
+  const { promptWithKnowledgeMemory } = require("../knowledgeMemory/recall");
+  return promptWithKnowledgeMemory({
+    systemPrompt: withPersonalization,
+    workspace,
+    prompt: opts.prompt ?? "",
   });
 }
 
