@@ -1,58 +1,58 @@
 // Anything with "null" requires a translation. Contribute to translation via a PR!
 const TRANSLATIONS = {
   onboarding: {
-    survey: {
-      email: "Email của bạn là gì?",
-      useCase: "Bạn sẽ sử dụng AnythingLLM để làm gì?",
-      useCaseWork: "Cho công việc",
-      useCasePersonal: "Cho mục đích cá nhân",
-      useCaseOther: "Khác",
-      comment: "Bạn biết đến AnythingLLM như thế nào?",
-      commentPlaceholder:
-        "Reddit, Twitter, GitHub, YouTube, v.v. - Hãy cho chúng tôi biết bạn tìm thấy chúng tôi như thế nào!",
-      skip: "Bỏ qua Khảo sát",
-      thankYou: "Cảm ơn phản hồi của bạn!",
-      title: "Chào mừng đến với AnythingLLM",
-      description:
-        "Giúp chúng tôi xây dựng AnythingLLM phù hợp với nhu cầu của bạn. Tùy chọn.",
-    },
     home: {
-      getStarted: "Bắt đầu",
       welcome: "Chào mừng",
+      getStarted: "Bắt đầu",
     },
     llm: {
       title: "Tùy chọn LLM",
       description:
-        "AnythingLLM có thể hoạt động với nhiều nhà cung cấp LLM. Đây sẽ là dịch vụ xử lý trò chuyện.",
+        "AnythingLLM hỗ trợ nhiều LLM Provider. Đây sẽ là dịch vụ xử lý các cuộc trò chuyện.",
     },
     userSetup: {
       title: "Thiết lập Người dùng",
       description: "Cấu hình cài đặt người dùng của bạn.",
-      howManyUsers: "Có bao nhiêu người sẽ sử dụng phiên bản này?",
+      howManyUsers: "Có bao nhiêu người sẽ sử dụng Instance này?",
       justMe: "Chỉ mình tôi",
       myTeam: "Nhóm của tôi",
-      instancePassword: "Mật khẩu Phiên bản",
+      instancePassword: "Mật khẩu Instance",
       setPassword: "Bạn có muốn thiết lập mật khẩu không?",
       passwordReq: "Mật khẩu phải có ít nhất 8 ký tự.",
       passwordWarn:
-        "Điều quan trọng là phải lưu mật khẩu này vì không có phương pháp khôi phục.",
-      adminUsername: "Tên người dùng tài khoản Quản trị viên",
-      adminPassword: "Mật khẩu tài khoản Quản trị viên",
+        "Hãy lưu kỹ mật khẩu này vì không có phương thức khôi phục.",
+      adminUsername: "Username tài khoản Admin",
+      adminPassword: "Mật khẩu tài khoản Admin",
       adminPasswordReq: "Mật khẩu phải có ít nhất 8 ký tự.",
       teamHint:
-        "Theo mặc định, bạn sẽ là quản trị viên duy nhất. Sau khi hoàn tất thiết lập, bạn có thể tạo và mời người khác làm người dùng hoặc quản trị viên. Không được mất mật khẩu vì chỉ quản trị viên mới có thể đặt lại mật khẩu.",
+        "Mặc định bạn sẽ là Admin duy nhất. Sau khi hoàn tất thiết lập, bạn có thể tạo và mời thêm User hoặc Admin khác. Đừng để mất mật khẩu vì chỉ Admin mới có thể đặt lại mật khẩu.",
     },
     data: {
       title: "Xử lý Dữ liệu & Quyền riêng tư",
       description:
-        "Chúng tôi cam kết minh bạch và kiểm soát khi liên quan đến dữ liệu cá nhân của bạn.",
+        "Chúng tôi cam kết minh bạch và đảm bảo quyền kiểm soát đối với dữ liệu cá nhân của bạn.",
       settingsHint:
-        "Các cài đặt này có thể được cấu hình lại bất cứ lúc nào trong cài đặt.",
+        "Bạn có thể cấu hình lại các tùy chọn này bất kỳ lúc nào trong phần Settings.",
+    },
+    survey: {
+      title: "Chào mừng đến với AnythingLLM",
+      description:
+        "Giúp chúng tôi hoàn thiện AnythingLLM phù hợp hơn với nhu cầu của bạn. (Tùy chọn)",
+      email: "Email của bạn là gì?",
+      useCase: "Bạn sẽ sử dụng AnythingLLM cho mục đích gì?",
+      useCaseWork: "Cho công việc",
+      useCasePersonal: "Cho mục đích cá nhân",
+      useCaseOther: "Khác",
+      comment: "Bạn biết đến AnythingLLM qua đâu?",
+      commentPlaceholder:
+        "Reddit, Twitter, GitHub, YouTube, v.v. - Hãy cho chúng tôi biết bạn tìm thấy chúng tôi như thế nào!",
+      skip: "Bỏ qua Khảo sát",
+      thankYou: "Cảm ơn phản hồi của bạn!",
     },
   },
   common: {
-    "workspaces-name": "Tên không gian làm việc",
-    selection: "Lựa chọn mô hình",
+    "workspaces-name": "Tên Workspace",
+    selection: "Chọn Model",
     saving: "Đang lưu...",
     saved: "Đã lưu",
     save: "Lưu thay đổi",
@@ -61,788 +61,943 @@ const TRANSLATIONS = {
     optional: "Tùy chọn",
     yes: "Có",
     no: "Không",
+    on: "Bật",
+    none: "Không",
+    stopped: "Đã dừng",
     search: "Tìm kiếm",
     username_requirements:
-      "Tên người dùng phải có 2-64 ký tự, bắt đầu bằng chữ cái thường và chỉ chứa chữ cái thường, số, dấu gạch dưới, dấu gạch ngang và dấu chấm.",
-    on: "Về",
-    none: "Không",
-    stopped: "Dừng",
+      "Username phải dài 2-64 ký tự, bắt đầu bằng chữ cái thường và chỉ chứa chữ cái thường, số, dấu gạch dưới, dấu gạch ngang và dấu chấm.",
     loading: "Đang tải",
-    refresh: "Tái tạo",
+    refresh: "Làm mới",
     noResults: "Không tìm thấy kết quả",
   },
+  home: {
+    welcome: "Chào mừng",
+    chooseWorkspace: "Chọn một Workspace để bắt đầu chat!",
+    notAssigned:
+      "Hiện tại bạn chưa được cấp quyền vào Workspace nào.\nVui lòng liên hệ Admin để yêu cầu quyền truy cập Workspace.",
+    goToWorkspace: 'Đi tới "{{workspace}}"',
+  },
   settings: {
-    title: "Cài đặt hệ thống",
+    title: "Cài đặt Instance",
     invites: "Lời mời",
     users: "Người dùng",
-    workspaces: "Không gian làm việc",
-    "workspace-chats": "Hội thoại không gian làm việc",
+    workspaces: "Workspaces",
+    "workspace-chats": "Workspace Chats",
     customization: "Tùy chỉnh",
-    "api-keys": "API nhà phát triển",
-    llm: "LLM",
-    transcription: "Chuyển đổi giọng nói",
-    embedder: "Nhúng dữ liệu",
-    "text-splitting": "Chia nhỏ & Tách văn bản",
-    "voice-speech": "Giọng nói & Phát âm",
-    "vector-database": "Cơ sở dữ liệu Vector",
-    embeds: "Nhúng hội thoại",
-    security: "Bảo mật",
-    "event-logs": "Nhật ký sự kiện",
-    privacy: "Quyền riêng tư & Dữ liệu",
-    "ai-providers": "Nhà cung cấp AI",
-    "agent-skills": "Kỹ năng của Agent",
-    admin: "Quản trị viên",
-    tools: "Công cụ",
-    "experimental-features": "Tính năng thử nghiệm",
-    contact: "Liên hệ hỗ trợ",
-    "browser-extension": "Tiện ích trình duyệt",
-    "system-prompt-variables": "Biến System Prompt",
     interface: "Tùy chọn Giao diện",
-    branding: "Thương hiệu & Nhãn trắng",
-    chat: "Trò chuyện",
-    "mobile-app": "AnythingLLM Di động",
+    branding: "Branding & Whitelabeling",
+    chat: "Chat",
+    "api-keys": "Developer API",
+    llm: "LLM",
+    transcription: "Transcription",
+    embedder: "Embedder",
+    "text-splitting": "Text Splitter & Chunking",
+    "image-generation": "Image Generation",
+    "voice-speech": "Giọng nói & Speech",
+    "vector-database": "Vector Database",
+    embeds: "Chat Embed",
+    security: "Bảo mật",
+    "event-logs": "Event Logs",
+    "scheduled-jobs": "Scheduled Jobs",
+    privacy: "Quyền riêng tư & Dữ liệu",
+    "ai-providers": "AI Providers",
+    "agent-skills": "Agent Skills",
+    "model-router": "Model Router",
     "community-hub": {
-      title: "Trung tâm cộng đồng",
-      trending: "Khám phá các nội dung đang thịnh hành",
+      title: "Community Hub",
+      trending: "Khám phá Trending",
       "your-account": "Tài khoản của bạn",
-      "import-item": "Nhập hàng",
+      "import-item": "Import Item",
     },
-    channels: "Kênh",
+    admin: "Admin",
+    tools: "Tools",
+    "system-prompt-variables": "System Prompt Variables",
+    "experimental-features": "Tính năng thử nghiệm",
+    contact: "Liên hệ Hỗ trợ",
+    "browser-extension": "Browser Extension",
+    "mobile-app": "AnythingLLM Mobile",
+    channels: "Channels",
     "available-channels": {
       telegram: "Telegram",
     },
-    "scheduled-jobs": "Công việc theo lịch trình",
-    "model-router": "Router mẫu",
-    "image-generation": "Tạo ảnh",
   },
   login: {
     "multi-user": {
       welcome: "Chào mừng đến với",
-      "placeholder-username": "Tên người dùng",
+      "placeholder-username": "Username",
       "placeholder-password": "Mật khẩu",
       login: "Đăng nhập",
       validating: "Đang xác thực...",
       "forgot-pass": "Quên mật khẩu",
       reset: "Đặt lại",
     },
-    "sign-in": "Đăng nhập vào {{appName}} tài khoản của bạn.",
+    "sign-in":
+      "Nhập username và mật khẩu để truy cập Instance {{appName}} của bạn.",
     "password-reset": {
       title: "Đặt lại Mật khẩu",
-      description: "Cung cấp thông tin cần thiết dưới đây để đặt lại mật khẩu.",
-      "recovery-codes": "Mã khôi phục",
+      description:
+        "Cung cấp thông tin cần thiết bên dưới để đặt lại mật khẩu của bạn.",
+      "recovery-codes": "Mã khôi phục (Recovery Codes)",
       "back-to-login": "Quay lại Đăng nhập",
     },
   },
+  "main-page": {
+    greeting: "Hôm nay tôi có thể giúp gì cho bạn?",
+    greetings: {
+      anytime: {
+        working_on: "Chúng ta đang làm gì hôm nay?",
+        on_your_mind: "Bạn đang nghĩ đến điều gì?",
+        where_to_start: "Chúng ta nên bắt đầu từ đâu?",
+        ready: "Sẵn sàng bất cứ khi nào bạn cần.",
+        think_it_through: "Hãy cùng phân tích kỹ nhé.",
+      },
+      morning: {
+        good_morning: "Chào buổi sáng",
+        first_today: "Chào buổi sáng. Hôm nay làm gì đầu tiên?",
+        fresh_start: "Khởi đầu mới. Chúng ta bắt đầu từ đâu đây?",
+      },
+      afternoon: {
+        good_afternoon: "Chào buổi chiều",
+        tackling: "Chào buổi chiều. Chúng ta đang xử lý việc gì?",
+        next_on_list: "Việc tiếp theo trong danh sách là gì?",
+        keep_moving: "Tiếp tục thôi nào.",
+      },
+      evening: {
+        good_evening: "Chào buổi tối",
+        finish_strong: "Chào buổi tối. Cùng hoàn thành thật tốt nhé.",
+      },
+      night: {
+        midnight_oil: "Vẫn đang làm việc khuya à?",
+        late_one: "Làm muộn à? Hãy cùng suy nghĩ thấu đáo nhé.",
+        still_up: "Vẫn còn thức à? Tôi luôn sẵn sàng.",
+      },
+    },
+    quickActions: {
+      createAgent: "Tạo Agent",
+      editWorkspace: "Chỉnh sửa Workspace",
+      uploadDocument: "Tải lên Tài liệu",
+    },
+  },
   "new-workspace": {
-    title: "Không gian làm việc mới",
-    placeholder: "Không gian làm việc của tôi",
+    title: "Tạo Workspace Mới",
+    placeholder: "Workspace của tôi",
   },
   "workspaces—settings": {
-    general: "Cài đặt chung",
-    chat: "Cài đặt Trò chuyện",
-    vector: "Cơ sở dữ liệu Vector",
+    general: "Cài đặt Chung",
+    chat: "Cài đặt Chat",
+    vector: "Vector Database",
     members: "Thành viên",
     agent: "Cấu hình Agent",
   },
   general: {
     vector: {
       title: "Số lượng Vector",
-      description: "Tổng số vector trong cơ sở dữ liệu vector của bạn.",
+      description: "Tổng số vector hiện có trong Vector Database của bạn.",
     },
     names: {
-      description:
-        "Điều này chỉ thay đổi tên hiển thị của không gian làm việc.",
+      description: "Thao tác này chỉ thay đổi tên hiển thị của Workspace.",
     },
     message: {
-      title: "Tin nhắn trò chuyện được gợi ý",
+      title: "Tin nhắn Gợi ý (Suggested Chat Messages)",
       description:
-        "Tùy chỉnh các tin nhắn sẽ được gợi ý cho người dùng không gian làm việc của bạn.",
+        "Tùy chỉnh các tin nhắn sẽ được gợi ý cho người dùng trong Workspace của bạn.",
       add: "Thêm tin nhắn mới",
       save: "Lưu Tin nhắn",
       heading: "Giải thích cho tôi",
       body: "các lợi ích của AnythingLLM",
     },
     delete: {
-      title: "Xóa không gian làm việc",
+      title: "Xóa Workspace",
       description:
-        "Xóa không gian làm việc này và tất cả dữ liệu của nó. Điều này sẽ xóa không gian làm việc cho tất cả người dùng.",
-      delete: "Xóa không gian làm việc",
-      deleting: "Đang xóa Không gian làm việc...",
-      "confirm-start": "Bạn sắp xóa toàn bộ",
+        "Xóa Workspace này cùng toàn bộ dữ liệu liên quan. Workspace sẽ bị xóa đối với tất cả người dùng.",
+      delete: "Xóa Workspace",
+      deleting: "Đang xóa Workspace...",
+      "confirm-start": "Bạn sắp xóa toàn bộ Workspace",
       "confirm-end":
-        "không gian làm việc. Điều này sẽ xóa tất cả vector embedding trong cơ sở dữ liệu vector của bạn.\n\nCác tệp nguồn gốc sẽ không bị ảnh hưởng. Hành động này không thể hoàn tác.",
+        ". Thao tác này sẽ xóa tất cả Vector Embedding trong Vector Database của bạn.\n\nCác tệp nguồn gốc sẽ không bị ảnh hưởng. Hành động này không thể hoàn tác.",
     },
   },
   chat: {
     llm: {
-      title: "Nhà cung cấp LLM Không gian làm việc",
+      title: "Workspace LLM Provider",
       description:
-        "Nhà cung cấp LLM và mô hình cụ thể sẽ được sử dụng cho không gian làm việc này. Theo mặc định, nó sử dụng nhà cung cấp LLM hệ thống và cài đặt.",
-      search: "Tìm kiếm tất cả nhà cung cấp LLM",
+        "LLM Provider & Model riêng sẽ được sử dụng cho Workspace này. Mặc định sẽ dùng LLM Provider và cấu hình của hệ thống.",
+      search: "Tìm kiếm tất cả LLM Provider",
     },
     model: {
-      title: "Mô hình Trò chuyện Không gian làm việc",
+      title: "Workspace Chat Model",
       description:
-        "Mô hình trò chuyện cụ thể sẽ được sử dụng cho không gian làm việc này. Nếu để trống, sẽ sử dụng tùy chọn LLM hệ thống.",
+        "Chat Model cụ thể sẽ được sử dụng cho Workspace này. Nếu để trống, hệ thống sẽ dùng tùy chọn LLM mặc định.",
     },
     mode: {
-      title: "Chế độ trò chuyện",
-      chat: {
-        title: "Trò chuyện",
+      title: "Chế độ Chat",
+      automatic: {
+        title: "Agent",
         description:
-          "sẽ cung cấp câu trả lời dựa trên kiến thức chung của LLM và ngữ cảnh tài liệu được cung cấp.<br />Bạn sẽ cần sử dụng lệnh @agent để sử dụng các công cụ.",
+          "sẽ tự động sử dụng các tool nếu Model và Provider hỗ trợ native tool calling.<br />Nếu không hỗ trợ native tool calling, bạn cần dùng lệnh @agent để gọi tool.",
+      },
+      chat: {
+        title: "Chat",
+        description:
+          "sẽ trả lời dựa trên kiến thức tổng quát của LLM <b>và</b> Context tài liệu tìm được.<br />Bạn sẽ cần dùng lệnh @agent để sử dụng các tool.",
       },
       query: {
-        title: "Truy vấn",
+        title: "Query",
         description:
-          "sẽ cung cấp câu trả lời <b>chỉ</b> nếu ngữ cảnh của tài liệu được tìm thấy.<br />Bạn sẽ cần sử dụng lệnh @agent để sử dụng các công cụ.",
-      },
-      automatic: {
-        description:
-          "sẽ tự động sử dụng các công cụ nếu mô hình và nhà cung cấp hỗ trợ gọi công cụ gốc. Nếu không hỗ trợ gọi công cụ gốc, bạn sẽ cần sử dụng lệnh `@agent` để sử dụng các công cụ.",
-        title: "Đại lý",
+          "sẽ <b>chỉ</b> trả lời nếu tìm thấy Context từ tài liệu.<br />Bạn sẽ cần dùng lệnh @agent để sử dụng các tool.",
       },
     },
     history: {
-      title: "Lịch sử Trò chuyện",
+      title: "Lịch sử Chat",
       "desc-start":
-        "Số lượng cuộc trò chuyện trước đó sẽ được bao gồm trong bộ nhớ ngắn hạn của phản hồi.",
+        "Số lượng tin nhắn trước đó sẽ được đưa vào bộ nhớ ngắn hạn của phản hồi.",
       recommend: "Khuyến nghị 20. ",
     },
     prompt: {
-      title: "Prompt",
+      title: "System Prompt",
       description:
-        "Nhập vào đây prompt cho không gian làm việc này. Định nghĩa ngữ cảnh và hướng dẫn cho AI để tạo ra một phản hồi liên quan và chính xác.",
+        "Prompt sẽ được áp dụng cho Workspace này. Định nghĩa Context và hướng dẫn cho AI để tạo phản hồi phù hợp và chính xác.",
       history: {
         title: "Lịch sử System Prompt",
         clearAll: "Xóa Tất cả",
-        noHistory: "Không có lịch sử system prompt",
+        noHistory: "Chưa có lịch sử System Prompt",
         restore: "Khôi phục",
         delete: "Xóa",
-        deleteConfirm: "Bạn có chắc chắn muốn xóa mục lịch sử này?",
-        clearAllConfirm:
-          "Bạn có chắc chắn muốn xóa tất cả lịch sử? Hành động này không thể hoàn tác.",
-        expand: "Mở rộng",
         publish: "Đăng lên Community Hub",
+        deleteConfirm: "Bạn có chắc chắn muốn xóa mục lịch sử này không?",
+        clearAllConfirm:
+          "Bạn có chắc chắn muốn xóa toàn bộ lịch sử không? Hành động này không thể hoàn tác.",
+        expand: "Mở rộng",
       },
     },
     refusal: {
-      title: "Phản hồi từ chối chế độ truy vấn",
+      title: "Phản hồi từ chối ở chế độ Query",
       "desc-start": "Khi ở chế độ",
-      query: "truy vấn",
+      query: "query",
       "desc-end":
-        ", bạn có thể muốn trả về phản hồi từ chối tùy chỉnh khi không tìm thấy ngữ cảnh.",
-      "tooltip-title": "Tại sao tôi thấy điều này?",
+        ", bạn có thể tùy chỉnh câu phản hồi từ chối khi không tìm thấy Context phù hợp.",
+      "tooltip-title": "Tại sao tôi thấy thông báo này?",
       "tooltip-description":
-        "Bạn đang ở chế độ truy vấn, chỉ sử dụng thông tin từ tài liệu của bạn. Chuyển sang chế độ trò chuyện để có cuộc trò chuyện linh hoạt hơn, hoặc nhấp vào đây để truy cập tài liệu của chúng tôi để tìm hiểu thêm về các chế độ trò chuyện.",
+        "Bạn đang ở chế độ Query, chỉ sử dụng thông tin từ tài liệu của bạn. Hãy chuyển sang chế độ Chat để trò chuyện linh hoạt hơn, hoặc nhấp vào đây để xem tài liệu hướng dẫn về các chế độ chat.",
     },
+    no_response: "Model không phản hồi.",
+    agent_session_exited: "Bạn đã kết thúc Agent Session.",
+    token_limit_reached:
+      "Phản hồi đã chạm giới hạn output token tối đa. Hãy tăng giới hạn output token của Model để cho phép câu trả lời dài hơn.",
     temperature: {
-      title: "Nhiệt độ LLM",
+      title: "LLM Temperature",
       "desc-end":
-        "Số càng cao thì càng sáng tạo. Đối với một số mô hình, điều này có thể dẫn đến phản hồi không mạch lạc khi đặt quá cao.",
-      placeholder: "Mặc định của nhà cung cấp",
+        "Giá trị càng cao thì phản hồi càng sáng tạo. Với một số Model, đặt quá cao có thể khiến câu trả lời thiếu mạch lạc. Để trống để dùng mặc định của Provider.",
+      placeholder: "Mặc định của Provider",
     },
     reasoning_effort: {
-      title: "Mức độ suy luận",
-      default: "Mặc định của nhà cung cấp",
-      cannot_disable: "Mô hình này không thể tắt suy luận.",
+      title: "Reasoning Effort",
+      default: "Mặc định của Provider",
+      cannot_disable: "Model này không thể tắt chế độ Reasoning.",
       levels: {
-        off: "Tắt",
-        on: "Bật",
-        minimal: "Tối thiểu",
-        low: "Thấp",
-        medium: "Trung bình",
-        high: "Cao",
-        xhigh: "Rất cao",
-        max: "Tối đa",
+        off: "Tắt (Off)",
+        on: "Bật (On)",
+        minimal: "Tối thiểu (Minimal)",
+        low: "Thấp (Low)",
+        medium: "Trung bình (Medium)",
+        high: "Cao (High)",
+        xhigh: "Rất cao (Extra high)",
+        max: "Tối đa (Max)",
       },
     },
-    token_limit_reached:
-      "Câu trả lời đã đạt đến giới hạn số lượng token tối đa. Tăng giới hạn số lượng token tối đa cho mô hình để cho phép câu trả lời dài hơn.",
-    no_response: "Mô hình không thể phản hồi.",
-    agent_session_exited: "Bạn đã kết thúc phiên tác tử.",
   },
   "vector-workspace": {
-    identifier: "Định danh cơ sở dữ liệu vector",
+    identifier: "Định danh Vector Database",
     snippets: {
-      title: "Đoạn Ngữ cảnh Tối đa",
+      title: "Số Context Snippets Tối đa",
       description:
-        "Cài đặt này kiểm soát số lượng đoạn ngữ cảnh tối đa sẽ được gửi đến LLM cho mỗi cuộc trò chuyện hoặc truy vấn.",
+        "Cài đặt này kiểm soát số lượng đoạn Context tối đa được gửi tới LLM cho mỗi lượt Chat hoặc Query.",
       recommend: "Khuyến nghị: 4",
     },
     doc: {
-      title: "Ngưỡng tương đồng tài liệu",
+      title: "Ngưỡng tương đồng tài liệu (Similarity Threshold)",
       description:
-        "Điểm tương đồng tối thiểu cần thiết để một nguồn được coi là liên quan đến cuộc trò chuyện. Số càng cao, nguồn phải càng tương tự với cuộc trò chuyện.",
-      zero: "Không hạn chế",
-      low: "Thấp (điểm tương đồng ≥ .25)",
-      medium: "Trung bình (điểm tương đồng ≥ .50)",
-      high: "Cao (điểm tương đồng ≥ .75)",
+        "Điểm tương đồng (Similarity Score) tối thiểu để một nguồn được coi là liên quan đến cuộc trò chuyện. Số càng cao thì nguồn càng phải khớp sát với nội dung hỏi.",
+      zero: "Không giới hạn",
+      low: "Thấp (Similarity Score ≥ .25)",
+      medium: "Trung bình (Similarity Score ≥ .50)",
+      high: "Cao (Similarity Score ≥ .75)",
     },
     reset: {
-      reset: "Đặt lại Cơ sở dữ liệu Vector",
-      resetting: "Đang xóa vectors...",
+      reset: "Reset Vector Database",
+      resetting: "Đang xóa vector...",
       confirm:
-        "Bạn sắp đặt lại cơ sở dữ liệu vector của không gian làm việc này. Điều này sẽ xóa tất cả vector embedding hiện đang được nhúng.\n\nCác tệp nguồn gốc sẽ không bị ảnh hưởng. Hành động này không thể hoàn tác.",
-      error: "Không thể đặt lại cơ sở dữ liệu vector của không gian làm việc!",
-      success: "Cơ sở dữ liệu vector của không gian làm việc đã được đặt lại!",
+        "Bạn sắp reset Vector Database của Workspace này. Thao tác này sẽ xóa toàn bộ Vector Embedding hiện có.\n\nCác tệp nguồn gốc sẽ không bị ảnh hưởng. Hành động này không thể hoàn tác.",
+      error: "Không thể reset Vector Database của Workspace!",
+      success: "Đã reset Vector Database của Workspace!",
     },
   },
   agent: {
     "performance-warning":
-      "Hiệu suất của các LLM không hỗ trợ rõ ràng việc gọi công cụ phụ thuộc rất nhiều vào khả năng và độ chính xác của mô hình. Một số khả năng có thể bị hạn chế hoặc không hoạt động.",
+      "Hiệu năng của các LLM không hỗ trợ rõ ràng Tool Calling phụ thuộc nhiều vào năng lực và độ chính xác của Model. Một số tính năng có thể bị hạn chế hoặc không hoạt động.",
     provider: {
-      title: "Nhà cung cấp LLM cho Agent Không gian làm việc",
+      title: "Workspace Agent LLM Provider",
       description:
-        "Nhà cung cấp LLM & mô hình cụ thể sẽ được sử dụng cho @agent agent của không gian làm việc này.",
+        "LLM Provider & Model cụ thể sẽ được sử dụng cho @agent của Workspace này.",
     },
     mode: {
       chat: {
-        title: "Mô hình Trò chuyện cho Agent Không gian làm việc",
+        title: "Workspace Agent Chat Model",
         description:
-          "Mô hình trò chuyện cụ thể sẽ được sử dụng cho @agent agent của không gian làm việc này.",
+          "Chat Model cụ thể sẽ được sử dụng cho @agent của Workspace này.",
       },
-      title: "Mô hình Agent Không gian làm việc",
+      title: "Workspace Agent Model",
       description:
-        "Mô hình LLM cụ thể sẽ được sử dụng cho @agent agent của không gian làm việc này.",
-      wait: "-- đang chờ mô hình --",
+        "LLM Model cụ thể sẽ được sử dụng cho @agent của Workspace này.",
+      wait: "-- đang chờ danh sách Model --",
     },
     skill: {
       rag: {
         title: "RAG & bộ nhớ dài hạn",
         description:
-          'Cho phép agent sử dụng tài liệu cục bộ của bạn để trả lời truy vấn hoặc yêu cầu agent "ghi nhớ" các phần nội dung để truy xuất bộ nhớ dài hạn.',
+          'Cho phép Agent tận dụng tài liệu cục bộ của bạn để trả lời truy vấn hoặc yêu cầu Agent "ghi nhớ" các đoạn nội dung để truy xuất bộ nhớ dài hạn.',
       },
       view: {
         title: "Xem & tóm tắt tài liệu",
         description:
-          "Cho phép agent liệt kê và tóm tắt nội dung của các tệp không gian làm việc hiện đang được nhúng.",
+          "Cho phép Agent liệt kê và tóm tắt nội dung các tệp đã được embed trong Workspace.",
       },
       scrape: {
-        title: "Thu thập dữ liệu website",
+        title: "Scrape website",
         description:
-          "Cho phép agent truy cập và thu thập nội dung của các website.",
+          "Cho phép Agent truy cập và thu thập nội dung từ các website.",
       },
       generate: {
         title: "Tạo biểu đồ",
         description:
-          "Cho phép agent mặc định tạo các loại biểu đồ khác nhau từ dữ liệu được cung cấp hoặc đưa ra trong trò chuyện.",
+          "Cho phép Agent mặc định tạo nhiều loại biểu đồ từ dữ liệu được cung cấp hoặc trong cuộc trò chuyện.",
+      },
+      generateImage: {
+        title: "Tạo hình ảnh",
+        description:
+          "Cho phép Agent tạo ảnh từ khung chat hoặc chỉnh sửa ảnh đính kèm trong hội thoại bằng Image Generation Provider đã cấu hình.",
+        noProvider:
+          "Chưa có Image Generation Provider nào được thiết lập, nên skill này sẽ lỗi khi Agent sử dụng. Hãy <a>thiết lập Provider</a> trước.",
       },
       web: {
-        title: "Tìm kiếm web trực tiếp và duyệt web",
+        title: "Tìm kiếm Web (Web Search)",
         description:
-          "Cho phép đại lý của bạn tìm kiếm trên web để trả lời các câu hỏi của bạn bằng cách kết nối với nhà cung cấp dịch vụ tìm kiếm trên web (SERP).",
+          "Cho phép Agent tìm kiếm trên web để trả lời câu hỏi thông qua Web-Search (SERP) Provider.",
       },
       sql: {
-        title: "Kết nối SQL",
+        title: "SQL Connector",
         description:
-          "Cho phép đại lý của bạn sử dụng SQL để trả lời các câu hỏi của bạn bằng cách kết nối với nhiều nhà cung cấp cơ sở dữ liệu SQL khác nhau.",
+          "Cho phép Agent sử dụng SQL để trả lời câu hỏi bằng cách kết nối tới các SQL Database Provider.",
+      },
+      scheduledJob: {
+        title: "Tạo Scheduled Jobs",
+        description:
+          'Cho phép Agent tạo các Scheduled Jobs lặp lại từ khung chat (ví dụ: "mỗi ngày trong tuần lúc 9 giờ sáng tóm tắt hộp thư và gửi email cho tôi"). Chỉ khả dụng ở chế độ Single-User.',
       },
       filesystem: {
-        title: "Quyền truy cập hệ thống tệp",
+        title: "Truy cập File System",
         description:
-          "Cho phép đại lý của bạn đọc, ghi, tìm kiếm và quản lý các tệp tin trong một thư mục được chỉ định. Hỗ trợ chỉnh sửa tệp, điều hướng thư mục và tìm kiếm nội dung.",
-        learnMore: "Tìm hiểu thêm về cách sử dụng kỹ năng này.",
+          "Cho phép Agent đọc, ghi, tìm kiếm và quản lý tệp trong một thư mục chỉ định. Hỗ trợ chỉnh sửa tệp, duyệt thư mục và tìm kiếm nội dung.",
+        learnMore: "Tìm hiểu thêm về cách sử dụng skill này",
         configuration: "Cấu hình",
-        readActions: "Đọc hành động",
-        writeActions: "Các hành động",
+        readActions: "Thao tác Đọc (Read Actions)",
+        writeActions: "Thao tác Ghi (Write Actions)",
         warning:
-          "Việc truy cập hệ thống tệp có thể gây nguy hiểm vì nó có thể sửa đổi hoặc xóa các tệp. Vui lòng tham khảo tài liệu <a> trước khi kích hoạt.",
+          "Quyền truy cập File System có thể nguy hiểm vì Agent có thể sửa đổi hoặc xóa tệp. Vui lòng xem kỹ <a>tài liệu hướng dẫn</a> trước khi bật.",
         skills: {
           "read-text-file": {
             title: "Đọc tệp",
             description:
-              "Đọc nội dung của các tệp (văn bản, mã, PDF, hình ảnh, v.v.)",
+              "Đọc nội dung của các tệp (text, code, PDF, hình ảnh, v.v.)",
           },
           "read-multiple-files": {
             title: "Đọc nhiều tệp",
-            description: "Đọc nhiều tệp tin cùng lúc.",
+            description: "Đọc nhiều tệp cùng một lúc",
           },
           "list-directory": {
-            title: "Danh sách",
-            description: "Liệt kê các tệp tin và thư mục trong một thư mục.",
+            title: "Liệt kê thư mục",
+            description: "Liệt kê các tệp và thư mục con bên trong một thư mục",
           },
           "search-files": {
             title: "Tìm kiếm tệp",
-            description: "Tìm kiếm các tệp theo tên hoặc nội dung",
+            description: "Tìm kiếm tệp theo tên hoặc nội dung",
           },
           "get-file-info": {
             title: "Lấy thông tin tệp",
-            description: "Lấy thông tin chi tiết về các tệp tin.",
+            description: "Lấy Metadata chi tiết của tệp",
+          },
+          "write-text-file": {
+            title: "Ghi tệp văn bản",
+            description: "Tạo tệp văn bản mới hoặc ghi đè tệp hiện có",
           },
           "edit-file": {
             title: "Chỉnh sửa tệp",
-            description:
-              "Thực hiện chỉnh sửa dựa trên dòng trong các tệp văn bản.",
+            description: "Chỉnh sửa theo từng dòng trên tệp văn bản",
           },
           "create-directory": {
             title: "Tạo thư mục",
             description: "Tạo thư mục mới",
           },
-          "move-file": {
-            title: "Di chuyển/Đổi tên tệp",
-            description: "Di chuyển hoặc đổi tên các tệp và thư mục.",
-          },
           "copy-file": {
             title: "Sao chép tệp",
-            description: "Sao chép các tệp tin và thư mục",
+            description: "Sao chép tệp và thư mục",
           },
-          "write-text-file": {
-            title: "Tạo tệp văn bản",
-            description:
-              "Tạo các tệp văn bản mới hoặc ghi đè các tệp văn bản hiện có.",
+          "move-file": {
+            title: "Di chuyển/Đổi tên tệp",
+            description: "Di chuyển hoặc đổi tên tệp và thư mục",
           },
         },
       },
       createFiles: {
-        title: "Tạo tài liệu",
+        title: "Tạo Tài liệu (Document Creation)",
         description:
-          "Cho phép đại lý của bạn tạo các định dạng tài liệu nhị phân như bài thuyết trình PowerPoint, bảng tính Excel, tài liệu Word và PDF. Các tệp có thể tải xuống trực tiếp từ cửa sổ trò chuyện.",
-        configuration: "Các loại tài liệu có sẵn",
+          "Cho phép Agent tạo các định dạng tài liệu nhị phân như PowerPoint, Excel, Word và PDF. Có thể tải xuống trực tiếp từ cửa sổ chat.",
+        configuration: "Các định dạng tài liệu hỗ trợ",
         skills: {
           "create-text-file": {
             title: "Tệp văn bản",
             description:
-              "Tạo các tệp văn bản với bất kỳ nội dung và định dạng nào (ví dụ: .txt, .md, .json, .csv, v.v.)",
+              "Tạo tệp văn bản với nội dung và phần mở rộng bất kỳ (.txt, .md, .json, .csv, v.v.)",
           },
           "create-pptx": {
-            title: "Bài trình bày bằng PowerPoint",
+            title: "Bài thuyết trình PowerPoint",
             description:
-              "Tạo các bài trình chiếu PowerPoint mới với các slide, tiêu đề và dấu đầu dòng.",
+              "Tạo bài thuyết trình PowerPoint mới với slide, tiêu đề và gạch đầu dòng",
           },
           "create-pdf": {
             title: "Tài liệu PDF",
             description:
-              "Tạo tài liệu PDF từ Markdown hoặc văn bản thuần túy với các định dạng cơ bản.",
+              "Tạo tài liệu PDF từ Markdown hoặc văn bản thuần với định dạng cơ bản",
           },
           "create-xlsx": {
             title: "Bảng tính Excel",
             description:
-              "Tạo các tài liệu Excel cho dữ liệu dạng bảng, bao gồm các sheet và định dạng.",
+              "Tạo tài liệu Excel cho dữ liệu dạng bảng với nhiều sheet và định dạng",
           },
           "create-docx": {
-            title: "Tệp Word",
-            description:
-              "Tạo các tài liệu Word với định dạng và kiểu dáng cơ bản.",
+            title: "Tài liệu Word",
+            description: "Tạo tài liệu Word với định dạng và bố cục cơ bản",
           },
         },
       },
       gmail: {
-        title: "Kết nối GMail",
+        title: "Gmail",
         description:
-          "Cho phép đại lý của bạn tương tác với Gmail – tìm kiếm email, đọc các cuộc trò chuyện, soạn thảo bản nháp, gửi email và quản lý hộp thư. Đọc tài liệu hướng dẫn<a>.",
+          "Cho phép Agent tương tác với Gmail - tìm kiếm email, đọc thread, soạn bản nháp, gửi email và quản lý hộp thư đến. <a>Đọc tài liệu hướng dẫn</a>.",
         multiUserWarning:
-          "Tính năng tích hợp với Gmail không khả dụng trong chế độ nhiều người dùng vì lý do bảo mật. Vui lòng tắt chế độ nhiều người dùng để sử dụng tính năng này.",
+          "Tích hợp Gmail không khả dụng ở chế độ Multi-User vì lý do bảo mật. Vui lòng tắt Multi-User Mode để sử dụng tính năng này.",
         configuration: "Cấu hình Gmail",
-        deploymentId: "Mã triển khai",
+        deploymentId: "Deployment ID",
         deploymentIdHelp:
-          "Mã triển khai từ ứng dụng web Google Apps Script của bạn",
-        apiKey: "Khóa API",
+          "Deployment ID từ ứng dụng web Google Apps Script của bạn",
+        apiKey: "API Key",
         apiKeyHelp:
-          "Khóa API mà bạn đã cấu hình trong quá trình triển khai Google Apps Script của mình.",
+          "API Key bạn đã cấu hình trong bản triển khai Google Apps Script",
         configurationRequired:
-          "Vui lòng cấu hình ID triển khai và khóa API để kích hoạt các tính năng của Gmail.",
-        configured: "Đã được cấu hình",
-        searchSkills: "Kỹ năng tìm kiếm...",
-        noSkillsFound: "Không có kết quả phù hợp với tìm kiếm của bạn.",
+          "Vui lòng cấu hình Deployment ID và API Key để kích hoạt các Gmail skills.",
+        configured: "Đã cấu hình",
+        searchSkills: "Tìm kiếm skills...",
+        noSkillsFound: "Không có skill nào khớp với tìm kiếm của bạn.",
         categories: {
           search: {
-            title: "Tìm kiếm và đọc email",
-            description:
-              "Tìm kiếm và đọc các email trong hộp thư Gmail của bạn.",
+            title: "Tìm kiếm & Đọc Email",
+            description: "Tìm kiếm và đọc email trong hộp thư Gmail của bạn",
           },
           drafts: {
-            title: "Mẫu email",
-            description: "Tạo, chỉnh sửa và quản lý bản nháp email",
+            title: "Email Nháp (Drafts)",
+            description: "Tạo, chỉnh sửa và quản lý các email nháp",
           },
           send: {
-            title: "Gửi và trả lời email",
-            description:
-              "Gửi email và trả lời các cuộc thảo luận ngay lập tức.",
+            title: "Gửi & Trả lời Email",
+            description: "Gửi email và trả lời các thread ngay lập tức",
           },
           threads: {
-            title: "Quản lý các chuỗi email",
+            title: "Quản lý Email Threads",
             description:
-              "Quản lý các chuỗi email – đánh dấu là đã đọc/chưa đọc, lưu trữ, xóa",
+              "Quản lý email threads - đánh dấu đã đọc/chưa đọc, lưu trữ, chuyển vào thùng rác",
           },
           account: {
-            title: "Thống kê tích hợp",
+            title: "Thống kê Tích hợp",
             description: "Xem thống kê hộp thư và thông tin tài khoản",
           },
         },
         skills: {
+          getInbox: {
+            title: "Lấy hộp thư đến (Get Inbox)",
+            description: "Lấy nhanh các email trong hộp thư đến Gmail",
+          },
           search: {
-            title: "Tìm kiếm trong các email",
-            description: "Tìm kiếm trong email bằng cú pháp truy vấn của Gmail",
+            title: "Tìm kiếm Email",
+            description: "Tìm kiếm email bằng cú pháp truy vấn của Gmail",
           },
           readThread: {
-            title: "Đọc chủ đề",
+            title: "Đọc Thread",
             description: "Đọc toàn bộ chuỗi email theo ID",
           },
           createDraft: {
-            title: "Tạo bản nháp",
-            description: "Tạo một bản nháp email mới",
+            title: "Tạo Bản nháp",
+            description: "Tạo một email nháp mới",
           },
           createDraftReply: {
-            title: "Tạo bản nháp trả lời",
-            description: "Tạo một bản dự thảo trả lời cho một chủ đề hiện có.",
+            title: "Tạo Bản nháp Trả lời",
+            description: "Tạo bản nháp trả lời cho một thread hiện có",
           },
           updateDraft: {
-            title: "Cập nhật bản nháp",
-            description: "Cập nhật bản nháp email hiện có",
+            title: "Cập nhật Bản nháp",
+            description: "Cập nhật một email nháp hiện có",
           },
           getDraft: {
-            title: "Xem bản nháp",
-            description: "Lấy lại một bản nháp cụ thể theo ID",
+            title: "Xem Bản nháp",
+            description: "Lấy thông tin chi tiết một bản nháp theo ID",
           },
           listDrafts: {
-            title: "Danh sách dự thảo",
-            description: "Liệt kê tất cả các email đang soạn thảo.",
+            title: "Danh sách Bản nháp",
+            description: "Liệt kê tất cả các email nháp",
           },
           deleteDraft: {
-            title: "Xóa bản nháp",
-            description: "Xóa bản nháp email",
+            title: "Xóa Bản nháp",
+            description: "Xóa một email nháp",
           },
           sendDraft: {
-            title: "Gửi bản nháp",
-            description: "Gửi một bản nháp email đã có",
+            title: "Gửi Bản nháp",
+            description: "Gửi một email nháp hiện có",
           },
           sendEmail: {
-            title: "Gửi email",
+            title: "Gửi Email",
             description: "Gửi một email ngay lập tức",
           },
           replyToThread: {
-            title: "Trả lời cuộc thảo luận",
-            description: "Trả lời một chuỗi email ngay lập tức.",
+            title: "Trả lời Thread",
+            description: "Trả lời ngay lập tức vào một email thread",
           },
           markRead: {
-            title: "Mark Read",
-            description: "Đánh dấu một chủ đề đã đọc",
+            title: "Đánh dấu Đã đọc",
+            description: "Đánh dấu một thread là đã đọc",
           },
           markUnread: {
-            title: "Đánh dấu là chưa đọc",
-            description: "Đánh dấu một chủ đề là chưa đọc",
+            title: "Đánh dấu Chưa đọc",
+            description: "Đánh dấu một thread là chưa đọc",
           },
           moveToTrash: {
-            title: "Xóa",
-            description: 'Di chuyển một chủ đề vào thư mục "rác"',
+            title: "Chuyển vào Thùng rác",
+            description: "Chuyển một thread vào thùng rác",
           },
           moveToArchive: {
-            title: "Thư mục lưu trữ",
-            description: "Lưu trữ một chủ đề",
+            title: "Lưu trữ (Archive)",
+            description: "Lưu trữ một thread",
           },
           moveToInbox: {
-            title: "Di chuyển đến mục Thùng thư",
-            description: "Di chuyển một chủ đề vào hộp thư mục",
+            title: "Chuyển về Inbox",
+            description: "Chuyển một thread về hộp thư đến (Inbox)",
           },
           getMailboxStats: {
-            title: "Thống kê hộp thư",
-            description:
-              "Hiển thị số lượng email chưa đọc và thống kê hộp thư.",
-          },
-          getInbox: {
-            title: "Truy cập hộp thư",
-            description: "Cách đơn giản để lấy các email trong hộp thư Gmail.",
-          },
-        },
-      },
-      outlook: {
-        title: "Kết nối Outlook",
-        description:
-          "Cho phép đại lý của bạn tương tác với Microsoft Outlook – tìm kiếm email, đọc các cuộc thảo luận, soạn thảo bản nháp, gửi email và quản lý hộp thư đến thông qua Microsoft Graph API. Đọc tài liệu hướng dẫn <a>.",
-        multiUserWarning:
-          "Tính năng tích hợp với Outlook không khả dụng trong chế độ nhiều người dùng vì lý do bảo mật. Vui lòng tắt chế độ nhiều người dùng để sử dụng tính năng này.",
-        configuration: "Cấu hình Outlook",
-        authType: "Loại tài khoản",
-        authTypeHelp:
-          'Chọn loại tài khoản Microsoft nào có thể xác thực. "Tất cả các tài khoản" hỗ trợ cả tài khoản cá nhân và tài khoản làm việc/học. "Chỉ tài khoản cá nhân" giới hạn chỉ ở tài khoản Microsoft cá nhân. "Chỉ tài khoản tổ chức" giới hạn ở tài khoản làm việc/học từ một tenant cụ thể của Azure AD.',
-        authTypeCommon:
-          "Tất cả các tài khoản (cá nhân và tài khoản liên quan đến công việc/học tập)",
-        authTypeConsumers: "Chỉ dành cho tài khoản Microsoft cá nhân",
-        authTypeOrganization:
-          "Chỉ dành cho tài khoản tổ chức (cần ID của người thuê).",
-        clientId: "Mã định danh của khách hàng",
-        clientIdHelp:
-          "Mã định danh ứng dụng (Client ID) từ quá trình đăng ký ứng dụng của bạn trong Azure AD",
-        tenantId: "Mã định danh (cho người thuê)",
-        tenantIdHelp:
-          "Mã định danh (Tenant ID) từ ứng dụng Azure AD của bạn. Yêu cầu chỉ khi thực hiện xác thực cho riêng tổ chức.",
-        clientSecret: "Mật khẩu",
-        clientSecretHelp: "Giá trị bí mật của ứng dụng Azure AD của bạn",
-        configurationRequired:
-          "Vui lòng cấu hình ID và bí mật của ứng dụng để kích hoạt các tính năng của Outlook.",
-        authRequired:
-          "Trước tiên, hãy lưu thông tin đăng nhập của bạn, sau đó xác thực với Microsoft để hoàn thành quá trình thiết lập.",
-        authenticateWithMicrosoft: "Xác minh bằng Microsoft",
-        authenticated: "Đã xác thực thành công với Microsoft Outlook.",
-        revokeAccess: "Thu hồi quyền truy cập",
-        configured: "Đã được cấu hình",
-        searchSkills: "Kỹ năng tìm kiếm...",
-        noSkillsFound: "Không có kết quả nào khớp với tìm kiếm của bạn.",
-        categories: {
-          search: {
-            title: "Tìm kiếm và đọc email",
-            description:
-              "Tìm kiếm và đọc các email trong hộp thư Outlook của bạn.",
-          },
-          drafts: {
-            title: "Mẫu email",
-            description: "Tạo, chỉnh sửa và quản lý bản nháp email",
-          },
-          send: {
-            title: "Gửi email",
-            description: "Gửi email mới hoặc trả lời tin nhắn ngay lập tức.",
-          },
-          account: {
-            title: "Thống kê tích hợp",
-            description: "Xem thống kê hộp thư và thông tin tài khoản",
-          },
-        },
-        skills: {
-          getInbox: {
-            title: "Truy cập hộp thư",
-            description: "Lấy các email mới nhất từ hộp thư Outlook của bạn",
-          },
-          search: {
-            title: "Tìm kiếm trong thư điện tử",
-            description:
-              "Tìm kiếm trong các email bằng cú pháp tìm kiếm của Microsoft",
-          },
-          readThread: {
-            title: "Đọc cuộc hội thoại",
-            description: "Đọc toàn bộ chuỗi email.",
-          },
-          createDraft: {
-            title: "Tạo bản nháp",
-            description:
-              "Tạo một bản nháp email mới hoặc một bản nháp trả lời cho một tin nhắn hiện có.",
-          },
-          updateDraft: {
-            title: "Cập nhật bản nháp",
-            description: "Cập nhật một bản nháp email đã có",
-          },
-          listDrafts: {
-            title: "Danh sách dự thảo",
-            description: "Liệt kê tất cả các email đang soạn thảo.",
-          },
-          deleteDraft: {
-            title: "Xóa bản nháp",
-            description: "Xóa bản nháp email",
-          },
-          sendDraft: {
-            title: "Gửi bản nháp",
-            description: "Gửi một bản nháp email đã có",
-          },
-          sendEmail: {
-            title: "Gửi email",
-            description:
-              "Gửi một email mới hoặc trả lời một tin nhắn hiện có ngay lập tức.",
-          },
-          getMailboxStats: {
-            title: "Thống kê hộp thư",
-            description: "Lấy số lượng thư mục và thống kê hộp thư.",
+            title: "Thống kê Hộp thư",
+            description: "Xem số email chưa đọc và thống kê hộp thư",
           },
         },
       },
       googleCalendar: {
-        title: "Kết nối Google Calendar",
+        title: "Google Calendar",
         description:
-          "Cho phép đại lý của bạn tương tác với Google Calendar - xem lịch, lấy thông tin sự kiện, tạo và cập nhật sự kiện, và quản lý xác nhận tham dự. <a>Đọc tài liệu</a>.",
+          "Cho phép Agent tương tác với Google Calendar - xem lịch, lấy sự kiện, tạo/cập nhật sự kiện và quản lý RSVP. <a>Đọc tài liệu hướng dẫn</a>.",
         multiUserWarning:
-          "Tính năng tích hợp với Google Calendar không khả dụng ở chế độ nhiều người dùng vì lý do bảo mật. Vui lòng tắt chế độ nhiều người dùng để sử dụng tính năng này.",
+          "Tích hợp Google Calendar không khả dụng ở chế độ Multi-User vì lý do bảo mật. Vui lòng tắt Multi-User Mode để sử dụng tính năng này.",
         configuration: "Cấu hình Google Calendar",
-        deploymentId: "Mã triển khai",
+        deploymentId: "Deployment ID",
         deploymentIdHelp:
-          "Mã định danh ứng dụng từ ứng dụng web Google Apps Script của bạn",
-        apiKey: "Khóa API",
+          "Deployment ID từ ứng dụng web Google Apps Script của bạn",
+        apiKey: "API Key",
         apiKeyHelp:
-          "Khóa API mà bạn đã cấu hình trong quá trình triển khai Google Apps Script của mình.",
+          "API Key bạn đã cấu hình trong bản triển khai Google Apps Script",
         configurationRequired:
-          "Vui lòng cấu hình ID triển khai và khóa API để kích hoạt các tính năng của Google Calendar.",
-        configured: "Đã được cấu hình",
-        searchSkills: "Kỹ năng tìm kiếm...",
-        noSkillsFound:
-          "Không tìm thấy kết quả phù hợp với tiêu chí tìm kiếm của bạn.",
+          "Vui lòng cấu hình Deployment ID và API Key để kích hoạt các Google Calendar skills.",
+        configured: "Đã cấu hình",
+        searchSkills: "Tìm kiếm skills...",
+        noSkillsFound: "Không có skill nào khớp với tìm kiếm của bạn.",
         categories: {
           calendars: {
-            title: "Lịch",
-            description: "Xem và quản lý lịch Google của bạn",
+            title: "Lịch (Calendars)",
+            description: "Xem và quản lý các lịch Google Calendar của bạn",
           },
           readEvents: {
-            title: "Xem sự kiện",
-            description: "Xem và tìm kiếm các sự kiện trong lịch",
+            title: "Đọc Sự kiện",
+            description: "Xem và tìm kiếm các sự kiện trên lịch",
           },
           writeEvents: {
-            title: "Tạo và cập nhật sự kiện",
-            description:
-              "Tạo các sự kiện mới và chỉnh sửa các sự kiện hiện có.",
+            title: "Tạo & Cập nhật Sự kiện",
+            description: "Tạo sự kiện mới và chỉnh sửa sự kiện hiện có",
           },
           rsvp: {
-            title: "Quản lý xác nhận tham dự",
-            description: "Quản lý trạng thái phản hồi của bạn cho các sự kiện",
+            title: "Quản lý RSVP",
+            description: "Quản lý trạng thái phản hồi tham dự sự kiện của bạn",
           },
         },
         skills: {
           listCalendars: {
-            title: "Danh sách lịch",
-            description: "Liệt kê tất cả các lịch mà bạn sở hữu hoặc đăng ký",
+            title: "Danh sách Lịch",
+            description: "Liệt kê tất cả các lịch bạn sở hữu hoặc đang đăng ký",
           },
           getCalendar: {
-            title: "Lấy thông tin lịch",
+            title: "Xem Chi tiết Lịch",
             description: "Lấy thông tin chi tiết về một lịch cụ thể",
           },
           getEvent: {
-            title: "Tìm sự kiện",
+            title: "Xem Sự kiện",
             description: "Lấy thông tin chi tiết về một sự kiện cụ thể",
           },
           getEventsForDay: {
-            title: "Tìm các sự kiện cho ngày hôm nay",
-            description:
-              "Hiển thị tất cả các sự kiện được lên lịch cho một ngày cụ thể.",
+            title: "Sự kiện theo Ngày",
+            description: "Lấy tất cả sự kiện được lên lịch cho một ngày cụ thể",
           },
           getEvents: {
-            title: "Tìm sự kiện (khoảng thời gian)",
-            description:
-              "Lấy danh sách các sự kiện trong một khoảng thời gian tùy chỉnh.",
+            title: "Sự kiện (Khoảng thời gian)",
+            description: "Lấy các sự kiện trong một khoảng ngày tùy chỉnh",
           },
           getUpcomingEvents: {
-            title: "Xem các sự kiện sắp tới",
+            title: "Sự kiện Sắp tới",
             description:
-              "Tìm kiếm các sự kiện diễn ra hôm nay, tuần này hoặc tháng này bằng cách sử dụng các từ khóa đơn giản.",
+              "Lấy sự kiện hôm nay, tuần này hoặc tháng này bằng từ khóa đơn giản",
           },
           quickAdd: {
-            title: "Thêm sự kiện nhanh chóng",
+            title: "Thêm nhanh Sự kiện",
             description:
-              'Tạo một sự kiện từ ngôn ngữ tự nhiên (ví dụ: "Cuộc họp vào ngày mai lúc 3 giờ chiều")',
+              "Tạo sự kiện từ ngôn ngữ tự nhiên (ví dụ: 'Họp ngày mai lúc 3 giờ chiều')",
           },
           createEvent: {
-            title: "Tạo sự kiện",
-            description:
-              "Tạo một sự kiện mới với quyền kiểm soát hoàn toàn đối với tất cả các thuộc tính.",
+            title: "Tạo Sự kiện",
+            description: "Tạo sự kiện mới với đầy đủ thuộc tính tùy chỉnh",
           },
           updateEvent: {
-            title: "Cập nhật sự kiện",
-            description: "Cập nhật một sự kiện đã có trong lịch",
+            title: "Cập nhật Sự kiện",
+            description: "Cập nhật một sự kiện hiện có trên lịch",
           },
           setMyStatus: {
-            title: "Đặt trạng thái xác nhận tham dự",
-            description:
-              "Chấp nhận, từ chối hoặc chấp nhận một sự kiện một cách tạm thời.",
+            title: "Đặt Trạng thái RSVP",
+            description: "Chấp nhận, từ chối hoặc phản hồi tạm thời sự kiện",
           },
         },
       },
-      scheduledJob: {
-        title: "Tạo các công việc theo lịch trình",
+      outlook: {
+        title: "Outlook",
         description:
-          'Cho phép đại lý tạo các công việc lặp lại theo lịch trình từ cuộc trò chuyện (ví dụ: "mỗi ngày làm việc lúc 9 giờ sáng, tóm tắt hộp thư và gửi email cho tôi"). Chỉ khả dụng trong chế độ sử dụng riêng.',
-      },
-      generateImage: {
-        title: "Tạo hình ảnh",
-        description:
-          "Cho phép đại lý tạo ảnh từ cuộc trò chuyện hoặc chỉnh sửa ảnh đính kèm trong cuộc trò chuyện bằng cách sử dụng nhà cung cấp dịch vụ tạo ảnh đã được cấu hình.",
-        noProvider:
-          "Chưa thiết lập nhà cung cấp tạo hình ảnh, vì vậy kỹ năng này sẽ lỗi khi tác tử sử dụng. Hãy <a>thiết lập nhà cung cấp</a> trước.",
+          "Cho phép Agent tương tác với Microsoft Outlook - tìm kiếm email, đọc thread, soạn bản nháp, gửi email và quản lý hộp thư qua Microsoft Graph API. <a>Đọc tài liệu hướng dẫn</a>.",
+        multiUserWarning:
+          "Tích hợp Outlook không khả dụng ở chế độ Multi-User vì lý do bảo mật. Vui lòng tắt Multi-User Mode để sử dụng tính năng này.",
+        configuration: "Cấu hình Outlook",
+        authType: "Loại Tài khoản",
+        authTypeHelp:
+          "Chọn loại tài khoản Microsoft được phép xác thực. 'Tất cả tài khoản' hỗ trợ cả tài khoản cá nhân và công việc/trường học. 'Chỉ cá nhân' giới hạn ở tài khoản Microsoft cá nhân. 'Chỉ tổ chức' giới hạn ở tài khoản công việc/trường học từ một Azure AD tenant cụ thể.",
+        authTypeCommon: "Tất cả tài khoản (cá nhân & công việc/trường học)",
+        authTypeConsumers: "Chỉ tài khoản Microsoft cá nhân",
+        authTypeOrganization: "Chỉ tài khoản tổ chức (yêu cầu Tenant ID)",
+        clientId: "Application (Client) ID",
+        clientIdHelp:
+          "Application (Client) ID từ bản đăng ký ứng dụng Azure AD của bạn",
+        tenantId: "Directory (Tenant) ID",
+        tenantIdHelp:
+          "Directory (Tenant) ID từ bản đăng ký ứng dụng Azure AD của bạn. Chỉ bắt buộc khi xác thực riêng cho tổ chức.",
+        clientSecret: "Client Secret",
+        clientSecretHelp:
+          "Giá trị Client Secret từ bản đăng ký ứng dụng Azure AD của bạn",
+        configurationRequired:
+          "Vui lòng cấu hình Client ID và Client Secret để kích hoạt các Outlook skills.",
+        authRequired:
+          "Hãy lưu thông tin xác thực trước, sau đó xác thực với Microsoft để hoàn tất thiết lập.",
+        authenticateWithMicrosoft: "Xác thực với Microsoft",
+        authenticated: "Đã xác thực thành công với Microsoft Outlook.",
+        revokeAccess: "Thu hồi quyền truy cập",
+        configured: "Đã cấu hình",
+        searchSkills: "Tìm kiếm skills...",
+        noSkillsFound: "Không có skill nào khớp với tìm kiếm của bạn.",
+        categories: {
+          search: {
+            title: "Tìm kiếm & Đọc Email",
+            description: "Tìm kiếm và đọc email trong hộp thư Outlook của bạn",
+          },
+          drafts: {
+            title: "Email Nháp (Drafts)",
+            description: "Tạo, chỉnh sửa và quản lý các email nháp",
+          },
+          send: {
+            title: "Gửi Email",
+            description: "Gửi email mới hoặc trả lời tin nhắn ngay lập tức",
+          },
+          account: {
+            title: "Thống kê Tích hợp",
+            description: "Xem thống kê hộp thư và thông tin tài khoản",
+          },
+        },
+        skills: {
+          getInbox: {
+            title: "Lấy hộp thư đến (Get Inbox)",
+            description: "Lấy các email gần đây từ hộp thư Outlook của bạn",
+          },
+          search: {
+            title: "Tìm kiếm Email",
+            description: "Tìm kiếm email bằng cú pháp Microsoft Search",
+          },
+          readThread: {
+            title: "Đọc Cuộc hội thoại",
+            description: "Đọc toàn bộ chuỗi hội thoại email",
+          },
+          createDraft: {
+            title: "Tạo Bản nháp",
+            description:
+              "Tạo một email nháp mới hoặc bản nháp trả lời tin nhắn hiện có",
+          },
+          updateDraft: {
+            title: "Cập nhật Bản nháp",
+            description: "Cập nhật một email nháp hiện có",
+          },
+          listDrafts: {
+            title: "Danh sách Bản nháp",
+            description: "Liệt kê tất cả các email nháp",
+          },
+          deleteDraft: {
+            title: "Xóa Bản nháp",
+            description: "Xóa một email nháp",
+          },
+          sendDraft: {
+            title: "Gửi Bản nháp",
+            description: "Gửi một email nháp hiện có",
+          },
+          sendEmail: {
+            title: "Gửi Email",
+            description: "Gửi email mới hoặc trả lời tin nhắn ngay lập tức",
+          },
+          getMailboxStats: {
+            title: "Thống kê Hộp thư",
+            description: "Xem số lượng thư mục và thống kê hộp thư",
+          },
+        },
       },
     },
     mcp: {
-      title: "Máy chủ MCP",
-      "loading-from-config": "Tải các máy chủ MCP từ tệp cấu hình",
-      "learn-more": "Tìm hiểu thêm về máy chủ MCP.",
-      "no-servers-found": "Không tìm thấy máy chủ MCP.",
+      title: "MCP Servers",
+      "loading-from-config": "Đang tải MCP Servers từ tệp cấu hình",
+      "learn-more": "Tìm hiểu thêm về MCP Servers.",
+      "no-servers-found": "Không tìm thấy MCP Server nào",
       "tool-warning":
-        "Để đạt hiệu suất tốt nhất, hãy cân nhắc việc tắt các công cụ không cần thiết để tiết kiệm tài nguyên.",
-      "stop-server": "Tắt máy chủ MCP",
-      "start-server": "Khởi động máy chủ MCP",
-      "delete-server": "Xóa máy chủ MCP",
+        "Để đạt hiệu năng tốt nhất, hãy cân nhắc tắt các tool không cần thiết để tiết kiệm Context.",
+      "tools-enabled": "tools đang bật",
+      "stop-server": "Dừng MCP Server",
+      "start-server": "Khởi động MCP Server",
+      "delete-server": "Xóa MCP Server",
       "tool-count-warning":
-        "Máy chủ MCP này có các công cụ <b> được kích hoạt, {{count}} và chúng sẽ tiêu thụ ngữ cảnh trong mọi cuộc trò chuyện.</b> Hãy cân nhắc việc tắt các công cụ không cần thiết để tiết kiệm ngữ cảnh.",
-      "startup-command": "Lệnh khởi động",
-      command: "Lệnh",
-      arguments: "Luận điểm",
+        "MCP Server này đang có <b>{{count}} tools được bật</b> và sẽ tiêu tốn Context trong mọi cuộc trò chuyện.<br />Hãy cân nhắc tắt các tool không cần thiết để tiết kiệm Context.",
+      "startup-command": "Lệnh khởi động (Startup Command)",
+      command: "Command",
+      arguments: "Arguments",
       "not-running-warning":
-        "Máy chủ MCP này không hoạt động – có thể nó đã bị tắt hoặc đang gặp lỗi khi khởi động.",
-      "tool-call-arguments": "Tham số khi gọi hàm/thao tác",
-      "tools-enabled": "các công cụ đã được kích hoạt",
+        "MCP Server này hiện không chạy — có thể đã bị dừng hoặc gặp lỗi khi khởi động.",
+      "tool-call-arguments": "Tool call arguments",
     },
     settings: {
-      title: "Cài đặt kỹ năng của đại lý",
+      title: "Cài đặt Agent Skill",
       "max-tool-calls": {
-        title: "Số lượng lệnh gọi công cụ tối đa cho mỗi phản hồi",
+        title: "Số Tool Calls tối đa mỗi phản hồi",
         description:
-          "Số lượng công cụ tối đa mà một người dùng có thể liên kết để tạo ra một phản hồi duy nhất. Điều này ngăn chặn việc gọi công cụ quá mức và tạo ra các vòng lặp vô hạn.",
+          "Số lượng tool tối đa mà Agent có thể gọi liên tiếp để tạo ra một phản hồi, giúp tránh việc gọi tool mất kiểm soát và lặp vô hạn.",
       },
       "intelligent-skill-selection": {
-        title: "Lựa chọn kỹ năng thông minh",
+        title: "Intelligent Skill Selection",
         description:
-          "Cho phép sử dụng không giới hạn các công cụ và giảm mức sử dụng token lên đến 80% cho mỗi truy vấn – AnythingLLM tự động chọn các kỹ năng phù hợp nhất cho mỗi yêu cầu.",
+          "Bật không giới hạn tools và giảm lượng Token tiêu thụ tới 80% mỗi truy vấn — AnythingLLM tự động chọn đúng skills cho từng Prompt.",
         "max-tools": {
-          title: "Công cụ Max",
+          title: "Số Tools tối đa (Max Tools)",
           description:
-            "Số lượng công cụ tối đa có thể chọn cho mỗi truy vấn. Chúng tôi khuyến nghị đặt giá trị này thành các giá trị lớn hơn đối với các mô hình có ngữ cảnh lớn hơn.",
+            "Số lượng tools tối đa được chọn cho mỗi truy vấn. Nên đặt giá trị cao hơn cho các Model có Context Window lớn.",
         },
       },
       "clarifying-questions": {
-        title: "Cho phép đại lý đặt câu hỏi để làm rõ",
-        "beta-badge": "Giai đoạn thử nghiệm",
+        title: "Cho phép Agent hỏi lại để làm rõ",
+        "beta-badge": "BETA",
         description:
-          "Khi được kích hoạt, các trợ lý có thể tạm dừng để đặt câu hỏi ngắn gọn để làm rõ nếu yêu cầu của bạn không rõ ràng.",
+          "Khi bật, Agent có thể tạm dừng để đặt các câu hỏi ngắn nhằm làm rõ nếu Prompt của bạn còn mơ hồ.",
         "max-per-turn": {
-          title: "Số lượng câu hỏi tối đa trong mỗi lượt",
+          title: "Số câu hỏi tối đa mỗi lượt",
           description:
-            "Người đại diện có thể đặt bao nhiêu câu hỏi để làm rõ trong một cuộc khảo sát duy nhất?",
+            "Số lượng câu hỏi làm rõ tối đa mà Agent được phép hỏi trong một lượt khảo sát.",
         },
       },
     },
   },
   recorded: {
-    title: "Hội thoại không gian làm việc",
+    title: "Workspace Chats",
     description:
-      "Đây là tất cả các cuộc trò chuyện và tin nhắn đã được ghi lại được gửi bởi người dùng, sắp xếp theo ngày tạo.",
-    export: "Xuất",
+      "Danh sách toàn bộ các cuộc trò chuyện và tin nhắn đã được ghi lại của người dùng, sắp xếp theo ngày tạo.",
+    export: "Xuất dữ liệu (Export)",
     table: {
-      id: "Id",
+      id: "ID",
       by: "Gửi bởi",
-      workspace: "Không gian làm việc",
+      workspace: "Workspace",
       prompt: "Prompt",
       response: "Phản hồi",
-      at: "Gửi lúc",
+      at: "Thời gian gửi",
+    },
+  },
+  customization: {
+    interface: {
+      title: "Tùy chọn Giao diện",
+      description: "Thiết lập tùy chọn giao diện người dùng cho AnythingLLM.",
+    },
+    branding: {
+      title: "Branding & Whitelabeling",
+      description:
+        "Tùy biến thương hiệu (White-label) cho Instance AnythingLLM của bạn.",
+      tabs: {
+        identity: "Nhận diện",
+        colors: "Màu sắc",
+        sidebar: "Sidebar",
+        browser: "Trình duyệt",
+      },
+    },
+    chat: {
+      title: "Chat",
+      description: "Thiết lập các tùy chọn trò chuyện cho AnythingLLM.",
+      auto_submit: {
+        title: "Tự động gửi giọng nói (Auto-Submit Speech Input)",
+        description:
+          "Tự động gửi nội dung giọng nói sau một khoảng thời gian im lặng",
+      },
+      auto_speak: {
+        title: "Tự động đọc phản hồi (Auto-Speak)",
+        description: "Tự động đọc thành tiếng các phản hồi từ AI",
+      },
+      spellcheck: {
+        title: "Bật kiểm tra chính tả (Spellcheck)",
+        description: "Bật hoặc tắt kiểm tra chính tả trong ô nhập tin nhắn",
+      },
+    },
+    items: {
+      theme: {
+        title: "Theme",
+        description: "Chọn bảng màu giao diện bạn muốn dùng cho ứng dụng.",
+      },
+      palette: {
+        title: "Bảng màu (Color Palette)",
+        description:
+          "Chọn một bảng màu. Áp dụng cho cả chế độ sáng (Light) và tối (Dark).",
+        enforced: "Admin đã khóa cứng bảng màu cho Instance này.",
+        "default-badge": "Mặc định",
+      },
+      "instance-palettes": {
+        title: "Bảng màu (Color Palettes)",
+        description:
+          "Nhấp vào một bảng màu để đặt làm mặc định cho mọi người trên Instance này. Bảng màu tùy chỉnh gồm màu chính (Main color) phủ tông nền, Sidebar, nội dung và màu nhấn (Accent) cho nút bấm và liên kết.",
+        new: "Bảng màu mới",
+        edit: "Sửa bảng màu",
+        delete: "Xóa bảng màu",
+        name: "Tên bảng màu",
+        "name-required": "Hãy đặt tên cho bảng màu.",
+        colors: {
+          main: "Màu chính (Main)",
+          accent: "Màu nhấn (Accent)",
+        },
+        "preview-note":
+          "Thay đổi được xem trước trên toàn ứng dụng và sẽ được lưu khi bạn nhấn Xong.",
+        done: "Xong",
+        cancel: "Hủy",
+        enforce: "Bắt buộc dùng bảng màu mặc định",
+        "enforce-description":
+          "Mọi người trên Instance này đều dùng bảng màu mặc định và không thể tự thay đổi.",
+        "save-failed": "Không thể lưu bảng màu: {{error}}",
+      },
+      "show-scrollbar": {
+        title: "Hiển thị Scrollbar",
+        description: "Bật hoặc tắt thanh cuộn (Scrollbar) trong cửa sổ chat.",
+      },
+      "disable-auto-scroll": {
+        title: "Tắt tự động cuộn (Auto-Scroll)",
+        description:
+          "Tắt tính năng tự động cuộn xuống cuối đoạn chat khi có tin nhắn mới.",
+      },
+      "support-email": {
+        title: "Email Hỗ trợ",
+        description:
+          "Thiết lập địa chỉ email hỗ trợ hiển thị cho người dùng khi họ cần trợ giúp.",
+      },
+      "app-name": {
+        title: "Tên ứng dụng",
+        description:
+          "Đặt tên hiển thị trên trang đăng nhập cho tất cả người dùng.",
+      },
+      "display-language": {
+        title: "Ngôn ngữ Hiển thị",
+        description:
+          "Chọn ngôn ngữ ưu tiên để hiển thị giao diện AnythingLLM (khi có bản dịch hỗ trợ).",
+      },
+      logo: {
+        title: "Logo Thương hiệu",
+        description: "Tải lên logo tùy chỉnh để hiển thị trên mọi trang.",
+        add: "Thêm logo tùy chỉnh",
+        recommended: "Kích thước khuyến nghị: 800 x 200",
+        remove: "Xóa",
+        replace: "Thay thế",
+      },
+      "browser-appearance": {
+        title: "Hiển thị Trình duyệt",
+        description:
+          "Tùy chỉnh giao diện tab trình duyệt và tiêu đề khi mở ứng dụng.",
+        tab: {
+          title: "Tiêu đề (Title)",
+          description:
+            "Đặt tiêu đề tab tùy chỉnh khi mở ứng dụng trên trình duyệt.",
+        },
+        favicon: {
+          title: "Favicon",
+          description: "Sử dụng Favicon tùy chỉnh cho tab trình duyệt.",
+        },
+      },
+      "sidebar-footer": {
+        title: "Mục Chân trang Sidebar",
+        description:
+          "Tùy chỉnh các biểu tượng liên kết hiển thị ở phía dưới Sidebar.",
+        icon: "Icon",
+        link: "Link",
+      },
+      "render-html": {
+        title: "Render HTML trong Chat",
+        description:
+          "Render nội dung HTML trong câu trả lời của trợ lý AI.\nĐiều này giúp phản hồi hiển thị trực quan hơn nhưng cũng tiềm ẩn rủi ro bảo mật.",
+      },
     },
   },
   api: {
-    title: "Khóa API",
+    title: "API Keys",
     description:
-      "Khóa API cho phép người sở hữu truy cập và quản lý phiên bản AnythingLLM này theo chương trình.",
+      "API Keys cho phép người sở hữu truy cập và quản lý Instance AnythingLLM này thông qua lập trình.",
     link: "Đọc tài liệu API",
-    generate: "Tạo Khóa API Mới",
-    empty: "Không tìm thấy khóa API nào",
+    generate: "Tạo API Key Mới",
+    empty: "Chưa có API Key nào",
     actions: "Thao tác",
     messages: {
       error: "Lỗi: {{error}}",
     },
     modal: {
-      title: "Tạo khóa API mới",
+      title: "Tạo API Key mới",
       cancel: "Hủy",
       close: "Đóng",
-      create: "Tạo khóa API",
+      create: "Tạo API Key",
       helper:
-        "Sau khi được tạo, khóa API có thể được dùng để truy cập và cấu hình phiên bản AnythingLLM này theo chương trình.",
+        "Sau khi tạo, API Key có thể dùng để truy cập và cấu hình Instance AnythingLLM này qua API.",
       name: {
         label: "Tên",
-        placeholder: "Tích hợp production",
-        helper:
-          "Tùy chọn. Hãy dùng tên dễ nhận biết để bạn có thể xác định khóa này sau này.",
+        placeholder: "Tích hợp Production",
+        helper: "Tùy chọn. Đặt tên dễ nhớ để bạn phân biệt khóa này sau này.",
       },
     },
     row: {
-      copy: "Sao chép khóa API",
+      copy: "Sao chép API Key",
       copied: "Đã sao chép",
       unnamed: "--",
       deleteConfirm:
-        "Bạn có chắc muốn vô hiệu hóa khóa API này không?\nSau đó khóa sẽ không thể sử dụng được nữa.\n\nHành động này không thể hoàn tác.",
+        "Bạn có chắc chắn muốn vô hiệu hóa API Key này không?\nSau khi thực hiện, khóa sẽ không thể sử dụng được nữa.\n\nHành động này không thể hoàn tác.",
     },
     table: {
       name: "Tên",
-      key: "Khóa API",
+      key: "API Key",
       by: "Tạo bởi",
       created: "Ngày tạo",
     },
@@ -850,453 +1005,785 @@ const TRANSLATIONS = {
   llm: {
     title: "Tùy chọn LLM",
     description:
-      "Đây là thông tin đăng nhập và cài đặt cho nhà cung cấp LLM trò chuyện & nhúng ưa thích của bạn. Điều quan trọng là các khóa này phải chính xác, nếu không AnythingLLM sẽ không hoạt động đúng.",
-    provider: "Nhà cung cấp LLM",
+      "Thông tin xác thực và cấu hình cho LLM Chat & Embedding Provider ưu tiên của bạn. Các khóa này cần chính xác và còn hiệu lực, nếu không AnythingLLM sẽ không thể hoạt động đúng.",
+    provider: "LLM Provider",
     providers: {
       azure_openai: {
-        azure_service_endpoint: "Điểm cuối Dịch vụ Azure",
-        api_key: "Khóa API",
-        chat_deployment_name: "Tên Triển khai Trò chuyện",
-        chat_model_token_limit: "Giới hạn Token Mô hình Trò chuyện",
-        model_type: "Loại Mô hình",
-        default: "Mặc định",
-        reasoning: "Lý luận",
-        agent_api: "API của tác tử",
+        azure_service_endpoint: "Azure Service Endpoint",
+        api_key: "API Key",
+        chat_deployment_name: "Chat Deployment Name",
+        chat_model_token_limit: "Giới hạn Token của Chat Model",
+        model_type: "Loại Model",
+        model_type_tooltip:
+          "Nếu Deployment của bạn dùng Reasoning Model (o1, o1-mini, o3-mini, v.v.), hãy đặt thành “Reasoning”. Nếu không, các yêu cầu chat có thể bị lỗi.",
+        default: "Default",
+        reasoning: "Reasoning",
+        agent_api: "Agent API",
         agent_api_tooltip:
-          "API được dùng cho các lệnh gọi tác tử. Hãy giữ Chat Completions trừ khi bản triển khai của bạn yêu cầu Responses API (ví dụ: GPT-6 có công cụ). Không phải mô hình hoặc khu vực nào cũng hỗ trợ Responses API.",
+          "API dùng cho các lệnh gọi Agent. Giữ Chat Completions trừ khi Deployment của bạn yêu cầu Responses API (ví dụ: GPT-6 kèm tools). Không phải Model hay region nào cũng hỗ trợ Responses API.",
         chat_completions: "Chat Completions",
         responses: "Responses API",
-        model_type_tooltip:
-          'Nếu triển khai của bạn sử dụng mô hình lý luận (o1, o1-mini, o3-mini, v.v.), hãy đặt thành "Lý luận". Nếu không, yêu cầu trò chuyện của bạn có thể thất bại.',
+      },
+      agent_cli: {
+        title: "Import AI Agent CLI",
+        detecting: "Đang kiểm tra...",
+        redetect: "Quét lại CLI",
+        agy_description:
+          "Phiên stream-json liên tục, hỗ trợ điều chỉnh Reasoning Effort & tự động phát hiện Model.",
+        agy_install_hint:
+          "Hãy cài Antigravity CLI và chạy `agy` trong terminal để đăng nhập.",
+        codex_description:
+          "Chế độ headless `codex exec --json` với read-only sandbox.",
+        codex_install_hint:
+          "Hãy cài `@openai/codex` và đăng nhập qua `codex login`.",
+        installed: "Đã cài đặt",
+        not_found: "Không tìm thấy",
+        checking: "Đang kiểm tra...",
+        chat_model: "Chọn Chat Model",
+        loading: "Đang tải...",
+        refresh: "Làm mới",
+        default_model: "Mặc định (Model mặc định của {{cliType}})",
+        model_placeholder: "Để trống để dùng mặc định của {{cliType}}",
+        load_models_error: "Không thể tải danh sách Model từ CLI.",
+        reasoning_effort: "Reasoning Effort",
+        effort_auto: "Auto (Mặc định của Model)",
+        effort_low: "Thấp (Low)",
+        effort_medium: "Trung bình (Medium)",
+        effort_high: "Cao (High)",
+        effort_xhigh: "Rất cao (XHigh)",
+        effort_max: "Tối đa (Max)",
+        show_advanced: "Hiện cài đặt CLI nâng cao",
+        hide_advanced: "Ẩn cài đặt CLI nâng cao",
+        custom_path: "Đường dẫn CLI Binary tùy chỉnh (Tùy chọn)",
+        custom_path_help:
+          "Để trống để tự động phát hiện từ PATH và các thư mục cài đặt tiêu chuẩn.",
+        timeout_seconds: "Timeout (giây)",
+        context_window_limit: "Giới hạn Context Window",
       },
     },
   },
-  transcription: {
-    title: "Tùy chọn Mô hình Chuyển đổi giọng nói",
+  "model-router": {
+    title: "Model Routers",
     description:
-      "Đây là thông tin đăng nhập và cài đặt cho nhà cung cấp mô hình chuyển đổi giọng nói ưa thích của bạn. Điều quan trọng là các khóa này phải chính xác, nếu không tệp media và âm thanh sẽ không được chuyển đổi.",
-    provider: "Nhà cung cấp Chuyển đổi giọng nói",
+      "Model Router cho phép bạn định nghĩa các quy tắc (rules) để tự động điều hướng tin nhắn chat đến các LLM Provider và Model khác nhau dựa trên điều kiện.",
+    table: {
+      name: "Tên",
+      fallback: "Fallback",
+      rules: "Rules",
+      workspaces: "Workspaces",
+    },
+    "no-routers": "Chưa có Model Router nào",
+    "empty-description":
+      "Chưa có Model Router nào được cấu hình. Hãy tạo một Router để bắt đầu.",
+    "new-router-button": "Tạo Router Mới",
+    "delete-confirm":
+      'Bạn có chắc chắn muốn xóa Router "{{name}}"?\nThao tác này sẽ xóa toàn bộ rules của nó và hủy liên kết khỏi mọi Workspace đang dùng.\n\nHành động này không thể hoàn tác.',
+    "toast-deleted": "Đã xóa Router",
+    "toast-delete-failed": "Không thể xóa Router: {{error}}",
+    "new-router": {
+      title: "Tạo Model Router Mới",
+      name: "Tên",
+      "name-placeholder": "ví dụ: Cost Optimizer",
+      description: "Mô tả",
+      "description-placeholder": "Mô tả tùy chọn",
+      "fallback-label": "Provider & Model Chính (Fallback)",
+      "fallback-description":
+        "Được dùng khi không có rule điều hướng nào khớp. Cũng được dùng để đánh giá các rule phân loại bằng LLM.",
+      "cooldown-label": "Cache Cooldown (giây)",
+      "cooldown-help":
+        "Thời gian quyết định điều hướng được lưu Cache trước khi đánh giá lại rules. Đặt 0 để tắt Cache.",
+      "name-required": "Vui lòng nhập tên.",
+      "fallback-required": "Bắt buộc chọn Provider và Model chính.",
+      cancel: "Hủy",
+      create: "Tạo Router",
+    },
+    "edit-router": {
+      "back-to-routers": "Quay lại Model Routers",
+      title: "Chỉnh sửa Router: {{name}}",
+      save: "Lưu thay đổi",
+      "toast-update-failed": "Không thể cập nhật Router",
+    },
+    rules: {
+      title: "Routing Rules",
+      "title-with-name": "Rules của Router: {{name}}",
+      description:
+        "Định nghĩa các quy tắc quyết định khi nào và cách tin nhắn chat được điều hướng tới các Provider và Model cụ thể.",
+      "add-rule": "Thêm Rule",
+      "delete-confirm": 'Xóa rule "{{title}}"?',
+      "toast-delete-failed": "Không thể xóa rule",
+      "toast-reorder-failed": "Không thể sắp xếp lại thứ tự rules",
+      "no-rules": "Chưa có rule nào",
+      "empty-description":
+        "Thêm một rule để bắt đầu điều hướng tin nhắn chat đến các Provider và Model cụ thể.",
+      "new-rule-button": "Tạo Rule Mới",
+      "calculated-section-label":
+        "Calculated rules — được đánh giá trước, theo thứ tự ưu tiên",
+      "llm-section-label":
+        "LLM rules — được đánh giá theo batch nếu không có Calculated rule nào khớp",
+      "llm-rule-body":
+        'Khớp với <desc>"{{description}}"</desc> thì điều hướng đến <route>{{route}}</route>',
+      "calculated-no-conditions":
+        "Không có điều kiện — điều hướng đến <route>{{route}}</route>",
+      "calculated-single-condition":
+        'Nếu <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val> thì điều hướng đến <route>{{route}}</route>',
+      "calculated-multi-condition":
+        "Nếu {{quantifier}} trong <cond>{{conditions}}</cond> thỏa mãn thì điều hướng đến <route>{{route}}</route>",
+      "comparator-contains": "chứa",
+      "comparator-matches": "khớp với",
+      "comparator-between": "nằm trong khoảng",
+      "badge-llm": "LLM",
+      "badge-calculated": "Calculated",
+      "aria-drag-to-reorder": "Kéo để sắp xếp lại",
+      "aria-edit-rule": "Chỉnh sửa rule",
+      "aria-delete-rule": "Xóa rule",
+      "quantifier-any": "BẤT KỲ",
+      "quantifier-all": "TẤT CẢ",
+    },
+    "rule-form": {
+      "title-label": "Tiêu đề",
+      "rule-type": "Loại Rule",
+      "property-label": "Thuộc tính (Property)",
+      "property-select": "Chọn",
+      "comparator-label": "Phép so sánh (Comparator)",
+      "comparator-select": "Chọn",
+      "value-label": "Giá trị (Value)",
+      "add-condition": "Thêm điều kiện",
+      "remove-condition": "Xóa điều kiện",
+      "conditions-incomplete":
+        "Điều kiện {{index}} chưa hoàn chỉnh — hãy điền đầy đủ thuộc tính, phép so sánh và giá trị.",
+      "match-description-label": "Mô tả điều kiện khớp (Match Description)",
+      "match-description-placeholder":
+        "ví dụ: Người dùng hỏi về chủ đề pháp lý, hợp đồng hoặc tuân thủ quy định",
+      "match-description-help":
+        "Mô tả tình huống bạn muốn rule này được kích hoạt. LLM sẽ đánh giá mô tả này để quyết định có áp dụng hay không.",
+      "route-to-label": "Điều hướng đến Provider & Model",
+      "route-to-description": "Khi rule này khớp, sử dụng Provider/Model này",
+      cancel: "Hủy",
+      saving: "Đang lưu...",
+      "update-rule": "Cập nhật Rule",
+      "create-rule": "Tạo Rule",
+      "title-required": "Vui lòng nhập tiêu đề",
+      "toast-save-failed": "Không thể lưu rule",
+      "type-calculated-label": "Calculated",
+      "type-calculated-description":
+        "So khớp dựa trên thuộc tính tin nhắn như nội dung, số Token hoặc giờ trong ngày.",
+      "type-llm-label": "LLM Classified",
+      "type-llm-description":
+        "Dùng LLM để phân loại tin nhắn dựa trên mô tả bạn cung cấp.",
+      "prop-prompt-content": "Nội dung Prompt",
+      "prop-token-count": "Số lượng Token hội thoại",
+      "prop-message-count": "Số lượng tin nhắn hội thoại",
+      "prop-current-hour": "Giờ hiện tại (0-23)",
+      "prop-has-image": "Có đính kèm hình ảnh",
+      "cmp-contains": "chứa (contains)",
+      "cmp-matches-regex": "khớp (regex)",
+      "cmp-equals": "bằng (equals)",
+      "cmp-not-equals": "khác (not equals)",
+      "cmp-greater-than": "lớn hơn (>)",
+      "cmp-greater-than-or-equal": "lớn hơn hoặc bằng (≥)",
+      "cmp-less-than": "nhỏ hơn (<)",
+      "cmp-less-than-or-equal": "nhỏ hơn hoặc bằng (≤)",
+      "cmp-between": "trong khoảng (bao gồm 2 đầu)",
+      "placeholder-between-hour": "ví dụ: 9,17 (từ 9h sáng đến 5h chiều)",
+      "placeholder-between-numeric": "ví dụ: 10,50",
+      "placeholder-hour": "ví dụ: 18 (0-23)",
+      "placeholder-message-count": "ví dụ: 10",
+      "placeholder-numeric": "ví dụ: 4000",
+      "placeholder-contains": "ví dụ: code, python, rust",
+      "placeholder-matches": "ví dụ: /\\bpython\\b/i",
+      "placeholder-default": "ví dụ: code",
+      "help-contains":
+        "Danh sách phân tách bằng dấu phẩy — khớp nếu Prompt chứa bất kỳ giá trị nào (không phân biệt hoa/thường).",
+      "help-matches":
+        "Biểu thức Regex. Dùng /pattern/flags để tùy chỉnh phân biệt hoa/thường (mặc định không phân biệt).",
+      "bool-true": "Đúng (True)",
+      "bool-false": "Sai (False)",
+    },
+    "provider-picker": {
+      "select-provider": "Chọn Provider",
+      "setup-required": "(cần thiết lập)",
+      "loading-models": "Đang tải danh sách Model...",
+      "select-model": "Chọn Model",
+      "enter-model": "Nhập tên Model",
+      "select-provider-first": "Hãy chọn một Provider trước",
+      "configure-to-continue": "Cấu hình {{name}} để tiếp tục",
+      "configure-provider": "Cấu hình {{name}}",
+      "setup-credentials":
+        "Nhập thông tin xác thực cần thiết để dùng {{name}} làm đích điều hướng.",
+      cancel: "Hủy",
+      "save-settings": "Lưu cài đặt",
+      "toast-save-failed": "Không thể lưu cài đặt: {{error}}",
+    },
+    "router-selection": {
+      "loading-routers": "Đang tải các Router tùy chỉnh...",
+      "no-routers-prefix-settings": "Chưa có Model Router nào được cấu hình.",
+      "no-routers-prefix-workspace": "Chưa có Model Router nào được cấu hình.",
+      "no-routers-link": "Tạo mới trong cài đặt Model Router",
+      "model-router-label": "Model Router",
+      "select-router": "Chọn một Router",
+      "select-description": "Chọn Router sẽ sử dụng cho Workspace này.",
+      "no-routers-chat":
+        "Chưa có Router nào. Hãy tạo trong Settings > AI Providers > Model Router.",
+      "rule-count": "({{count}} rules)",
+    },
+    metrics: {
+      "model-router-default": "Model Router",
+    },
+    chat: {
+      "select-router-error": "Vui lòng chọn một Router",
+      "invalid-model": "Lựa chọn Model không hợp lệ",
+      "routed-to": "Đã điều hướng tới <route>{{model}}</route>",
+      "routed-to-rule":
+        "Đã điều hướng tới <route>{{model}}</route> qua rule <rule>{{ruleTitle}}</rule>",
+    },
+  },
+  transcription: {
+    title: "Tùy chọn Transcription Model",
+    description:
+      "Thông tin xác thực và cài đặt cho Transcription Model Provider ưu tiên của bạn. Các khóa này cần chính xác và còn hiệu lực để xử lý tệp media và âm thanh.",
+    provider: "Transcription Provider",
     "warn-start":
-      "Sử dụng mô hình whisper cục bộ trên máy có RAM hoặc CPU hạn chế có thể làm AnythingLLM bị treo khi xử lý tệp media.",
+      "Sử dụng Whisper Model cục bộ trên máy có RAM hoặc CPU hạn chế có thể làm AnythingLLM bị đứng khi xử lý tệp media.",
     "warn-recommend":
-      "Chúng tôi khuyến nghị ít nhất 2GB RAM và tải lên tệp <10Mb.",
-    "warn-end": "Mô hình tích hợp sẽ tự động tải xuống khi sử dụng lần đầu.",
+      "Chúng tôi khuyến nghị tối thiểu 2GB RAM và chỉ tải lên tệp <10Mb.",
+    "warn-end":
+      "Model tích hợp sẵn sẽ tự động tải xuống ở lần sử dụng đầu tiên.",
   },
   embedding: {
-    title: "Tùy chọn nhúng",
+    title: "Tùy chọn Embedding",
     "desc-start":
-      "Khi sử dụng LLM không hỗ trợ bộ máy nhúng nguyên bản - bạn có thể cần chỉ định thêm thông tin đăng nhập để nhúng văn bản.",
+      "Khi dùng một LLM không hỗ trợ sẵn Embedding Engine, bạn cần cấu hình thêm thông tin xác thực cho dịch vụ Embedding văn bản.",
     "desc-end":
-      "Nhúng là quá trình chuyển đổi văn bản thành vector. Thông tin đăng nhập này cần thiết để chuyển đổi tệp và prompt của bạn thành định dạng mà AnythingLLM có thể sử dụng để xử lý.",
+      "Embedding là quá trình chuyển văn bản thành các Vector. Cấu hình này cần thiết để chuyển tệp và Prompt của bạn sang định dạng mà AnythingLLM xử lý được.",
     provider: {
-      title: "Nhà cung cấp Nhúng",
+      title: "Embedding Provider",
+    },
+  },
+  imageGeneration: {
+    title: "Tùy chọn Image Generation",
+    description: "Cấu hình Provider dùng để tạo ảnh từ lệnh chat /img.",
+    provider: "Image Generation Provider",
+    card: {
+      "failed-to-load": "Không thể tải hình ảnh",
+      "alt-text": "Hình ảnh đã tạo",
+      edit: "Chỉnh sửa",
+      download: "Tải xuống",
+    },
+    pending: {
+      heading: "Đang tạo hình ảnh của bạn…",
+      description:
+        "Quá trình này có thể mất một chút thời gian. Ảnh sẽ xuất hiện ngay khi hoàn tất.",
+      aborted: "Đã hủy tạo hình ảnh",
     },
   },
   text: {
-    title: "Tùy chọn chia nhỏ và tách văn bản",
+    title: "Tùy chọn Text Splitting & Chunking",
     "desc-start":
-      "Đôi khi, bạn có thể muốn thay đổi cách mặc định mà các tài liệu mới được chia nhỏ và tách trước khi được chèn vào cơ sở dữ liệu vector của bạn.",
+      "Đôi khi bạn muốn thay đổi cách mặc định để chia nhỏ (Split & Chunk) tài liệu mới trước khi đưa vào Vector Database.",
     "desc-end":
-      "Bạn chỉ nên sửa đổi cài đặt này nếu bạn hiểu cách chia văn bản hoạt động và các tác động phụ của nó.",
+      "Bạn chỉ nên sửa cài đặt này nếu hiểu rõ cơ chế hoạt động của Text Splitting và các ảnh hưởng đi kèm.",
     size: {
-      title: "Kích thước Đoạn Văn bản",
-      description:
-        "Đây là độ dài tối đa của các ký tự có thể có trong một vector đơn.",
-      recommend: "Độ dài tối đa của mô hình nhúng là",
+      title: "Kích thước Chunk (Text Chunk Size)",
+      description: "Số ký tự tối đa có thể nằm trong một Vector đơn lẻ.",
+      recommend: "Độ dài tối đa của Embed Model là",
     },
     overlap: {
-      title: "Độ Chồng lấp Đoạn Văn bản",
+      title: "Độ chồng lấp Chunk (Text Chunk Overlap)",
       description:
-        "Đây là độ chồng lấp tối đa của các ký tự xảy ra trong quá trình tách giữa hai đoạn văn bản liền kề.",
+        "Số ký tự chồng lấp tối đa giữa hai Text Chunk liền kề trong quá trình Chunking.",
     },
   },
   vector: {
-    title: "Cơ sở dữ liệu Vector",
+    title: "Vector Database",
     description:
-      "Đây là thông tin đăng nhập và cài đặt cho cách phiên bản AnythingLLM của bạn sẽ hoạt động. Điều quan trọng là các khóa này phải chính xác.",
+      "Thông tin xác thực và cấu hình vận hành cho Instance AnythingLLM của bạn. Hãy đảm bảo các khóa này luôn chính xác và còn hiệu lực.",
     provider: {
-      title: "Nhà cung cấp Cơ sở dữ liệu Vector",
-      description: "Không cần cấu hình cho LanceDB.",
+      title: "Vector Database Provider",
+      description: "Không cần cấu hình thêm cho LanceDB.",
     },
   },
   embeddable: {
-    title: "Tiện ích hội thoại nhúng",
+    title: "Embeddable Chat Widgets",
     description:
-      "Tiện ích trò chuyện nhúng là giao diện trò chuyện công khai được liên kết với một không gian làm việc duy nhất. Điều này cho phép bạn xây dựng không gian làm việc mà sau đó bạn có thể xuất bản ra thế giới.",
-    create: "Tạo nhúng",
+      "Chat Widget nhúng là giao diện chat công khai gắn với một Workspace duy nhất, cho phép bạn xây dựng Workspace và nhúng lên website của mình.",
+    create: "Tạo Chat Embed",
     table: {
-      workspace: "Không gian làm việc",
-      chats: "Trò chuyện đã gửi",
-      active: "Tên miền Hoạt động",
+      workspace: "Workspace",
+      chats: "Số lượt Chat",
+      active: "Active Domains",
       created: "Ngày tạo",
     },
   },
   "embed-chats": {
-    title: "Lịch sử Nhúng Trò chuyện",
-    export: "Xuất",
+    title: "Lịch sử Embed Chat",
+    export: "Xuất dữ liệu (Export)",
     description:
-      "Đây là tất cả các cuộc trò chuyện và tin nhắn đã được ghi lại từ bất kỳ nhúng nào mà bạn đã xuất bản.",
+      "Danh sách toàn bộ cuộc trò chuyện và tin nhắn được ghi lại từ các Chat Embed bạn đã xuất bản.",
     table: {
-      embed: "Nhúng",
+      embed: "Embed",
       sender: "Người gửi",
       message: "Tin nhắn",
       response: "Phản hồi",
-      at: "Gửi lúc",
+      at: "Thời gian gửi",
+    },
+  },
+  telegram: {
+    title: "Telegram Bot",
+    description:
+      "Kết nối Instance AnythingLLM của bạn với Telegram để có thể chat với các Workspace từ mọi thiết bị.",
+    setup: {
+      step1: {
+        title: "Bước 1: Tạo Telegram Bot của bạn",
+        description:
+          "Mở @BotFather trên Telegram, gửi lệnh <code>/newbot</code> tới <code>@BotFather</code>, làm theo hướng dẫn và sao chép API Token.",
+        "open-botfather": "Mở BotFather",
+        "instruction-1": "1. Mở liên kết hoặc quét mã QR",
+        "instruction-2":
+          "2. Gửi <code>/newbot</code> tới <code>@BotFather</code>",
+        "instruction-3": "3. Chọn tên hiển thị và username cho Bot của bạn",
+        "instruction-4": "4. Sao chép API Token mà bạn nhận được",
+      },
+      step2: {
+        title: "Bước 2: Kết nối Bot của bạn",
+        description:
+          "Dán API Token bạn nhận được từ @BotFather để kết nối Bot.",
+        "bot-token": "Bot Token",
+        connecting: "Đang kết nối...",
+        "connect-bot": "Kết nối Bot",
+      },
+      security: {
+        title: "Cài đặt Bảo mật Khuyến nghị",
+        description:
+          "Để tăng cường bảo mật, hãy cấu hình các tùy chọn sau trong @BotFather.",
+        "disable-groups": "— Ngăn không cho thêm Bot vào các group chat",
+        "disable-inline": "— Ngăn không cho dùng Bot trong inline search",
+        "obscure-username":
+          "Đặt username Bot khó đoán để hạn chế người lạ tìm thấy",
+      },
+      "toast-enter-token": "Vui lòng nhập Bot Token.",
+      "toast-connect-failed": "Không thể kết nối Bot.",
+    },
+    connected: {
+      status: "Đã kết nối",
+      "status-disconnected":
+        "Đã ngắt kết nối — Token có thể đã hết hạn hoặc không hợp lệ",
+      "placeholder-token": "Dán Bot Token mới...",
+      reconnect: "Kết nối lại",
+      workspace: "Workspace",
+      "bot-link": "Link Bot",
+      "voice-response": "Phản hồi bằng giọng nói",
+      disconnecting: "Đang ngắt kết nối...",
+      disconnect: "Ngắt kết nối",
+      "voice-text-only": "Chỉ văn bản (Text only)",
+      "voice-mirror": "Mirror (trả lời bằng voice khi người dùng gửi voice)",
+      "voice-always": "Always voice (luôn gửi kèm audio trong mọi phản hồi)",
+      "toast-disconnect-failed": "Không thể ngắt kết nối Bot.",
+      "toast-reconnect-failed": "Không thể kết nối lại Bot.",
+      "toast-voice-failed": "Không thể cập nhật chế độ giọng nói.",
+      "toast-approve-failed": "Không thể phê duyệt người dùng.",
+      "toast-deny-failed": "Không thể từ chối người dùng.",
+      "toast-revoke-failed": "Không thể thu hồi quyền người dùng.",
+    },
+    users: {
+      "pending-description":
+        "Người dùng đang chờ xác minh. Hãy đối chiếu mã ghép nối (Pairing Code) hiển thị tại đây với mã trên Telegram của họ.",
+      unknown: "Không xác định",
+    },
+  },
+  security: {
+    title: "Bảo mật",
+    multiuser: {
+      title: "Multi-User Mode",
+      description:
+        "Thiết lập Instance để hỗ trợ nhiều thành viên bằng cách bật Multi-User Mode.",
+      enable: {
+        "is-enable": "Multi-User Mode đang được bật",
+        enable: "Bật Multi-User Mode",
+        description:
+          "Mặc định bạn sẽ là Admin duy nhất. Admin sẽ cần tạo tài khoản cho tất cả User hoặc Admin mới. Không được làm mất mật khẩu vì chỉ Admin mới có quyền đặt lại mật khẩu.",
+        username: "Username tài khoản Admin",
+        password: "Mật khẩu tài khoản Admin",
+      },
+    },
+    password: {
+      title: "Bảo vệ bằng Mật khẩu",
+      description:
+        "Bảo vệ Instance AnythingLLM của bạn bằng mật khẩu. Nếu quên sẽ không có cách khôi phục, vì vậy hãy lưu mật khẩu cẩn thận.",
+      "password-label": "Mật khẩu Instance",
     },
   },
   event: {
-    title: "Nhật ký sự kiện",
+    title: "Event Logs",
     description:
-      "Xem tất cả các hành động và sự kiện đang xảy ra trên phiên bản này để giám sát.",
-    clear: "Xóa Nhật ký sự kiện",
+      "Xem toàn bộ thao tác và sự kiện diễn ra trên Instance này để theo dõi và giám sát.",
+    clear: "Xóa Event Logs",
     table: {
       type: "Loại Sự kiện",
       user: "Người dùng",
-      occurred: "Xảy ra lúc",
+      occurred: "Thời điểm xảy ra",
     },
   },
   privacy: {
     title: "Quyền riêng tư & Xử lý Dữ liệu",
     description:
-      "Đây là cấu hình của bạn về cách các nhà cung cấp bên thứ ba được kết nối và AnythingLLM xử lý dữ liệu của bạn.",
-    anonymous: "Đã Bật Telemetry Ẩn danh",
+      "Cấu hình cách các bên thứ ba được kết nối và AnythingLLM xử lý dữ liệu của bạn.",
+    anonymous: "Đã bật Telemetry ẩn danh",
   },
   connectors: {
-    "search-placeholder": "Tìm kiếm trình kết nối dữ liệu",
-    "no-connectors": "Không tìm thấy trình kết nối dữ liệu.",
+    "search-placeholder": "Tìm kiếm Data Connectors",
+    "no-connectors": "Không tìm thấy Data Connector nào.",
+    obsidian: {
+      vault_location: "Đường dẫn Vault",
+      vault_description:
+        "Chọn thư mục Obsidian Vault của bạn để import toàn bộ ghi chú và các liên kết.",
+      selected_files: "Tìm thấy {{count}} tệp Markdown",
+      importing: "Đang import Vault...",
+      import_vault: "Import Vault",
+      processing_time:
+        "Quá trình này có thể mất một lúc tùy theo dung lượng Vault của bạn.",
+      vault_warning:
+        "Để tránh xung đột, hãy đảm bảo Obsidian Vault của bạn hiện không được mở.",
+    },
     github: {
-      name: "Kho GitHub",
+      name: "GitHub Repo",
       description:
-        "Nhập toàn bộ kho GitHub công khai hoặc riêng tư chỉ với một cú nhấp chuột.",
-      URL: "URL Kho GitHub",
-      URL_explained: "URL của kho GitHub bạn muốn thu thập.",
-      token: "Token Truy cập GitHub",
+        "Import toàn bộ GitHub Repository công khai hoặc riêng tư chỉ với một cú nhấp chuột.",
+      URL: "URL GitHub Repo",
+      URL_explained: "URL của GitHub Repo bạn muốn thu thập dữ liệu.",
+      token: "GitHub Access Token",
       optional: "tùy chọn",
-      token_explained: "Token truy cập để ngăn giới hạn tốc độ.",
+      token_explained: "Access Token giúp tránh bị giới hạn Rate Limit.",
       token_explained_start: "Nếu không có ",
-      token_explained_link1: "Token Truy cập Cá nhân",
+      token_explained_link1: "Personal Access Token",
       token_explained_middle:
-        ", API GitHub có thể giới hạn số lượng tệp có thể thu thập do giới hạn tốc độ. Bạn có thể ",
-      token_explained_link2: "tạo Token Truy cập tạm thời",
+        ", GitHub API có thể giới hạn số lượng tệp thu thập được do Rate Limit. Bạn có thể ",
+      token_explained_link2: "tạo Access Token tạm thời",
       token_explained_end: " để tránh vấn đề này.",
-      ignores: "Bỏ qua Tệp",
+      ignores: "Bỏ qua tệp (File Ignores)",
       git_ignore:
-        "Danh sách theo định dạng .gitignore để bỏ qua các tệp cụ thể trong quá trình thu thập. Nhấn enter sau mỗi mục bạn muốn lưu.",
+        "Danh sách theo định dạng .gitignore để bỏ qua các tệp cụ thể khi thu thập. Nhấn Enter sau mỗi mục muốn lưu.",
       task_explained:
-        "Khi hoàn tất, tất cả các tệp sẽ có sẵn để nhúng vào không gian làm việc trong bộ chọn tài liệu.",
-      branch: "Nhánh bạn muốn thu thập tệp.",
-      branch_loading: "-- đang tải các nhánh có sẵn --",
-      branch_explained: "Nhánh bạn muốn thu thập tệp.",
+        "Sau khi hoàn tất, mọi tệp sẽ sẵn sàng để Embed vào Workspace trong trình chọn tài liệu.",
+      branch: "Branch bạn muốn thu thập tệp.",
+      branch_loading: "-- đang tải danh sách Branch --",
+      branch_explained: "Branch bạn muốn thu thập tệp.",
       token_information:
-        "Nếu không điền <b>Token Truy cập GitHub</b>, trình kết nối dữ liệu này chỉ có thể thu thập các tệp <b>cấp cao nhất</b> của kho do giới hạn tốc độ API công khai của GitHub.",
+        "Nếu không điền <b>GitHub Access Token</b>, Data Connector này chỉ thu thập được các tệp <b>cấp cao nhất (top-level)</b> của Repo do giới hạn Rate Limit của GitHub API công khai.",
       token_personal:
-        "Nhận Token Truy cập Cá nhân miễn phí với tài khoản GitHub tại đây.",
+        "Lấy Personal Access Token miễn phí bằng tài khoản GitHub tại đây.",
     },
     gitlab: {
-      name: "Kho GitLab",
+      name: "GitLab Repo",
       description:
-        "Nhập toàn bộ kho GitLab công khai hoặc riêng tư chỉ với một cú nhấp chuột.",
-      URL: "URL Kho GitLab",
-      URL_explained: "URL của kho GitLab bạn muốn thu thập.",
-      token: "Token Truy cập GitLab",
+        "Import toàn bộ GitLab Repository công khai hoặc riêng tư chỉ với một cú nhấp chuột.",
+      URL: "URL GitLab Repo",
+      URL_explained: "URL của GitLab Repo bạn muốn thu thập dữ liệu.",
+      token: "GitLab Access Token",
       optional: "tùy chọn",
-      token_description: "Chọn các thực thể bổ sung để lấy từ API GitLab.",
+      token_description: "Chọn các mục bổ sung muốn lấy từ GitLab API.",
       token_explained_start: "Nếu không có ",
-      token_explained_link1: "Token Truy cập Cá nhân",
+      token_explained_link1: "Personal Access Token",
       token_explained_middle:
-        ", API GitLab có thể giới hạn số lượng tệp có thể thu thập do giới hạn tốc độ. Bạn có thể ",
-      token_explained_link2: "tạo Token Truy cập tạm thời",
+        ", GitLab API có thể giới hạn số lượng tệp thu thập được do Rate Limit. Bạn có thể ",
+      token_explained_link2: "tạo Access Token tạm thời",
       token_explained_end: " để tránh vấn đề này.",
       fetch_issues: "Lấy Issues dưới dạng Tài liệu",
-      ignores: "Bỏ qua Tệp",
+      ignores: "Bỏ qua tệp (File Ignores)",
       git_ignore:
-        "Danh sách theo định dạng .gitignore để bỏ qua các tệp cụ thể trong quá trình thu thập. Nhấn enter sau mỗi mục bạn muốn lưu.",
+        "Danh sách theo định dạng .gitignore để bỏ qua các tệp cụ thể khi thu thập. Nhấn Enter sau mỗi mục muốn lưu.",
       task_explained:
-        "Khi hoàn tất, tất cả các tệp sẽ có sẵn để nhúng vào không gian làm việc trong bộ chọn tài liệu.",
-      branch: "Nhánh bạn muốn thu thập tệp",
-      branch_loading: "-- đang tải các nhánh có sẵn --",
-      branch_explained: "Nhánh bạn muốn thu thập tệp.",
+        "Sau khi hoàn tất, mọi tệp sẽ sẵn sàng để Embed vào Workspace trong trình chọn tài liệu.",
+      branch: "Branch bạn muốn thu thập tệp",
+      branch_loading: "-- đang tải danh sách Branch --",
+      branch_explained: "Branch bạn muốn thu thập tệp.",
       token_information:
-        "Nếu không điền <b>Token Truy cập GitLab</b>, trình kết nối dữ liệu này chỉ có thể thu thập các tệp <b>cấp cao nhất</b> của kho do giới hạn tốc độ API công khai của GitLab.",
+        "Nếu không điền <b>GitLab Access Token</b>, Data Connector này chỉ thu thập được các tệp <b>cấp cao nhất (top-level)</b> của Repo do giới hạn Rate Limit của GitLab API công khai.",
       token_personal:
-        "Nhận Token Truy cập Cá nhân miễn phí với tài khoản GitLab tại đây.",
+        "Lấy Personal Access Token miễn phí bằng tài khoản GitLab tại đây.",
+    },
+    gitea: {
+      name: "Gitea Repo",
+      description:
+        "Import toàn bộ Repository công khai hoặc riêng tư từ bất kỳ Instance Gitea nào chỉ với một cú nhấp chuột.",
+      URL: "URL Gitea Repo",
+      URL_explained:
+        "URL của Repo bạn muốn thu thập trên Instance Gitea — hỗ trợ cả bản tự lưu trữ (Self-hosted).",
+      token: "Gitea Access Token",
+      optional: "tùy chọn",
+      token_explained:
+        "Access Token cần thiết để thu thập các Repo riêng tư hoặc Repo trên Instance yêu cầu xác thực.",
+      token_explained_start: "Nếu không có ",
+      token_explained_link1: "Access Token",
+      token_explained_end:
+        ", chỉ các Repository được Instance Gitea mở công khai mới có thể thu thập.",
+      ignores: "Bỏ qua tệp (File Ignores)",
+      git_ignore:
+        "Danh sách theo định dạng .gitignore để bỏ qua các tệp cụ thể khi thu thập. Nhấn Enter sau mỗi mục muốn lưu.",
+      task_explained:
+        "Sau khi hoàn tất, mọi tệp sẽ sẵn sàng để Embed vào Workspace trong trình chọn tài liệu.",
+      branch: "Branch bạn muốn thu thập tệp.",
+      branch_loading: "-- đang tải danh sách Branch --",
+      branch_explained: "Branch bạn muốn thu thập tệp.",
+      token_information:
+        "Nếu không điền <b>Gitea Access Token</b>, Data Connector này chỉ thu thập được tệp từ các Repository <b>cho phép đọc công khai</b> trên Instance Gitea của bạn.",
     },
     youtube: {
-      name: "Bản ghi YouTube",
-      description: "Nhập bản ghi của toàn bộ video YouTube từ một liên kết.",
+      name: "YouTube Transcript",
+      description:
+        "Import toàn bộ bản chép lời (Transcript) của video YouTube từ đường dẫn.",
       URL: "URL Video YouTube",
       URL_explained_start:
-        "Nhập URL của bất kỳ video YouTube nào để lấy bản ghi. Video phải có ",
-      URL_explained_link: "phụ đề đóng",
-      URL_explained_end: " có sẵn.",
+        "Nhập URL của bất kỳ video YouTube nào để lấy Transcript. Video phải có sẵn ",
+      URL_explained_link: "phụ đề (Closed Captions)",
+      URL_explained_end: ".",
       task_explained:
-        "Khi hoàn tất, bản ghi sẽ có sẵn để nhúng vào không gian làm việc trong bộ chọn tài liệu.",
+        "Sau khi hoàn tất, Transcript sẽ sẵn sàng để Embed vào Workspace trong trình chọn tài liệu.",
     },
     "website-depth": {
-      name: "Trình thu thập Liên kết Hàng loạt",
+      name: "Bulk Link Scraper",
       description:
-        "Thu thập một website và các liên kết con của nó đến một độ sâu nhất định.",
+        "Thu thập nội dung một website và các liên kết con theo độ sâu chỉ định.",
       URL: "URL Website",
-      URL_explained: "URL của website bạn muốn thu thập.",
-      depth: "Độ sâu Thu thập",
+      URL_explained: "URL của website bạn muốn Scrape.",
+      depth: "Độ sâu Crawl (Crawl Depth)",
       depth_explained:
-        "Đây là số lượng liên kết con mà worker sẽ theo dõi từ URL gốc.",
+        "Số tầng liên kết con (child-links) mà worker sẽ đi theo tính từ URL gốc.",
       max_pages: "Số trang Tối đa",
-      max_pages_explained: "Số lượng liên kết tối đa để thu thập.",
+      max_pages_explained: "Số lượng liên kết tối đa sẽ Scrape.",
       task_explained:
-        "Khi hoàn tất, tất cả nội dung đã thu thập sẽ có sẵn để nhúng vào không gian làm việc trong bộ chọn tài liệu.",
+        "Sau khi hoàn tất, toàn bộ nội dung thu thập được sẽ sẵn sàng để Embed vào Workspace trong trình chọn tài liệu.",
     },
     confluence: {
       name: "Confluence",
-      description: "Nhập toàn bộ trang Confluence chỉ với một cú nhấp chuột.",
+      description: "Import toàn bộ trang Confluence chỉ với một cú nhấp chuột.",
       deployment_type: "Loại triển khai Confluence",
       deployment_type_explained:
-        "Xác định phiên bản Confluence của bạn được lưu trữ trên đám mây Atlassian hay tự lưu trữ.",
-      base_url: "URL cơ sở Confluence",
-      base_url_explained: "Đây là URL cơ sở của không gian Confluence của bạn.",
-      space_key: "Khóa không gian Confluence",
+        "Xác định Instance Confluence của bạn chạy trên Atlassian Cloud hay Self-hosted.",
+      base_url: "Confluence Base URL",
+      base_url_explained: "Đây là Base URL của Confluence Space của bạn.",
+      space_key: "Confluence Space Key",
       space_key_explained:
-        "Đây là khóa không gian của phiên bản confluence của bạn sẽ được sử dụng. Thường bắt đầu bằng ~",
-      username: "Tên người dùng Confluence",
-      username_explained: "Tên người dùng Confluence của bạn",
-      auth_type: "Loại Xác thực Confluence",
+        "Đây là Space Key của Instance Confluence sẽ được sử dụng. Thường bắt đầu bằng ~",
+      username: "Confluence Username",
+      username_explained: "Username Confluence của bạn",
+      auth_type: "Loại xác thực Confluence",
       auth_type_explained:
-        "Chọn loại xác thực bạn muốn sử dụng để truy cập các trang Confluence của mình.",
-      auth_type_username: "Tên người dùng và Token Truy cập",
-      auth_type_personal: "Token Truy cập Cá nhân",
-      token: "Token Truy cập Confluence",
+        "Chọn phương thức xác thực để truy cập các trang Confluence của bạn.",
+      auth_type_username: "Username và Access Token",
+      auth_type_personal: "Personal Access Token",
+      token: "Confluence Access Token",
       token_explained_start:
-        "Bạn cần cung cấp token truy cập để xác thực. Bạn có thể tạo token truy cập ",
+        "Bạn cần cung cấp Access Token để xác thực. Bạn có thể tạo Access Token",
       token_explained_link: "tại đây",
-      token_desc: "Token truy cập để xác thực",
-      pat_token: "Token Truy cập Cá nhân Confluence",
-      pat_token_explained: "Token truy cập cá nhân Confluence của bạn.",
-      task_explained:
-        "Khi hoàn tất, nội dung trang sẽ có sẵn để nhúng vào không gian làm việc trong bộ chọn tài liệu.",
-      bypass_ssl: "Bỏ qua Xác thực Chứng chỉ SSL",
+      token_desc: "Access Token dùng để xác thực",
+      pat_token: "Confluence Personal Access Token",
+      pat_token_explained: "Personal Access Token Confluence của bạn.",
+      bypass_ssl: "Bỏ qua xác thực chứng chỉ SSL (Bypass SSL)",
       bypass_ssl_explained:
-        "Bật tùy chọn này để bỏ qua xác thực chứng chỉ SSL cho các phiên bản confluence tự lưu trữ với chứng chỉ tự ký",
+        "Bật tùy chọn này để bỏ qua kiểm tra chứng chỉ SSL đối với Instance Confluence Self-hosted dùng chứng chỉ tự ký (Self-signed).",
+      task_explained:
+        "Sau khi hoàn tất, nội dung trang sẽ sẵn sàng để Embed vào Workspace trong trình chọn tài liệu.",
     },
     manage: {
       documents: "Tài liệu",
-      "data-connectors": "Trình kết nối Dữ liệu",
+      "data-connectors": "Data Connectors",
     },
     directory: {
       "my-documents": "Tài liệu của tôi",
       "new-folder": "Thư mục Mới",
+      "total-documents_one": "{{count}} tài liệu",
+      "total-documents_other": "{{count}} tài liệu",
+      "search-results_one": "{{count}} kết quả",
+      "search-results_other": "{{count}} kết quả",
       "search-document": "Tìm kiếm tài liệu",
-      "no-documents": "Không có Tài liệu",
-      "move-workspace": "Di chuyển đến Không gian làm việc",
+      "no-documents": "Chưa có Tài liệu",
+      "move-workspace": "Chuyển vào Workspace",
       "delete-confirmation":
-        "Bạn có chắc chắn muốn xóa các tệp và thư mục này?\nĐiều này sẽ xóa các tệp khỏi hệ thống và tự động xóa chúng khỏi bất kỳ không gian làm việc hiện có nào.\nHành động này không thể hoàn tác.",
+        "Bạn có chắc chắn muốn xóa các tệp và thư mục này không?\nThao tác này sẽ xóa chúng khỏi hệ thống và tự động gỡ khỏi mọi Workspace hiện có.\nHành động này không thể hoàn tác.",
       "removing-message":
-        "Đang xóa {{count}} tài liệu và {{folderCount}} thư mục. Vui lòng chờ.",
-      "move-success": "Đã di chuyển thành công {{count}} tài liệu.",
-      no_docs: "Không có Tài liệu",
+        "Đang xóa {{count}} tài liệu và {{folderCount}} thư mục. Vui lòng đợi.",
+      "move-success": "Đã chuyển thành công {{count}} tài liệu.",
+      no_docs: "Chưa có Tài liệu",
       select_all: "Chọn Tất cả",
       deselect_all: "Bỏ chọn Tất cả",
-      remove_selected: "Xóa Đã chọn",
-      save_embed: "Lưu và Nhúng",
-      "total-documents_one": "{{count}}",
-      "total-documents_other": "{{count}}",
-      "search-results_one": "Kết quả {{count}}",
-      "search-results_other": "Kết quả {{count}}",
-      "in-workspace": "Trong không gian làm việc",
+      remove_selected: "Xóa mục đã chọn",
+      save_embed: "Lưu và Embed",
+      "in-workspace": "Trong Workspace",
       "upload-files": "Tải lên tệp",
       "add-link": "Thêm liên kết",
-      "selected-count_one": "{{count}} đã được chọn",
-      "selected-count_other": "{{count}} đã được chọn",
-      "move-to-folder": "Di chuyển đến thư mục",
-      "ready-to-embed_one": "Tệp {{count}} đã sẵn sàng để tích hợp.",
-      "ready-to-embed_other": "Các tệp {{count}} đã sẵn sàng để tích hợp",
-      "add-to-queue": "Thêm vào danh sách",
-      staged: "Chuẩn bị để tích hợp",
-      pinned: "Đánh dấu",
-      watching: "Xem",
-      pin: "Gắn vào không gian làm việc",
-      unpin: "Loại bỏ khỏi không gian làm việc",
-      watch: "Hãy theo dõi các thay đổi",
-      unwatch: "Dừng việc theo dõi các thay đổi.",
-      "remove-from-workspace": "Tháo ra khỏi khu vực làm việc",
+      "selected-count_one": "Đã chọn {{count}}",
+      "selected-count_other": "Đã chọn {{count}}",
+      "move-to-folder": "Chuyển vào thư mục",
+      "ready-to-embed_one": "{{count}} tệp sẵn sàng để Embed",
+      "ready-to-embed_other": "{{count}} tệp sẵn sàng để Embed",
+      "add-to-queue": "Thêm vào hàng đợi",
+      staged: "Sẵn sàng Embed",
+      pinned: "Đã Pin",
+      watching: "Đang Watch",
+      pin: "Pin vào Workspace",
+      unpin: "Bỏ Pin khỏi Workspace",
+      watch: "Theo dõi thay đổi (Watch)",
+      unwatch: "Dừng theo dõi thay đổi",
+      "remove-from-workspace": "Gỡ khỏi Workspace",
     },
     upload: {
-      "processor-offline": "Trình xử lý Tài liệu Không khả dụng",
+      "processor-offline": "Document Processor không khả dụng",
       "processor-offline-desc":
-        "Chúng tôi không thể tải lên tệp của bạn ngay bây giờ vì trình xử lý tài liệu đang ngoại tuyến. Vui lòng thử lại sau.",
-      "click-upload": "Nhấp để tải lên hoặc kéo và thả",
+        "Hiện không thể tải tệp lên vì Document Processor đang offline. Vui lòng thử lại sau.",
+      "click-upload": "Nhấp để tải lên hoặc kéo thả tệp vào đây",
       "file-types":
-        "hỗ trợ tệp văn bản, csv, bảng tính, tệp âm thanh và hơn thế nữa!",
-      "or-submit-link": "hoặc gửi liên kết",
+        "hỗ trợ tệp văn bản, CSV, bảng tính, tệp âm thanh và nhiều định dạng khác!",
+      "or-submit-link": "hoặc nhập đường dẫn",
       "placeholder-link": "https://example.com",
-      fetching: "Đang lấy...",
-      "fetch-website": "Lấy website",
+      fetching: "Đang lấy dữ liệu...",
+      "fetch-website": "Lấy nội dung Website",
       "privacy-notice":
-        "Các tệp này sẽ được tải lên trình xử lý tài liệu đang chạy trên phiên bản AnythingLLM này. Các tệp này không được gửi hoặc chia sẻ với bên thứ ba.",
+        "Các tệp này sẽ được tải lên Document Processor chạy ngay trên Instance AnythingLLM này và không bị gửi hay chia sẻ cho bên thứ ba.",
     },
     pinning: {
-      what_pinning: "Ghim tài liệu là gì?",
+      what_pinning: "Pin tài liệu là gì?",
       pin_explained_block1:
-        "Khi bạn <b>ghim</b> một tài liệu trong AnythingLLM, chúng tôi sẽ đưa toàn bộ nội dung của tài liệu vào cửa sổ prompt của bạn để LLM hiểu đầy đủ.",
+        "Khi bạn <b>Pin</b> một tài liệu trong AnythingLLM, toàn bộ nội dung tài liệu đó sẽ được đưa trực tiếp vào cửa sổ Prompt để LLM nắm trọn vẹn thông tin.",
       pin_explained_block2:
-        "Điều này hoạt động tốt nhất với <b>mô hình ngữ cảnh lớn</b> hoặc các tệp nhỏ quan trọng với cơ sở kiến thức của nó.",
+        "Tính năng này hiệu quả nhất với các <b>Model có Context lớn</b> hoặc các tệp nhỏ nhưng mang tính cốt lõi cho Knowledge Base.",
       pin_explained_block3:
-        "Nếu bạn không nhận được câu trả lời mong muốn từ AnythingLLM theo mặc định, ghim là một cách tuyệt vời để có được câu trả lời chất lượng cao hơn chỉ với một cú nhấp chuột.",
-      accept: "Ok, tôi hiểu rồi",
+        "Nếu câu trả lời mặc định từ AnythingLLM chưa như mong muốn, Pin tài liệu là cách nhanh nhất để nâng cao chất lượng câu trả lời chỉ với một cú nhấp chuột.",
+      accept: "Ok, đã hiểu",
     },
     watching: {
-      what_watching: "Theo dõi tài liệu làm gì?",
+      what_watching: "Watch tài liệu dùng để làm gì?",
       watch_explained_block1:
-        "Khi bạn <b>theo dõi</b> một tài liệu trong AnythingLLM, chúng tôi sẽ <i>tự động</i> đồng bộ nội dung tài liệu của bạn từ nguồn gốc theo các khoảng thời gian đều đặn. Điều này sẽ tự động cập nhật nội dung trong mọi không gian làm việc nơi tệp này được quản lý.",
+        "Khi bạn <b>Watch</b> một tài liệu trong AnythingLLM, hệ thống sẽ <i>tự động</i> đồng bộ lại nội dung từ nguồn gốc theo định kỳ và tự động cập nhật ở mọi Workspace đang dùng tệp đó.",
       watch_explained_block2:
-        "Tính năng này hiện chỉ hỗ trợ nội dung dựa trên trực tuyến và sẽ không khả dụng cho các tài liệu được tải lên thủ công.",
+        "Tính năng này hiện hỗ trợ các nguồn dữ liệu trực tuyến và không áp dụng cho tệp tải lên thủ công.",
       watch_explained_block3_start:
-        "Bạn có thể quản lý những tài liệu nào đang được theo dõi từ ",
+        "Bạn có thể quản lý các tài liệu đang được Watch trong giao diện Admin tại mục ",
       watch_explained_block3_link: "Trình quản lý tệp",
-      watch_explained_block3_end: " chế độ xem quản trị.",
-      accept: "Ok, tôi hiểu rồi",
-    },
-    obsidian: {
-      vault_location: "Vị trí Kho",
-      vault_description:
-        "Chọn thư mục kho Obsidian của bạn để nhập tất cả ghi chú và kết nối của chúng.",
-      selected_files: "Tìm thấy {{count}} tệp markdown",
-      importing: "Đang nhập kho...",
-      import_vault: "Nhập Kho",
-      processing_time:
-        "Điều này có thể mất một lúc tùy thuộc vào kích thước kho của bạn.",
-      vault_warning:
-        "Để tránh xung đột, hãy đảm bảo kho Obsidian của bạn hiện không mở.",
-    },
-    gitea: {
-      name: "Kho lưu trữ Gitea",
-      description:
-        "Nhập toàn bộ kho lưu trữ công cộng hoặc riêng tư từ bất kỳ phiên bản Gitea nào chỉ bằng một cú nhấp chuột.",
-      URL: "URL kho lưu trữ Gitea",
-      URL_explained:
-        "Địa chỉ URL của kho lưu trữ mà bạn muốn sao chép trên phiên bản Gitea của mình – các phiên bản tự lưu trữ đều được hỗ trợ.",
-      token: "Mật khẩu truy cập Gitea",
-      optional: "tùy chọn",
-      token_explained:
-        "Mã truy cập cần thiết để thu thập các kho lưu trữ riêng tư hoặc các kho lưu trữ trên các máy chủ yêu cầu xác thực.",
-      token_explained_start: "Không có",
-      token_explained_link1: "Mã truy cập",
-      token_explained_end:
-        "Chỉ các kho lưu trữ mà phiên bản Gitea của bạn hiển thị công khai mới có thể được thu thập.",
-      ignores: "Tệp bỏ qua",
-      git_ignore:
-        "Liệt kê định dạng .gitignore để bỏ qua các tệp cụ thể trong quá trình thu thập. Nhấn Enter sau mỗi mục bạn muốn lưu.",
-      task_explained:
-        "Sau khi hoàn thành, tất cả các tệp sẽ có sẵn để gắn vào không gian làm việc trong trình chọn tài liệu.",
-      branch: "Kho lưu trữ mà bạn muốn truy cập.",
-      branch_loading: "– Hiển thị các chi nhánh hiện có –",
-      branch_explained: "Cơ sở bạn muốn tải xuống các tệp tin.",
-      token_information:
-        "Nếu không điền thông tin <b>Token truy cập Gitea</b>, kết nối dữ liệu này chỉ có thể thu thập các tệp từ các kho lưu trữ được <b>truy cập công khai</b> trên phiên bản Gitea của bạn.",
+      watch_explained_block3_end: ".",
+      accept: "Ok, đã hiểu",
     },
   },
   chat_window: {
-    loading_chat_history: "Đang tải lịch sử trò chuyện...",
-    loading_chat_recalling: "Đang khôi phục cuộc trò chuyện của chúng ta...",
-    loading_chat_remembering: "Đang nhớ lại những gì chúng ta đã nói...",
+    loading_chat_history: "Đang tải lịch sử chat...",
+    loading_chat_recalling: "Đang truy xuất lại cuộc trò chuyện...",
+    loading_chat_remembering: "Đang nhớ lại nội dung đã trao đổi...",
+    attachments_processing: "Đang xử lý tệp đính kèm. Vui lòng đợi...",
+    generating_response: "Đang tạo phản hồi",
+    thought_in_progress: "Model đang suy nghĩ...",
+    thoughts: "Suy nghĩ (Thoughts)",
+    response_failed: "Không thể phản hồi tin nhắn.",
+    response_failed_reason: "Lý do: {{reason}}",
     send_message: "Gửi tin nhắn",
-    attach_file: "Đính kèm tệp vào cuộc trò chuyện này",
-    text_size: "Thay đổi kích thước văn bản.",
-    microphone: "Nói prompt của bạn.",
-    send: "Gửi tin nhắn prompt đến không gian làm việc",
-    attachments_processing: "Đang xử lý tệp đính kèm. Vui lòng chờ...",
+    attach_file: "Đính kèm tệp vào cuộc trò chuyện",
+    text_size: "Thay đổi cỡ chữ.",
+    export: "Xuất cuộc trò chuyện dưới dạng...",
+    exporting: "Đang xuất...",
+    microphone: "Nhập Prompt bằng giọng nói.",
+    stt_unsupported: "Trình duyệt này không hỗ trợ truy cập micro.",
+    stt_mic_denied: "Không thể truy cập micro. Vui lòng cấp quyền và thử lại.",
+    stt_transcription_failed: "Transcription thất bại: {{error}}",
+    send: "Gửi Prompt đến Workspace",
     tts_speak_message: "TTS Đọc tin nhắn",
     copy: "Sao chép",
     regenerate: "Tạo lại",
     regenerate_response: "Tạo lại phản hồi",
     good_response: "Phản hồi tốt",
-    more_actions: "Thêm hành động",
-    fork: "Rẽ nhánh",
+    more_actions: "Thêm thao tác",
+    sources: "Nguồn tham khảo",
+    source_count_one: "{{count}} nguồn tham khảo",
+    source_count_other: "{{count}} nguồn tham khảo",
+    document: "Tài liệu",
+    similarity_match: "độ khớp",
+    fork: "Fork",
     delete: "Xóa",
     cancel: "Hủy",
-    edit_prompt: "Chỉnh sửa prompt",
+    submit: "Gửi",
+    edit_prompt: "Chỉnh sửa Prompt",
     edit_response: "Chỉnh sửa phản hồi",
+    edit_info_user:
+      '"Gửi" sẽ tạo lại phản hồi của AI. "Lưu" chỉ cập nhật nội dung tin nhắn của bạn.',
+    edit_info_assistant:
+      "Các thay đổi của bạn sẽ được lưu trực tiếp vào phản hồi này.",
+    see_less: "Thu gọn",
+    see_more: "Xem thêm",
     preset_reset_description:
-      "Xóa lịch sử trò chuyện và bắt đầu cuộc trò chuyện mới",
-    add_new_preset: " Thêm Cài đặt sẵn Mới",
-    command: "Lệnh",
-    your_command: "lệnh-của-bạn",
-    placeholder_prompt: "Đây là nội dung sẽ được đưa vào trước prompt của bạn.",
+      "Xóa lịch sử trò chuyện hiện tại và bắt đầu cuộc trò chuyện mới",
+    preset_img_description: "Tạo hình ảnh từ mô tả văn bản (Text Prompt)",
+    add_new_preset: " Thêm Preset Mới",
+    add_new: "Thêm mới",
+    edit: "Chỉnh sửa",
+    publish: "Đăng tải (Publish)",
+    stop_generating: "Dừng tạo phản hồi",
+    command: "Command",
+    your_command: "lenh-cua-ban",
+    placeholder_prompt:
+      "Đây là nội dung sẽ được chèn vào phía trước Prompt của bạn.",
     description: "Mô tả",
     placeholder_description: "Phản hồi bằng một bài thơ về LLM.",
     save: "Lưu",
     small: "Nhỏ",
     normal: "Bình thường",
     large: "Lớn",
-    workspace_llm_manager: {
-      search: "Tìm kiếm nhà cung cấp LLM",
-      loading_workspace_settings: "Đang tải cài đặt không gian làm việc...",
-      available_models: "Mô hình Có sẵn cho {{provider}}",
-      available_models_description:
-        "Chọn một mô hình để sử dụng cho không gian làm việc này.",
-      save: "Sử dụng mô hình này",
-      saving: "Đang đặt mô hình làm mặc định không gian làm việc...",
-      missing_credentials: "Nhà cung cấp này thiếu thông tin đăng nhập!",
-      missing_credentials_description: "Nhấp để thiết lập thông tin đăng nhập",
-    },
-    submit: "Gửi",
-    edit_info_user:
-      '"Gửi" sẽ tạo lại phản hồi của AI. "Lưu" chỉ cập nhật tin nhắn của bạn.',
-    edit_info_assistant:
-      "Các thay đổi của bạn sẽ được lưu trực tiếp vào phản hồi này.",
-    see_less: "Xem ít hơn",
-    see_more: "Xem thêm",
-    tools: "Dụng cụ",
-    text_size_label: "Kích thước văn bản",
-    select_model: "Chọn mẫu",
-    sources: "Nguồn",
-    document: "Tài liệu",
-    similarity_match: "trận đấu",
-    source_count_one: "{{count}} tham khảo",
-    source_count_other: "{{count}} – Tham khảo",
-    add_new: "Thêm mới",
-    edit: "Chỉnh sửa",
-    publish: "Đăng tải",
-    stop_generating: "Dừng tạo ra phản hồi",
-    slash_commands: "Lệnh tắt/bật",
-    agent_skills: "Kỹ năng của đại lý",
-    manage_agent_skills: "Quản lý kỹ năng của đại lý",
+    tools: "Tools",
+    text_size_label: "Cỡ chữ",
+    select_model: "Chọn Model",
+    slash_commands: "Slash Commands",
+    agent_skills: "Agent Skills",
+    manage_agent_skills: "Quản lý Agent Skills",
+    app_integrations: "Tích hợp Ứng dụng",
+    custom_skills: "Custom Skills",
+    agent_flows: "Agent Flows",
+    sub_skills: "Sub-skills",
+    no_tools_found: "Không tìm thấy tool nào phù hợp",
+    loading_mcp_servers: "Đang tải MCP Servers...",
+    start_agent_session: "Bắt đầu Agent Session",
     agent_skills_disabled_in_session:
-      "Không thể thay đổi kỹ năng trong khi đang tham gia phiên làm việc. Trước tiên, hãy sử dụng lệnh /exit để kết thúc phiên làm việc.",
-    start_agent_session: "Bắt đầu phiên làm việc với đại lý",
+      "Không thể thay đổi skills khi đang trong Agent Session. Hãy dùng lệnh /exit để kết thúc phiên trước.",
     use_agent_session_to_use_tools:
-      "Bạn có thể sử dụng các công cụ trong cuộc trò chuyện bằng cách bắt đầu một phiên với trợ lý bằng cách sử dụng '@agent' ở đầu yêu cầu của bạn.",
+      "Bạn có thể sử dụng tools trong khung chat bằng cách bắt đầu một Agent Session với '@agent' ở đầu Prompt.",
+    workspace_llm_manager: {
+      search: "Tìm kiếm",
+      loading_workspace_settings: "Đang tải cài đặt Workspace...",
+      available_models: "Các Model khả dụng cho {{provider}}",
+      available_models_description:
+        "Chọn một Model để sử dụng cho Workspace này.",
+      save: "Sử dụng Model này",
+      saving: "Đang đặt Model làm mặc định cho Workspace...",
+      missing_credentials: "Provider này đang thiếu thông tin xác thực!",
+      missing_credentials_description: "Thiết lập ngay",
+    },
     agent_invocation: {
-      model_wants_to_call: "Người mẫu muốn gọi",
+      model_wants_to_call: "Model muốn gọi",
       approve: "Chấp thuận",
       reject: "Từ chối",
-      always_allow: "Luôn luôn đảm bảo {{skillName}}",
-      tool_call_was_approved: "Đã được phê duyệt yêu cầu dụng cụ.",
-      tool_call_was_rejected: "Yêu cầu gọi công cụ đã bị từ chối.",
-      clarifying_skip: "Để đại lý quyết định",
+      always_allow: "Luôn cho phép {{skillName}}",
+      tool_call_was_approved: "Lệnh gọi tool đã được chấp thuận",
+      tool_call_was_rejected: "Lệnh gọi tool đã bị từ chối",
+      clarifying_skip: "Để Agent tự quyết định",
       clarifying_submit: "Gửi",
-      clarifying_skipped: "Bạn để đại lý quyết định.",
-      clarifying_timeout: "Không có phản hồi được gửi đúng thời hạn.",
-      clarifying_pagination: "{{current}} thuộc về {{total}}",
+      clarifying_skipped: "Bạn đã để Agent tự quyết định.",
+      clarifying_timeout: "Hết thời gian chờ phản hồi.",
+      clarifying_pagination: "{{current}} / {{total}}",
       clarifying_prev_aria: "Câu hỏi trước",
       clarifying_next_aria: "Câu hỏi tiếp theo",
       clarifying_close_aria: "Đóng và bỏ qua",
-      clarifying_other: "Các mục khác",
+      clarifying_other: "Khác",
       clarifying_other_placeholder: "Nhập câu trả lời của bạn",
-      batch_progress: "{{answered}} của {{total}} đã trả lời",
+      batch_progress: "Đã trả lời {{answered}} / {{total}}",
       batch_skip_this: "Bỏ qua",
       batch_submit_all: "Gửi tất cả",
       batch_next: "Tiếp theo",
-      answer_skipped: "[người dùng bỏ qua]",
+      answer_skipped: "[người dùng đã bỏ qua]",
       email: {
         send_title: "Gửi email",
-        reply_title: "Gửi trả lời",
+        reply_title: "Gửi phản hồi",
         draft_title: "Tạo bản nháp",
         draft_reply_title: "Tạo bản nháp trả lời",
         update_draft_title: "Cập nhật bản nháp",
         send_draft_title: "Gửi bản nháp",
         via_provider: "qua {{provider}}",
         to: "Đến:",
-        subject: "Chủ đề:",
+        subject: "Tiêu đề:",
         add_recipient: "Thêm người nhận",
         remove_recipient: "Xóa {{email}}",
         edit: "Chỉnh sửa",
@@ -1308,275 +1795,90 @@ const TRANSLATIONS = {
         saved: "Đã lưu bản nháp",
         attachment_one: "{{count}} tệp đính kèm",
         attachment_other: "{{count}} tệp đính kèm",
-        not_sent_denied: "Chưa gửi · tác tử đã được yêu cầu dừng",
-        not_sent_timeout: "Chưa gửi · không phản hồi kịp thời",
-        not_saved_denied: "Chưa lưu · tác tử đã được yêu cầu dừng",
-        not_saved_timeout: "Chưa lưu · không phản hồi kịp thời",
+        not_sent_denied: "Chưa gửi · Agent đã bị từ chối",
+        not_sent_timeout: "Chưa gửi · quá thời gian phản hồi",
+        not_saved_denied: "Chưa lưu · Agent đã bị từ chối",
+        not_saved_timeout: "Chưa lưu · quá thời gian phản hồi",
         show_preview: "Hiện email",
         hide_preview: "Ẩn email",
       },
     },
-    custom_skills: "Kỹ năng tùy chỉnh",
-    agent_flows: "Dòng chảy của đại lý",
-    no_tools_found: "Không tìm thấy công cụ tương ứng.",
-    loading_mcp_servers: "Đang tải các máy chủ MCP...",
-    app_integrations: "Tích hợp ứng dụng",
-    sub_skills: "Kỹ năng chuyên môn",
     memories: {
-      title: "Những kỷ niệm",
+      title: "Memories",
       empty:
-        "Hiện tại chưa có thông tin nào. Sau khi bạn tương tác với chatbot, các thông tin sẽ dần được điền vào.",
-      empty_cta: "tạo ra một ký ức mới",
-      tab_workspace: "Không gian làm việc",
-      tab_global: "Toàn cầu",
+        "Chưa có Memory nào. Sau khi bạn tương tác với chatbot, hệ thống sẽ tự ghi nhớ thêm hoặc",
+      empty_cta: "tạo Memory mới",
+      tab_workspace: "Workspace",
+      tab_global: "Global",
       toggle: {
-        label: "Kích hoạt tùy chỉnh",
+        label: "Bật cá nhân hóa (Personalization)",
         description:
-          "Cho phép trợ lý của bạn nhớ lại thông tin về bạn hoặc không gian làm việc này và sử dụng chúng trong các cuộc trò chuyện.",
+          "Cho phép trợ lý ghi nhớ thông tin về bạn hoặc Workspace này và sử dụng trong các cuộc hội thoại",
       },
       auto_extraction: {
-        label: "Nhớ ôtô",
-        description:
-          "Yêu cầu trợ lý của bạn tự động tạo ra các khoảnh khắc đáng nhớ trong nền.",
+        label: "Automatic Memories",
+        description: "Để trợ lý tự động trích xuất và tạo Memories chạy ngầm",
       },
       menu: {
         edit: "Chỉnh sửa",
         delete: "Xóa",
-        move_to_global: "Di chuyển sang cấp toàn cầu",
-        move_to_workspace: "Di chuyển đến không gian làm việc",
+        move_to_global: "Chuyển sang Global",
+        move_to_workspace: "Chuyển sang Workspace",
       },
       modal: {
-        create_title: "Tạo ra ký ức",
-        edit_title: "Chỉnh sửa bộ nhớ",
+        create_title: "Tạo Memory",
+        edit_title: "Chỉnh sửa Memory",
         create_description:
-          'Những ghi nhớ nên là một câu ngắn gọn và rõ ràng. Ví dụ: "Người dùng thích Python hơn JavaScript".',
-        edit_description: "Cập nhật nội dung của bộ nhớ này.",
-        label: "Bộ nhớ",
+          'Mỗi Memory nên là một câu ngắn gọn, súc tích. Ví dụ: "Người dùng thích Python hơn JavaScript"',
+        edit_description: "Cập nhật nội dung của Memory này.",
+        label: "Memory",
         placeholder:
-          "Ví dụ: Tên người dùng là Joe, người dùng làm việc trên AnythingLLM, v.v.",
+          "ví dụ: Tên người dùng là Joe, làm việc trên AnythingLLM, v.v.",
         create: "Tạo",
         save: "Lưu",
         cancel: "Hủy",
       },
     },
-    stt_unsupported:
-      "Chức năng truy cập micro không được hỗ trợ trong trình duyệt này.",
-    stt_mic_denied: "Không thể truy cập micro. Vui lòng cấp quyền và thử lại.",
-    stt_transcription_failed: "Không thể chuyển đổi: {{error}}",
-    export: "Xuất trò chuyện dưới dạng...",
-    exporting: "Xuất khẩu...",
-    preset_img_description: "Tạo một hình ảnh từ một đoạn mô tả bằng văn bản.",
-    generating_response: "Tạo ra câu trả lời",
-    response_failed: "Không thể phản hồi tin nhắn.",
-    response_failed_reason: "Lý do: {{reason}}",
-    thought_in_progress: "Đang suy nghĩ...",
-    thoughts: "Ý tưởng",
     leave_generating: {
       title: "Dừng tạo phản hồi?",
       description:
-        "Bạn sắp rời khỏi cuộc trò chuyện này, điều này sẽ ngăn mô hình tạo ra câu trả lời và không thể khôi phục lại.",
+        "Bạn sắp rời khỏi cuộc trò chuyện này; việc này sẽ dừng quá trình tạo phản hồi của Model và không thể khôi phục.",
       cancel: "Hủy",
       confirm: "Tiếp tục",
     },
   },
   profile_settings: {
     edit_account: "Chỉnh sửa Tài khoản",
-    profile_picture: "Ảnh Hồ sơ",
-    remove_profile_picture: "Xóa Ảnh Hồ sơ",
-    username: "Tên người dùng",
+    profile_picture: "Ảnh đại diện",
+    remove_profile_picture: "Xóa Ảnh đại diện",
+    username: "Username",
     new_password: "Mật khẩu Mới",
-    password_description: "Mật khẩu phải có ít nhất 8 ký tự",
+    password_description: "Mật khẩu phải dài ít nhất 8 ký tự",
     cancel: "Hủy",
     update_account: "Cập nhật Tài khoản",
-    theme: "Tùy chọn Giao diện",
-    language: "Ngôn ngữ ưa thích",
-    failed_upload: "Không thể tải lên ảnh hồ sơ: {{error}}",
-    upload_success: "Đã tải lên ảnh hồ sơ.",
-    failed_remove: "Không thể xóa ảnh hồ sơ: {{error}}",
-    profile_updated: "Hồ sơ đã được cập nhật.",
+    theme: "Tùy chọn Theme",
+    language: "Ngôn ngữ ưu tiên",
+    failed_upload: "Không thể tải lên ảnh đại diện: {{error}}",
+    upload_success: "Đã tải lên ảnh đại diện.",
+    failed_remove: "Không thể xóa ảnh đại diện: {{error}}",
+    profile_updated: "Đã cập nhật hồ sơ.",
     failed_update_user: "Không thể cập nhật người dùng: {{error}}",
     account: "Tài khoản",
     support: "Hỗ trợ",
     signout: "Đăng xuất",
   },
-  customization: {
-    interface: {
-      title: "Tùy chọn Giao diện",
-      description: "Đặt tùy chọn giao diện của bạn cho AnythingLLM.",
-    },
-    branding: {
-      title: "Thương hiệu & Nhãn trắng",
-      description:
-        "Nhãn trắng phiên bản AnythingLLM của bạn với thương hiệu tùy chỉnh.",
-      tabs: {
-        identity: "Nhận diện",
-        colors: "Màu sắc",
-        sidebar: "Thanh bên",
-        browser: "Trình duyệt",
-      },
-    },
-    chat: {
-      title: "Trò chuyện",
-      description: "Đặt tùy chọn trò chuyện của bạn cho AnythingLLM.",
-      auto_submit: {
-        title: "Tự động Gửi Đầu vào Giọng nói",
-        description:
-          "Tự động gửi đầu vào giọng nói sau một khoảng thời gian im lặng",
-      },
-      auto_speak: {
-        title: "Tự động Đọc Phản hồi",
-        description: "Tự động đọc phản hồi từ AI",
-      },
-      spellcheck: {
-        title: "Bật Kiểm tra Chính tả",
-        description:
-          "Bật hoặc tắt kiểm tra chính tả trong trường nhập trò chuyện",
-      },
-    },
-    items: {
-      theme: {
-        title: "Giao diện",
-        description: "Chọn giao diện màu ưa thích của bạn cho ứng dụng.",
-      },
-      "show-scrollbar": {
-        title: "Hiện Thanh cuộn",
-        description: "Bật hoặc tắt thanh cuộn trong cửa sổ trò chuyện.",
-      },
-      "support-email": {
-        title: "Email Hỗ trợ",
-        description:
-          "Đặt địa chỉ email hỗ trợ mà người dùng có thể truy cập khi họ cần trợ giúp.",
-      },
-      "app-name": {
-        title: "Tên",
-        description:
-          "Đặt tên được hiển thị trên trang đăng nhập cho tất cả người dùng.",
-      },
-      "display-language": {
-        title: "Ngôn ngữ Hiển thị",
-        description:
-          "Chọn ngôn ngữ ưa thích để hiển thị giao diện người dùng của AnythingLLM - khi bản dịch có sẵn.",
-      },
-      logo: {
-        title: "Logo Thương hiệu",
-        description:
-          "Tải lên logo tùy chỉnh của bạn để hiển thị trên tất cả các trang.",
-        add: "Thêm logo tùy chỉnh",
-        recommended: "Kích thước khuyến nghị: 800 x 200",
-        remove: "Xóa",
-        replace: "Thay thế",
-      },
-      "browser-appearance": {
-        title: "Giao diện Trình duyệt",
-        description:
-          "Tùy chỉnh giao diện của tab trình duyệt và tiêu đề khi ứng dụng đang mở.",
-        tab: {
-          title: "Tiêu đề",
-          description:
-            "Đặt tiêu đề tab tùy chỉnh khi ứng dụng đang mở trong trình duyệt.",
-        },
-        favicon: {
-          title: "Favicon",
-          description: "Sử dụng favicon tùy chỉnh cho tab trình duyệt.",
-        },
-      },
-      "sidebar-footer": {
-        title: "Mục Chân trang Thanh bên",
-        description: "Tùy chỉnh các mục chân trang hiển thị ở cuối thanh bên.",
-        icon: "Biểu tượng",
-        link: "Liên kết",
-      },
-      "render-html": {
-        title: "Hiển thị HTML trong trò chuyện",
-        description:
-          "Hiển thị phản hồi HTML trong các phản hồi của trợ lý.\nĐiều này có thể mang lại chất lượng phản hồi cao hơn nhiều, nhưng cũng có thể dẫn đến các rủi ro bảo mật tiềm ẩn.",
-      },
-      "disable-auto-scroll": {
-        title: "Tắt tính năng cuộn tự động",
-        description:
-          "Tắt tính năng tự động cuộn xuống cuối cuộc trò chuyện khi nhận được tin nhắn mới.",
-      },
-      palette: {
-        title: "Bảng màu",
-        description:
-          "Chọn một bảng màu. Bảng màu này áp dụng cho cả chế độ sáng và chế độ tối.",
-        enforced:
-          "Quản trị viên của bạn đã thiết lập bảng màu cho phiên bản này.",
-        "default-badge": "Mặc định",
-      },
-      "instance-palettes": {
-        title: "Bảng màu",
-        description:
-          "Nhấn vào một bảng màu để làm nó trở thành bảng màu mặc định cho tất cả người dùng trên phiên bản này. Bảng màu tùy chỉnh bao gồm một màu chủ đạo, làm thay đổi màu sắc của nền, thanh bên và nội dung, cũng như một màu nhấn cho các nút và liên kết.",
-        new: "Bảng màu mới",
-        edit: "Chỉnh sửa bảng màu",
-        delete: "Xóa bảng màu",
-        name: "Tên bảng màu",
-        "name-required": "Đặt tên cho bảng màu.",
-        colors: {
-          main: "Màu chủ đạo",
-          accent: "Màu nhấn",
-        },
-        "preview-note":
-          'Hiển thị các thay đổi trên toàn ứng dụng và lưu lại khi bạn nhấp vào nút "Hoàn thành".',
-        done: "Hoàn thành",
-        cancel: "Hủy",
-        enforce: "Áp dụng bảng màu mặc định",
-        "enforce-description":
-          "Trên phiên bản này, tất cả người dùng đều sử dụng bảng màu mặc định và không thể thay đổi nó.",
-        "save-failed": "Không thể lưu bảng màu: {{error}}",
-      },
-    },
-  },
-  "main-page": {
-    quickActions: {
-      createAgent: "Tạo một đại lý",
-      editWorkspace: "Chỉnh sửa không gian làm việc",
-      uploadDocument: "Tải lên một tài liệu",
-    },
-    greeting: "Hôm nay tôi có thể giúp gì cho bạn?",
-    greetings: {
-      anytime: {
-        working_on: "Chúng ta đang làm gì nhỉ?",
-        on_your_mind: "Bạn đang nghĩ gì?",
-        where_to_start: "Chúng ta nên bắt đầu từ đâu?",
-        ready: "Sẵn sàng khi bạn cần.",
-        think_it_through: "Hãy cùng suy nghĩ kỹ nhé.",
-      },
-      morning: {
-        good_morning: "Chào buổi sáng",
-        first_today: "Chào buổi sáng. Hôm nay làm gì trước?",
-        fresh_start: "Khởi đầu mới. Bắt đầu từ đâu đây?",
-      },
-      afternoon: {
-        good_afternoon: "Chào buổi chiều",
-        tackling: "Chào buổi chiều. Chúng ta xử lý việc gì?",
-        next_on_list: "Việc tiếp theo trong danh sách là gì?",
-        keep_moving: "Tiếp tục nào.",
-      },
-      evening: {
-        good_evening: "Chào buổi tối",
-        finish_strong: "Chào buổi tối. Cùng kết thúc thật tốt nhé.",
-      },
-      night: {
-        midnight_oil: "Làm việc đến khuya à?",
-        late_one: "Một đêm dài? Hãy cùng suy nghĩ kỹ nhé.",
-        still_up: "Vẫn còn thức à? Sẵn sàng khi bạn cần.",
-      },
-    },
-  },
   "keyboard-shortcuts": {
-    title: "Phím tắt",
+    title: "Phím tắt (Keyboard Shortcuts)",
     shortcuts: {
-      settings: "Mở Cài đặt",
-      workspaceSettings: "Mở Cài đặt Không gian làm việc Hiện tại",
-      home: "Đi đến Trang chủ",
-      workspaces: "Quản lý Không gian làm việc",
-      apiKeys: "Cài đặt Khóa API",
+      settings: "Mở Settings",
+      workspaceSettings: "Mở Cài đặt Workspace Hiện tại",
+      home: "Về Trang chủ",
+      workspaces: "Quản lý Workspaces",
+      apiKeys: "Cài đặt API Keys",
       llmPreferences: "Tùy chọn LLM",
-      chatSettings: "Cài đặt Trò chuyện",
-      help: "Hiện trợ giúp phím tắt",
-      showLLMSelector: "Hiện Bộ chọn LLM không gian làm việc",
+      chatSettings: "Cài đặt Chat",
+      help: "Hiện bảng hướng dẫn phím tắt",
+      showLLMSelector: "Mở Bộ chọn LLM của Workspace",
     },
   },
   community_hub: {
@@ -1589,251 +1891,164 @@ const TRANSLATIONS = {
         view_on_hub: "Xem trên Community Hub",
         modal_title: "Đăng System Prompt",
         name_label: "Tên",
-        name_description: "Đây là tên hiển thị của system prompt của bạn.",
+        name_description: "Tên hiển thị của System Prompt của bạn.",
         name_placeholder: "System Prompt của tôi",
         description_label: "Mô tả",
         description_description:
-          "Đây là mô tả của system prompt của bạn. Sử dụng điều này để mô tả mục đích của system prompt của bạn.",
-        tags_label: "Thẻ",
+          "Mô tả mục đích sử dụng cho System Prompt của bạn.",
+        tags_label: "Tags",
         tags_description:
-          "Thẻ được sử dụng để gắn nhãn system prompt của bạn để dễ tìm kiếm hơn. Bạn có thể thêm nhiều thẻ. Tối đa 5 thẻ. Tối đa 20 ký tự mỗi thẻ.",
-        tags_placeholder: "Nhập và nhấn Enter để thêm thẻ",
-        visibility_label: "Hiển thị",
+          "Tags giúp gắn nhãn System Prompt để dễ tìm kiếm hơn. Tối đa 5 tags, mỗi tag tối đa 20 ký tự.",
+        tags_placeholder: "Nhập rồi nhấn Enter để thêm tags",
+        visibility_label: "Quyền hiển thị",
         public_description:
-          "System prompt công khai hiển thị cho tất cả mọi người.",
-        private_description: "System prompt riêng tư chỉ hiển thị cho bạn.",
+          "System Prompt công khai sẽ hiển thị cho mọi người.",
+        private_description:
+          "System Prompt riêng tư chỉ hiển thị với riêng bạn.",
         publish_button: "Đăng lên Community Hub",
         submitting: "Đang đăng...",
         prompt_label: "Prompt",
         prompt_description:
-          "Đây là system prompt thực tế sẽ được sử dụng để hướng dẫn LLM.",
-        prompt_placeholder: "Nhập system prompt của bạn ở đây...",
+          "Đây là nội dung System Prompt thực tế dùng để hướng dẫn LLM.",
+        prompt_placeholder: "Nhập System Prompt của bạn tại đây...",
       },
       agent_flow: {
         success_title: "Thành công!",
         success_description:
-          "Luồng Agent của bạn đã được đăng lên Community Hub!",
+          "Agent Flow của bạn đã được đăng lên Community Hub!",
         success_thank_you: "Cảm ơn bạn đã chia sẻ với Cộng đồng!",
         view_on_hub: "Xem trên Community Hub",
-        modal_title: "Đăng Luồng Agent",
+        modal_title: "Đăng Agent Flow",
         name_label: "Tên",
-        name_description: "Đây là tên hiển thị của luồng agent của bạn.",
-        name_placeholder: "Luồng Agent của tôi",
+        name_description: "Tên hiển thị của Agent Flow của bạn.",
+        name_placeholder: "Agent Flow của tôi",
         description_label: "Mô tả",
         description_description:
-          "Đây là mô tả của luồng agent của bạn. Sử dụng điều này để mô tả mục đích của luồng agent của bạn.",
-        tags_label: "Thẻ",
+          "Mô tả mục đích sử dụng cho Agent Flow của bạn.",
+        tags_label: "Tags",
         tags_description:
-          "Thẻ được sử dụng để gắn nhãn luồng agent của bạn để dễ tìm kiếm hơn. Bạn có thể thêm nhiều thẻ. Tối đa 5 thẻ. Tối đa 20 ký tự mỗi thẻ.",
-        tags_placeholder: "Nhập và nhấn Enter để thêm thẻ",
-        visibility_label: "Hiển thị",
+          "Tags giúp gắn nhãn Agent Flow để dễ tìm kiếm hơn. Tối đa 5 tags, mỗi tag tối đa 20 ký tự.",
+        tags_placeholder: "Nhập rồi nhấn Enter để thêm tags",
+        visibility_label: "Quyền hiển thị",
         submitting: "Đang đăng...",
         submit: "Đăng lên Community Hub",
         privacy_note:
-          "Luồng agent luôn được tải lên dưới dạng riêng tư để bảo vệ bất kỳ dữ liệu nhạy cảm nào. Bạn có thể thay đổi khả năng hiển thị trong Community Hub sau khi đăng. Vui lòng xác minh luồng của bạn không chứa bất kỳ thông tin nhạy cảm hoặc riêng tư nào trước khi đăng.",
+          "Agent Flows luôn được tải lên ở chế độ riêng tư để bảo vệ dữ liệu nhạy cảm. Bạn có thể đổi quyền hiển thị trên Community Hub sau khi đăng. Vui lòng kiểm tra kỹ để đảm bảo không chứa thông tin nhạy cảm trước khi đăng.",
       },
       slash_command: {
         success_title: "Thành công!",
         success_description:
-          "Lệnh Gạch chéo của bạn đã được đăng lên Community Hub!",
+          "Slash Command của bạn đã được đăng lên Community Hub!",
         success_thank_you: "Cảm ơn bạn đã chia sẻ với Cộng đồng!",
         view_on_hub: "Xem trên Community Hub",
-        modal_title: "Đăng Lệnh Gạch chéo",
+        modal_title: "Đăng Slash Command",
         name_label: "Tên",
-        name_description: "Đây là tên hiển thị của lệnh gạch chéo của bạn.",
-        name_placeholder: "Lệnh Gạch chéo của tôi",
+        name_description: "Tên hiển thị của Slash Command của bạn.",
+        name_placeholder: "Slash Command của tôi",
         description_label: "Mô tả",
         description_description:
-          "Đây là mô tả của lệnh gạch chéo của bạn. Sử dụng điều này để mô tả mục đích của lệnh gạch chéo của bạn.",
-        tags_label: "Thẻ",
+          "Mô tả mục đích sử dụng cho Slash Command của bạn.",
+        tags_label: "Tags",
         tags_description:
-          "Thẻ được sử dụng để gắn nhãn lệnh gạch chéo của bạn để dễ tìm kiếm hơn. Bạn có thể thêm nhiều thẻ. Tối đa 5 thẻ. Tối đa 20 ký tự mỗi thẻ.",
-        tags_placeholder: "Nhập và nhấn Enter để thêm thẻ",
-        visibility_label: "Hiển thị",
-        public_description:
-          "Lệnh gạch chéo công khai hiển thị cho tất cả mọi người.",
-        private_description: "Lệnh gạch chéo riêng tư chỉ hiển thị cho bạn.",
+          "Tags giúp gắn nhãn Slash Command để dễ tìm kiếm hơn. Tối đa 5 tags, mỗi tag tối đa 20 ký tự.",
+        tags_placeholder: "Nhập rồi nhấn Enter để thêm tags",
+        visibility_label: "Quyền hiển thị",
+        public_description: "Slash Command công khai hiển thị cho mọi người.",
+        private_description:
+          "Slash Command riêng tư chỉ hiển thị với riêng bạn.",
         publish_button: "Đăng lên Community Hub",
         submitting: "Đang đăng...",
         prompt_label: "Prompt",
         prompt_description:
-          "Đây là prompt sẽ được sử dụng khi lệnh gạch chéo được kích hoạt.",
-        prompt_placeholder: "Nhập prompt của bạn ở đây...",
+          "Đây là nội dung Prompt sẽ được dùng khi kích hoạt Slash Command.",
+        prompt_placeholder: "Nhập Prompt của bạn tại đây...",
       },
       generic: {
         unauthenticated: {
           title: "Yêu cầu Xác thực",
           description:
-            "Bạn cần xác thực với AnythingLLM Community Hub trước khi đăng các mục.",
-          button: "Kết nối với Community Hub",
+            "Bạn cần đăng nhập/xác thực với AnythingLLM Community Hub trước khi đăng nội dung.",
+          button: "Kết nối Community Hub",
         },
       },
     },
   },
-  security: {
-    title: "Bảo mật",
-    multiuser: {
-      title: "Chế độ Đa Người dùng",
-      description:
-        "Thiết lập phiên bản của bạn để hỗ trợ nhóm bằng cách kích hoạt Chế độ Đa Người dùng.",
-      enable: {
-        "is-enable": "Chế độ Đa Người dùng đã Được Bật",
-        enable: "Bật Chế độ Đa Người dùng",
-        description:
-          "Theo mặc định, bạn sẽ là quản trị viên duy nhất. Với tư cách quản trị viên, bạn sẽ cần tạo tài khoản cho tất cả người dùng hoặc quản trị viên mới. Không được mất mật khẩu vì chỉ người dùng Quản trị viên mới có thể đặt lại mật khẩu.",
-        username: "Tên người dùng tài khoản Quản trị viên",
-        password: "Mật khẩu tài khoản Quản trị viên",
-      },
-    },
-    password: {
-      title: "Bảo vệ Mật khẩu",
-      description:
-        "Bảo vệ phiên bản AnythingLLM của bạn bằng mật khẩu. Nếu bạn quên mật khẩu này, không có phương pháp khôi phục nên hãy đảm bảo lưu mật khẩu này.",
-      "password-label": "Mật khẩu của phiên bản",
-    },
-  },
-  home: {
-    welcome: "Chào mừng bạn",
-    chooseWorkspace: "Chọn một khu vực làm việc để bắt đầu trò chuyện!",
-    notAssigned:
-      "Bạn hiện không được giao việc nào.\nLiên hệ với quản trị viên của bạn để yêu cầu truy cập vào khu vực làm việc.",
-    goToWorkspace: 'Chuyển đến khu vực làm việc "{{workspace}}"',
-  },
-  telegram: {
-    title: "Bot Telegram",
-    description:
-      "Kết nối phiên bản AnythingLLM của bạn với Telegram để bạn có thể trò chuyện với các không gian làm việc của mình từ bất kỳ thiết bị nào.",
-    setup: {
-      step1: {
-        title: "Bước 1: Tạo bot Telegram của bạn",
-        description:
-          "Mở ứng dụng @BotFather trên Telegram, gửi lệnh <code>/newbot</code> đến tài khoản <code>@BotFather</code>, làm theo hướng dẫn và sao chép mã API.",
-        "open-botfather": "Mở BotFather",
-        "instruction-1": "1. Mở liên kết hoặc quét mã QR",
-        "instruction-2":
-          "2. Gửi <code>/newbot</code> đến <code>@BotFather</code>",
-        "instruction-3": "3. Chọn tên và tên người dùng cho bot của bạn",
-        "instruction-4": "4. Sao chép mã API mà bạn nhận được",
-      },
-      step2: {
-        title: "Bước 2: Kết nối bot của bạn",
-        description:
-          "Dán mã API mà bạn nhận được từ @BotFather và chọn không gian làm việc mặc định để bot của bạn có thể trò chuyện.",
-        "bot-token": "Token Bot",
-        connecting: "Kết nối...",
-        "connect-bot": "Bot kết nối",
-      },
-      security: {
-        title: "Các cài đặt bảo mật được khuyến nghị",
-        description:
-          "Để tăng cường bảo mật, hãy cấu hình các cài đặt này trên tài khoản @BotFather.",
-        "disable-groups": "— Ngăn chặn việc thêm bot vào các nhóm",
-        "disable-inline":
-          "— Ngăn chặn việc sử dụng bot trong tìm kiếm trực tiếp.",
-        "obscure-username":
-          "Sử dụng tên người dùng bot không phổ biến để giảm khả năng được tìm thấy.",
-      },
-      "toast-enter-token": "Vui lòng nhập mã token cho bot.",
-      "toast-connect-failed": "Không thể kết nối với trợ lý.",
-    },
-    connected: {
-      status: "Kết nối",
-      "status-disconnected":
-        "Không kết nối — mã token có thể đã hết hạn hoặc không hợp lệ",
-      "placeholder-token": "Dán mã token mới cho bot...",
-      reconnect: "Khôi phục kết nối",
-      workspace: "Không gian làm việc",
-      "bot-link": "Liên kết Bot",
-      "voice-response": "Phản hồi bằng giọng nói",
-      disconnecting: "Ngắt kết nối...",
-      disconnect: "Ngắt kết nối",
-      "voice-text-only": "Chỉ nội dung",
-      "voice-mirror": "Trả lời bằng giọng nói (khi người dùng gửi giọng nói)",
-      "voice-always":
-        "Luôn luôn có thể gửi phản hồi bằng giọng nói (gửi kèm âm thanh trong mỗi phản hồi).",
-      "toast-disconnect-failed": "Không thể ngắt kết nối bot.",
-      "toast-reconnect-failed": "Không thể kết nối lại với trình bot.",
-      "toast-voice-failed": "Không thể cập nhật chế độ giọng nói.",
-      "toast-approve-failed": "Không thể xác nhận tài khoản người dùng.",
-      "toast-deny-failed": "Không thể từ chối yêu cầu của người dùng.",
-      "toast-revoke-failed": "Không thể thu hồi quyền truy cập cho người dùng.",
-    },
-    users: {
-      "pending-description":
-        "Người dùng đang chờ xác nhận. So sánh mã ghép đôi được hiển thị ở đây với mã hiển thị trong cuộc trò chuyện Telegram của họ.",
-      unknown: "Không xác định",
-    },
-  },
   scheduledJobs: {
-    title: "Công việc theo lịch trình",
-    enableNotifications:
-      "Kích hoạt thông báo trình duyệt để nhận kết quả tìm kiếm việc làm",
+    title: "Scheduled Jobs",
+    enableNotifications: "Bật thông báo trình duyệt cho kết quả Job",
     description:
-      "Tạo các tác vụ AI lặp đi lặp lại, chạy theo lịch trình. Mỗi tác vụ sẽ thực hiện một yêu cầu với các công cụ tùy chọn và lưu kết quả để xem xét.",
-    newJob: "Vị trí công việc mới",
+      "Tạo các tác vụ AI chạy định kỳ theo lịch. Mỗi Job sẽ chạy một Prompt cùng các tool tùy chọn và lưu lại kết quả để bạn xem xét.",
+    newJob: "Tạo Job Mới",
     loading: "Đang tải...",
-    emptyTitle: "Hiện chưa có công việc nào được lên lịch.",
-    emptySubtitle: "Tạo một cái để bắt đầu.",
+    emptyTitle: "Chưa có Scheduled Job nào",
+    emptySubtitle: "Hãy tạo một Job để bắt đầu.",
     table: {
       name: "Tên",
-      schedule: "Lịch trình",
+      schedule: "Lịch chạy (Schedule)",
       status: "Trạng thái",
-      lastRun: "Lần chạy cuối",
-      nextRun: "Chuyến đi tiếp theo",
-      actions: "Hành động",
+      lastRun: "Lần chạy gần nhất",
+      nextRun: "Lần chạy tiếp theo",
+      actions: "Thao tác",
     },
-    confirmDelete: "Bạn có chắc chắn muốn xóa công việc này?",
+    confirmDelete: "Bạn có chắc chắn muốn xóa Scheduled Job này không?",
+    status: {
+      completed: "Hoàn thành",
+      failed: "Thất bại",
+      timed_out: "Hết thời gian (Timed out)",
+      running: "Đang chạy",
+      queued: "Đang chờ (Queued)",
+    },
     toast: {
-      deleted: "Việc xóa công việc",
-      triggered: "Việc tìm kiếm việc làm đã thành công.",
-      triggerFailed: "Không thể kích hoạt công việc",
-      triggerSkipped: "Công việc này đã bắt đầu triển khai.",
-      killed: "Việc làm đã được hoàn thành thành công.",
-      killFailed: "Không thể ngăn chặn việc chấm dứt hợp đồng",
+      deleted: "Đã xóa Job",
+      triggered: "Đã kích hoạt chạy Job thành công",
+      triggerFailed: "Không thể kích hoạt chạy Job",
+      triggerSkipped: "Job này hiện đã có một lượt đang chạy",
+      killed: "Đã dừng Job thành công",
+      killFailed: "Không thể dừng Job",
     },
     row: {
-      neverRun: "Không bao giờ chạy",
-      viewRuns: "Xem theo các lượt",
-      runNow: "Hãy bắt đầu ngay bây giờ.",
-      enable: "Kích hoạt",
+      neverRun: "Chưa từng chạy",
+      viewRuns: "Xem lịch sử chạy",
+      runNow: "Chạy ngay",
+      enable: "Bật",
       disable: "Tắt",
       edit: "Chỉnh sửa",
       delete: "Xóa",
     },
     modal: {
-      titleEdit: "Chỉnh sửa công việc theo lịch",
-      titleNew: "Công việc mới theo lịch trình",
+      titleEdit: "Chỉnh sửa Scheduled Job",
+      titleNew: "Tạo Scheduled Job Mới",
       nameLabel: "Tên",
-      namePlaceholder: "Ví dụ: Tóm tắt tin tức hàng ngày",
-      promptLabel: "Yêu cầu",
-      promptPlaceholder: "Hướng dẫn để chạy trong mỗi lần thực hiện...",
-      scheduleLabel: "Lịch trình",
-      modeBuilder: "Nhà xây dựng",
-      modeCustom: "Tùy chỉnh",
+      namePlaceholder: "ví dụ: Tổng hợp tin tức hàng ngày",
+      promptLabel: "Prompt",
+      promptPlaceholder: "Câu lệnh sẽ chạy trong mỗi lần thực thi...",
+      scheduleLabel: "Lịch chạy (Schedule)",
+      modeBuilder: "Builder",
+      modeCustom: "Tùy chỉnh (Cron)",
       cronPlaceholder: "Biểu thức Cron (ví dụ: 0 9 * * *)",
-      currentSchedule: "Lịch trình hiện tại:",
-      toolsLabel: "Dụng cụ (Tùy chọn)",
+      currentSchedule: "Lịch chạy hiện tại:",
+      toolsLabel: "Tools (Tùy chọn)",
       toolsDescription:
-        "Chọn các công cụ hỗ trợ mà công việc này có thể sử dụng. Nếu không chọn công cụ nào, công việc sẽ chạy mà không sử dụng bất kỳ công cụ nào.",
+        "Chọn các Agent tools mà Job này được phép dùng. Nếu không chọn, Job sẽ chạy mà không dùng tool nào.",
       toolsSearch: "Tìm kiếm",
-      toolsNoResults: "Không có công cụ nào phù hợp",
-      required: "Yêu cầu",
+      toolsNoResults: "Không có tool nào khớp",
+      required: "Bắt buộc",
       requiredFieldsBanner:
-        "Vui lòng điền đầy đủ các trường thông tin bắt buộc để tạo công việc.",
+        "Vui lòng điền đầy đủ các trường bắt buộc để tạo Job.",
       cancel: "Hủy",
-      saving: "Tiết kiệm...",
-      updateJob: "Cập nhật công việc",
-      createJob: "Tạo công việc",
-      jobUpdated: "Thông tin công việc đã được cập nhật",
-      jobCreated: "Vị trí được tạo",
+      saving: "Đang lưu...",
+      updateJob: "Cập nhật Job",
+      createJob: "Tạo Job",
+      jobUpdated: "Đã cập nhật Job",
+      jobCreated: "Đã tạo Job",
     },
     builder: {
       fallbackWarning:
-        'Biểu thức này không thể chỉnh sửa trực quan. Để giữ nguyên, hãy chuyển sang chế độ "Tùy chỉnh". Hoặc, bạn có thể thay đổi bất kỳ nội dung nào bên dưới để ghi đè lên biểu thức này.',
+        "Biểu thức này không thể chỉnh sửa bằng giao diện trực quan. Hãy chuyển sang Custom để giữ nguyên, hoặc thay đổi bên dưới để ghi đè.",
       run: "Chạy",
       frequency: {
         minute: "mỗi phút",
-        hour: "theo giờ",
+        hour: "hàng giờ",
         day: "hàng ngày",
         week: "hàng tuần",
         month: "hàng tháng",
@@ -1841,66 +2056,66 @@ const TRANSLATIONS = {
       every: "Mỗi",
       minuteOne: "1 phút",
       minuteOther: "{{count}} phút",
-      atMinute: "Tại phút",
-      pastEveryHour: "hàng giờ",
-      at: "Tại",
-      on: "Về",
-      onDay: "Trong ngày",
-      ofEveryMonth: "của mỗi tháng",
+      atMinute: "Vào phút thứ",
+      pastEveryHour: "mỗi giờ",
+      at: "Lúc",
+      on: "Vào",
+      onDay: "Vào ngày",
+      ofEveryMonth: "hàng tháng",
       weekdays: {
-        sun: "Mặt trời",
-        mon: "Thứ hai",
-        tue: "Thứ hai",
-        wed: "Thứ Ba",
-        thu: "Tháng",
-        fri: "Thứ Sáu",
-        sat: "Thứ Sáu",
+        sun: "CN",
+        mon: "T2",
+        tue: "T3",
+        wed: "T4",
+        thu: "T5",
+        fri: "T6",
+        sat: "T7",
       },
     },
     runHistory: {
-      back: "Quay lại tìm việc",
-      title: "Lịch sử hoạt động: {{name}}",
-      schedule: "Lịch trình:",
-      emptyTitle: "Hiện tại, công việc này chưa có kết quả cụ thể.",
-      emptySubtitle: "Thực hiện công việc ngay bây giờ và xem kết quả.",
-      runNow: "Hãy bắt đầu ngay bây giờ.",
+      back: "Quay lại danh sách Jobs",
+      title: "Lịch sử chạy: {{name}}",
+      schedule: "Lịch chạy:",
+      emptyTitle: "Chưa có lượt chạy nào cho Job này",
+      emptySubtitle: "Hãy chạy Job ngay bây giờ để xem kết quả.",
+      runNow: "Chạy ngay",
+      stopJob: "Dừng Job",
       table: {
         status: "Trạng thái",
         started: "Bắt đầu",
-        duration: "Thời gian",
+        duration: "Thời lượng",
         error: "Lỗi",
       },
-      stopJob: "Ngừng làm",
     },
     runDetail: {
-      loading: "Hiển thị chi tiết chạy...",
-      notFound: "Không tìm thấy lệnh.",
+      loading: "Đang tải chi tiết lượt chạy...",
+      notFound: "Không tìm thấy lượt chạy.",
       back: "Quay lại",
-      unknownJob: "Vị trí công việc chưa được xác định",
-      runHeading: "{{name}} — Chạy lệnh #{{id}}",
-      duration: "Thời gian: {{value}}",
-      creating: "Tạo ra...",
-      threadFailed: "Không thể tạo ra luồng (thread).",
+      unknownJob: "Job không xác định",
+      runHeading: "{{name}} — Lượt chạy #{{id}}",
+      duration: "Thời lượng: {{value}}",
+      continueInThread: "Tiếp tục trong Chat",
+      creating: "Đang tạo...",
+      threadFailed: "Không thể tạo Thread",
+      stopJob: "Dừng Job",
+      killing: "Đang dừng...",
       sections: {
-        prompt: "Yêu cầu",
+        prompt: "Prompt",
         error: "Lỗi",
-        thinking: "Ý kiến ({{count}})",
-        toolCalls: "Gọi công cụ ({{count}})",
-        files: "Tệp tin ({{count}})",
+        thinking: "Thoughts ({{count}})",
+        toolCalls: "Tool Calls ({{count}})",
+        files: "Tệp ({{count}})",
         response: "Phản hồi",
-        metrics: "Các chỉ số",
+        metrics: "Metrics",
       },
       metrics: {
-        promptTokens: "Từ gợi ý:",
-        completionTokens: "Các token hoàn thành:",
+        promptTokens: "Prompt tokens:",
+        completionTokens: "Completion tokens:",
       },
-      stopJob: "Dừng việc",
-      killing: "Dừng lại...",
-      continueInThread: "Tiếp tục trò chuyện",
     },
     toolCall: {
-      arguments: "Các lập luận:",
-      showResult: "Hiển thị kết quả",
+      arguments: "Arguments:",
+      showResult: "Hiện kết quả",
       hideResult: "Ẩn kết quả",
     },
     file: {
@@ -1908,217 +2123,12 @@ const TRANSLATIONS = {
       download: "Tải xuống",
       downloadFailed: "Không thể tải xuống tệp",
       types: {
-        powerpoint: "Trình chiếu PowerPoint",
+        powerpoint: "PowerPoint",
         pdf: "Tài liệu PDF",
-        word: "Tệp Word",
+        word: "Tài liệu Word",
         spreadsheet: "Bảng tính",
         generic: "Tệp",
       },
-    },
-    status: {
-      completed: "Hoàn thành",
-      failed: "Thất bại",
-      timed_out: "Thời gian đã hết",
-      running: "Chạy bộ",
-      queued: "Đang chờ",
-    },
-  },
-  "model-router": {
-    title: "Máy định tuyến mẫu",
-    description:
-      "Các router mẫu cho phép bạn định nghĩa các quy tắc để tự động định tuyến tin nhắn trò chuyện đến các nhà cung cấp và mô hình LLM khác nhau dựa trên các điều kiện cụ thể.",
-    table: {
-      name: "Tên",
-      fallback: "Phương án dự phòng",
-      rules: "Quy tắc",
-      workspaces: "Không gian làm việc",
-    },
-    "no-routers": "Hiện tại chưa có mẫu router nào.",
-    "empty-description":
-      "Hiện tại chưa có bất kỳ bộ định tuyến nào được cấu hình. Hãy tạo một để bắt đầu.",
-    "new-router-button": "Router mới",
-    "delete-confirm":
-      'Bạn có chắc chắn muốn xóa thiết bị định tuyến "{{name}}"?\nHành động này sẽ xóa tất cả các cài đặt và ngắt kết nối mọi không gian làm việc đang sử dụng nó.\n\nHành động này là không thể hoàn tác.',
-    "toast-deleted": "Thiết bị định tuyến đã bị xóa",
-    "toast-delete-failed": "Không thể xóa thiết bị định tuyến: {{error}}",
-    "new-router": {
-      title: "Tạo một router mới",
-      name: "Tên",
-      "name-placeholder": "Ví dụ: Công cụ tối ưu hóa chi phí",
-      description: "Mô tả",
-      "description-placeholder": "Mô tả tùy chọn",
-      "fallback-label": "Nhà cung cấp chính và mô hình",
-      "fallback-description":
-        "Sử dụng khi không có quy tắc định tuyến nào phù hợp. Cũng được sử dụng để đánh giá các quy tắc phân loại của LLM.",
-      "cooldown-label": "Thời gian làm nguội bộ nhớ đệm (giây)",
-      "cooldown-help":
-        "Thời gian quyết định định tuyến được lưu trong bộ nhớ trước khi đánh giá lại các quy tắc. Đặt giá trị thành 0 để tắt tính năng lưu trữ.",
-      "name-required": "Tên là bắt buộc.",
-      "fallback-required": "Nhà cung cấp và mẫu hình chính là bắt buộc.",
-      cancel: "Hủy",
-      create: "Tạo Router",
-    },
-    "edit-router": {
-      "back-to-routers": "Quay lại: Máy chủ định tuyến",
-      title: "Chỉnh sửa Router: {{name}}",
-      save: "Lưu",
-      "toast-update-failed": "Không thể cập nhật thiết bị định tuyến.",
-    },
-    rules: {
-      title: "Quy tắc định tuyến",
-      "title-with-name": "Quy tắc định tuyến: {{name}}",
-      description:
-        "Xác định các quy tắc quy định việc tin nhắn trò chuyện được gửi đến các nhà cung cấp và mô hình cụ thể khi nào và như thế nào.",
-      "add-rule": "Thêm quy tắc",
-      "delete-confirm": 'Xóa quy tắc "{{title}}"?',
-      "toast-delete-failed": "Không thể xóa quy tắc.",
-      "toast-reorder-failed": "Không thể áp dụng các quy tắc mới.",
-      "no-rules": "Chưa có quy định nào",
-      "empty-description":
-        "Thêm quy tắc để định tuyến tin nhắn trò chuyện đến các nhà cung cấp và mô hình cụ thể.",
-      "new-rule-button": "Quy định mới",
-      "calculated-section-label":
-        "Quy tắc đã được tính toán – được đánh giá theo thứ tự ưu tiên",
-      "llm-section-label":
-        "Quy tắc LLM — được đánh giá theo lô nếu không có quy tắc nào được tính toán phù hợp",
-      "llm-rule-body":
-        'So sánh <desc>"{{description}}"</desc>, sau đó chuyển hướng đến <route>{{route}}</route>',
-      "calculated-no-conditions":
-        "Không có điều kiện – đường đi đến <route>{{route}}</route>",
-      "calculated-single-condition":
-        'Nếu <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val> thì chuyển hướng đến <route>{{route}}</route>',
-      "calculated-multi-condition":
-        "Nếu {{quantifier}} trong <cond>{{conditions}}</cond> thỏa mãn, thì chuyển hướng đến <route>{{route}}</route>",
-      "comparator-contains": "chứa",
-      "comparator-matches": "trận đấu",
-      "comparator-between": "giữa",
-      "badge-llm": "Mô hình ngôn ngữ lớn",
-      "badge-calculated": "Tính toán",
-      "aria-drag-to-reorder": "Kéo để sắp xếp lại",
-      "aria-edit-rule": "Quy tắc chỉnh sửa",
-      "aria-delete-rule": "Xóa quy tắc",
-      "quantifier-any": "BẤT KỂ",
-      "quantifier-all": "TẤT CẢ",
-    },
-    "rule-form": {
-      "title-label": "Tiêu đề",
-      "rule-type": "Loại quy tắc",
-      "property-label": "Bất động sản",
-      "property-select": "Chọn",
-      "comparator-label": "Công cụ so sánh",
-      "comparator-select": "Chọn",
-      "value-label": "Giá trị",
-      "add-condition": "Thêm điều kiện",
-      "remove-condition": "Loại bỏ điều kiện",
-      "conditions-incomplete":
-        "Điều kiện {{index}} chưa đầy đủ – vui lòng điền thông tin về thuộc tính, đối sánh và giá trị.",
-      "match-description-label": "Mô tả trận đấu",
-      "match-description-placeholder":
-        "Ví dụ: Người dùng đang hỏi về các vấn đề pháp lý, hợp đồng hoặc tuân thủ quy định",
-      "match-description-help":
-        "Mô tả tình huống mà bạn muốn quy tắc này được áp dụng. Điều này sẽ được LLM của bạn đánh giá để xác định xem quy tắc này có nên được sử dụng hay không.",
-      "route-to-label": "Đường đi và mô hình",
-      "route-to-description":
-        "Khi quy tắc này khớp, hãy sử dụng nhà cung cấp/mô hình này.",
-      cancel: "Hủy",
-      saving: "Tiết kiệm...",
-      "update-rule": "Quy tắc cập nhật",
-      "create-rule": "Tạo quy tắc",
-      "title-required": "Tiêu đề là bắt buộc.",
-      "toast-save-failed": "Không thể lưu quy tắc",
-      "type-calculated-label": "Tính toán",
-      "type-calculated-description":
-        "So sánh dựa trên các thuộc tính của thông điệp như nội dung, số lượng token hoặc thời điểm trong ngày.",
-      "type-llm-label": "Phân loại theo LLM",
-      "type-llm-description":
-        "Sử dụng một mô hình ngôn ngữ lớn (LLM) để phân loại tin nhắn dựa trên mô tả mà bạn cung cấp.",
-      "prop-prompt-content": "Nội dung gợi ý",
-      "prop-token-count": "Đếm số lượng token trong cuộc trò chuyện",
-      "prop-message-count": "Số lượng tin nhắn trong cuộc trò chuyện",
-      "prop-current-hour": "Thời gian hiện tại (0-23)",
-      "prop-has-image": "Có kèm theo hình ảnh",
-      "cmp-contains": "chứa",
-      "cmp-matches-regex": "so sánh (biểu thức chính quy)",
-      "cmp-equals": "bằng",
-      "cmp-not-equals": "không bằng",
-      "cmp-greater-than": "lớn hơn",
-      "cmp-greater-than-or-equal": "lớn hơn hoặc bằng",
-      "cmp-less-than": "ít hơn",
-      "cmp-less-than-or-equal": "ít hơn hoặc bằng",
-      "cmp-between": "bao gồm (tính cả)",
-      "placeholder-between-hour": "Ví dụ: 9:17 (từ 9 giờ sáng đến 5 giờ chiều)",
-      "placeholder-between-numeric": "Ví dụ: 10,50",
-      "placeholder-hour": "Ví dụ: 18 (0-23)",
-      "placeholder-message-count": "ví dụ: 10",
-      "placeholder-numeric": "ví dụ: 4000",
-      "placeholder-contains": "ví dụ: mã, Python, Rust",
-      "placeholder-matches": "ví dụ: /\\bpython\\b/i",
-      "placeholder-default": "ví dụ: mã",
-      "help-contains":
-        "Danh sách được phân tách bằng dấu phẩy — khớp nếu câu hỏi chứa bất kỳ giá trị nào (không phân biệt chữ hoa chữ thường).",
-      "help-matches":
-        "Mẫu biểu thức chính quy. Sử dụng `/pattern/flags` để kiểm soát sự phân biệt chữ hoa/thường (mặc định là không phân biệt).",
-      "bool-true": "Đúng",
-      "bool-false": "Sai",
-    },
-    "provider-picker": {
-      "select-provider": "Chọn nhà cung cấp",
-      "setup-required": "(cần thiết phải chuẩn bị)",
-      "loading-models": "Đang tải mô hình...",
-      "select-model": "Chọn mẫu",
-      "enter-model": "Nhập tên mẫu",
-      "select-provider-first":
-        "Bước đầu tiên là chọn một nhà cung cấp dịch vụ.",
-      "configure-to-continue": "Cấu hình {{name}} để tiếp tục",
-      "configure-provider": "Cấu hình {{name}}",
-      "setup-credentials":
-        "Nhập thông tin đăng nhập cần thiết để sử dụng {{name}} làm đích chuyển tiếp.",
-      cancel: "Hủy",
-      "save-settings": "Lưu cài đặt",
-      "toast-save-failed": "Không thể lưu cài đặt: {{error}}",
-    },
-    "router-selection": {
-      "loading-routers": "Tải router tùy chỉnh...",
-      "no-routers-prefix-settings":
-        "Hiện tại chưa có bất kỳ bộ định tuyến nào được cấu hình.",
-      "no-routers-prefix-workspace":
-        "Không có bất kỳ bộ định tuyến nào được cấu hình.",
-      "no-routers-link": "Tạo một trong cài đặt của Router mẫu",
-      "model-router-label": "Máy định tuyến mẫu",
-      "select-router": "Chọn một bộ định tuyến",
-      "select-description":
-        "Chọn router nào để sử dụng cho không gian làm việc này.",
-      "no-routers-chat":
-        "Không có bộ định tuyến nào được cấu hình. Tạo một bộ định tuyến trong mục Cài đặt > Nhà cung cấp AI > Bộ định tuyến Mô hình.",
-      "rule-count": "({{count}} quy tắc)",
-    },
-    metrics: {
-      "model-router-default": "Mẫu Router",
-    },
-    chat: {
-      "select-router-error": "Chọn một bộ định tuyến",
-      "invalid-model": "Lựa chọn mô hình không hợp lệ",
-      "routed-to": "Được chuyển đến <route>{{model}}</route>",
-      "routed-to-rule":
-        "Được chuyển đến <route>{{model}}</route> thông qua <rule>{{ruleTitle}}</rule>",
-    },
-  },
-  imageGeneration: {
-    title: "Ưu tiên tạo ảnh",
-    description:
-      "Cấu hình nhà cung cấp được sử dụng để tạo ảnh từ lệnh `/img`.",
-    provider: "Nhà cung cấp dịch vụ tạo hình ảnh",
-    card: {
-      "failed-to-load": "Không thể tải hình ảnh.",
-      "alt-text": "Hình ảnh được tạo ra",
-      edit: "Chỉnh sửa",
-      download: "Tải xuống",
-    },
-    pending: {
-      heading: "Tạo ảnh cho bạn…",
-      description:
-        "Quá trình này có thể mất một khoảng thời gian. Nội dung sẽ hiển thị ngay khi hoàn thành.",
-      aborted: "Việc tạo hình ảnh đã bị hủy bỏ.",
     },
   },
 };

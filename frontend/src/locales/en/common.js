@@ -1030,6 +1030,42 @@ const TRANSLATIONS = {
         chat_completions: "Chat Completions",
         responses: "Responses API",
       },
+      agent_cli: {
+        title: "Import AI Agent CLI",
+        detecting: "Detecting...",
+        redetect: "Re-detect CLIs",
+        agy_description:
+          "Persistent stream-json session with reasoning effort & model auto-discovery.",
+        agy_install_hint:
+          "Install Antigravity CLI and run `agy` in terminal to sign in.",
+        codex_description:
+          "Headless `codex exec --json` mode with read-only sandbox.",
+        codex_install_hint:
+          "Install `@openai/codex` and sign in via `codex login`.",
+        installed: "Installed",
+        not_found: "Not found",
+        checking: "Checking...",
+        chat_model: "Chat Model Selection",
+        loading: "Loading...",
+        refresh: "Refresh",
+        default_model: "Default ({{cliType}} default model)",
+        model_placeholder: "Leave blank for {{cliType}} default",
+        load_models_error: "Failed to load models from CLI.",
+        reasoning_effort: "Reasoning Effort",
+        effort_auto: "Auto (Model default)",
+        effort_low: "Low",
+        effort_medium: "Medium",
+        effort_high: "High",
+        effort_xhigh: "XHigh",
+        effort_max: "Max",
+        show_advanced: "Show advanced CLI settings",
+        hide_advanced: "Hide advanced CLI settings",
+        custom_path: "Custom CLI Binary Path (Optional)",
+        custom_path_help:
+          "Leave empty to auto-detect from PATH and standard install folders.",
+        timeout_seconds: "Timeout (seconds)",
+        context_window_limit: "Context Window Limit",
+      },
     },
   },
   "model-router": {

@@ -1,32 +1,39 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import System from "@/models/system";
-import { CaretDown, CaretUp, ArrowsClockwise, Terminal } from "@phosphor-icons/react";
-
-const CLI_AGENTS = [
-  {
-    id: "agy",
-    name: "Antigravity CLI (agy)",
-    description: "Persistent stream-json session with reasoning effort & model auto-discovery.",
-    installHint: "Install Antigravity CLI and run `agy` in terminal to sign in.",
-  },
-  {
-    id: "codex",
-    name: "OpenAI Codex CLI (codex)",
-    description: "Headless `codex exec --json` mode with read-only sandbox.",
-    installHint: "Install `@openai/codex` and sign in via `codex login`.",
-  },
-];
-
-const EFFORT_OPTIONS = [
-  { value: "auto", label: "Auto (Model default)" },
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-  { value: "xhigh", label: "XHigh" },
-  { value: "max", label: "Max" },
-];
+import {
+  CaretDown,
+  CaretUp,
+  ArrowsClockwise,
+  Terminal,
+} from "@phosphor-icons/react";
 
 export default function AgentCliOptions({ settings }) {
+  const { t } = useTranslation();
+
+  const CLI_AGENTS = [
+    {
+      id: "agy",
+      name: "Antigravity CLI (agy)",
+      description: t("llm.providers.agent_cli.agy_description"),
+      installHint: t("llm.providers.agent_cli.agy_install_hint"),
+    },
+    {
+      id: "codex",
+      name: "OpenAI Codex CLI (codex)",
+      description: t("llm.providers.agent_cli.codex_description"),
+      installHint: t("llm.providers.agent_cli.codex_install_hint"),
+    },
+  ];
+
+  const EFFORT_OPTIONS = [
+    { value: "auto", label: t("llm.providers.agent_cli.effort_auto") },
+    { value: "low", label: t("llm.providers.agent_cli.effort_low") },
+    { value: "medium", label: t("llm.providers.agent_cli.effort_medium") },
+    { value: "high", label: t("llm.providers.agent_cli.effort_high") },
+    { value: "xhigh", label: t("llm.providers.agent_cli.effort_xhigh") },
+    { value: "max", label: t("llm.providers.agent_cli.effort_max") },
+  ];
   const [cliType, setCliType] = useState(settings?.AgentCliType || "agy");
   const [cliPath, setCliPath] = useState(settings?.AgentCliPath || "");
   const [selectedModel, setSelectedModel] = useState(
@@ -42,27 +49,30 @@ export default function AgentCliOptions({ settings }) {
   const [loadingModels, setLoadingModels] = useState(false);
   const [modelError, setModelError] = useState(null);
 
-  const runDetection = useCallback(async (customPathOverride = null) => {
-    setDetecting(true);
-    try {
-      const customPaths = {};
-      if (customPathOverride) {
-        customPaths[cliType] = customPathOverride;
-      } else if (cliPath) {
-        customPaths[cliType] = cliPath;
+  const runDetection = useCallback(
+    async (customPathOverride = null) => {
+      setDetecting(true);
+      try {
+        const customPaths = {};
+        if (customPathOverride) {
+          customPaths[cliType] = customPathOverride;
+        } else if (cliPath) {
+          customPaths[cliType] = cliPath;
+        }
+        const { agents = [] } = await System.detectAgentClis(customPaths);
+        const map = {};
+        for (const agent of agents) {
+          map[agent.id] = agent;
+        }
+        setDetectedAgents(map);
+      } catch {
+        // ignore detection error
+      } finally {
+        setDetecting(false);
       }
-      const { agents = [] } = await System.detectAgentClis(customPaths);
-      const map = {};
-      for (const agent of agents) {
-        map[agent.id] = agent;
-      }
-      setDetectedAgents(map);
-    } catch {
-      // ignore detection error
-    } finally {
-      setDetecting(false);
-    }
-  }, [cliType, cliPath]);
+    },
+    [cliType, cliPath]
+  );
 
   const fetchModels = useCallback(
     async (targetCliType = cliType, targetCliPath = cliPath) => {
@@ -79,13 +89,15 @@ export default function AgentCliOptions({ settings }) {
         setModels(fetched);
         if (error) setModelError(error);
       } catch (e) {
-        setModelError(e?.message || "Failed to load models from CLI.");
+        setModelError(
+          e?.message || t("llm.providers.agent_cli.load_models_error")
+        );
         setModels([]);
       } finally {
         setLoadingModels(false);
       }
     },
-    [cliType, cliPath]
+    [cliType, cliPath, t]
   );
 
   useEffect(() => {
@@ -107,7 +119,7 @@ export default function AgentCliOptions({ settings }) {
         <div className="flex items-center justify-between">
           <label className="text-white text-sm font-semibold flex items-center gap-x-2">
             <Terminal className="w-4 h-4" />
-            Import AI Agent CLI
+            {t("llm.providers.agent_cli.title")}
           </label>
           <button
             type="button"
@@ -121,7 +133,9 @@ export default function AgentCliOptions({ settings }) {
             <ArrowsClockwise
               className={`w-3.5 h-3.5 ${detecting ? "animate-spin" : ""}`}
             />
-            {detecting ? "Detecting..." : "Re-detect CLIs"}
+            {detecting
+              ? t("llm.providers.agent_cli.detecting")
+              : t("llm.providers.agent_cli.redetect")}
           </button>
         </div>
 
@@ -160,12 +174,12 @@ export default function AgentCliOptions({ settings }) {
                       }`}
                     >
                       {info.installed
-                        ? `Installed ${info.version ? `v${info.version}` : ""}`
-                        : "Not found"}
+                        ? `${t("llm.providers.agent_cli.installed")}${info.version ? ` v${info.version}` : ""}`
+                        : t("llm.providers.agent_cli.not_found")}
                     </span>
                   ) : (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-white/60">
-                      Checking...
+                      {t("llm.providers.agent_cli.checking")}
                     </span>
                   )}
                 </div>
@@ -194,7 +208,7 @@ export default function AgentCliOptions({ settings }) {
         <div className="flex flex-col w-72">
           <div className="flex items-center justify-between mb-2">
             <label className="text-white text-sm font-semibold">
-              Chat Model Selection
+              {t("llm.providers.agent_cli.chat_model")}
             </label>
             <button
               type="button"
@@ -202,7 +216,9 @@ export default function AgentCliOptions({ settings }) {
               disabled={loadingModels}
               className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50"
             >
-              {loadingModels ? "Loading..." : "Refresh"}
+              {loadingModels
+                ? t("llm.providers.agent_cli.loading")
+                : t("llm.providers.agent_cli.refresh")}
             </button>
           </div>
 
@@ -213,7 +229,9 @@ export default function AgentCliOptions({ settings }) {
               onChange={(e) => setSelectedModel(e.target.value)}
               className="border-none bg-theme-settings-input-bg border-gray-500 text-white text-sm rounded-lg block w-full p-2.5"
             >
-              <option value="">Default ({cliType} default model)</option>
+              <option value="">
+                {t("llm.providers.agent_cli.default_model", { cliType })}
+              </option>
               {models.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name && m.name !== m.id ? `${m.name} (${m.id})` : m.id}
@@ -226,7 +244,9 @@ export default function AgentCliOptions({ settings }) {
               name="AgentCliModelPref"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              placeholder={`Leave blank for ${cliType} default`}
+              placeholder={t("llm.providers.agent_cli.model_placeholder", {
+                cliType,
+              })}
               autoComplete="off"
               className="border-none bg-theme-settings-input-bg text-white placeholder:text-theme-settings-input-placeholder text-sm rounded-lg focus:outline-primary-button active:outline-primary-button outline-none block w-full p-2.5"
             />
@@ -239,7 +259,7 @@ export default function AgentCliOptions({ settings }) {
 
         <div className="flex flex-col w-60">
           <label className="text-white text-sm font-semibold block mb-2">
-            Reasoning Effort
+            {t("llm.providers.agent_cli.reasoning_effort")}
           </label>
           <select
             name="AgentCliEffort"
@@ -263,7 +283,9 @@ export default function AgentCliOptions({ settings }) {
           onClick={() => setAdvancedOpen(!advancedOpen)}
           className="border-none text-theme-text-primary hover:text-theme-text-secondary flex items-center text-sm"
         >
-          {advancedOpen ? "Hide" : "Show"} advanced CLI settings
+          {advancedOpen
+            ? t("llm.providers.agent_cli.hide_advanced")
+            : t("llm.providers.agent_cli.show_advanced")}
           {advancedOpen ? (
             <CaretUp className="w-4 h-4 ml-1" />
           ) : (
@@ -275,28 +297,26 @@ export default function AgentCliOptions({ settings }) {
       <div hidden={!advancedOpen} className="w-full flex flex-wrap gap-[36px]">
         <div className="flex flex-col w-72">
           <label className="text-white text-sm font-semibold block mb-2">
-            Custom CLI Binary Path (Optional)
+            {t("llm.providers.agent_cli.custom_path")}
           </label>
           <input
             type="text"
             name="AgentCliPath"
             value={cliPath}
             onChange={(e) => setCliPath(e.target.value)}
-            placeholder={
-              activeDetection?.path || `/usr/local/bin/${cliType}`
-            }
+            placeholder={activeDetection?.path || `/usr/local/bin/${cliType}`}
             autoComplete="off"
             spellCheck={false}
             className="border-none bg-theme-settings-input-bg text-white placeholder:text-theme-settings-input-placeholder text-sm rounded-lg focus:outline-primary-button active:outline-primary-button outline-none block w-full p-2.5"
           />
           <p className="text-xs text-white/50 mt-1">
-            Leave empty to auto-detect from PATH and standard install folders.
+            {t("llm.providers.agent_cli.custom_path_help")}
           </p>
         </div>
 
         <div className="flex flex-col w-48">
           <label className="text-white text-sm font-semibold block mb-2">
-            Timeout (seconds)
+            {t("llm.providers.agent_cli.timeout_seconds")}
           </label>
           <input
             type="number"
@@ -310,7 +330,7 @@ export default function AgentCliOptions({ settings }) {
 
         <div className="flex flex-col w-48">
           <label className="text-white text-sm font-semibold block mb-2">
-            Context Window Limit
+            {t("llm.providers.agent_cli.context_window_limit")}
           </label>
           <input
             type="number"
