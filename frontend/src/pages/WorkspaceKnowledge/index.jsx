@@ -9,6 +9,12 @@ export default function WorkspaceKnowledgePage() {
   const [activeTab, setActiveTab] = useState("review");
   const [actions, setActions] = useState([]);
   const [materials, setMaterials] = useState([]);
+  const [graph, setGraph] = useState({ nodes: [], edges: [] });
+  const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [settings, setSettings] = useState({
+    knowledgeMemoryEnabled: true,
+    knowledgeAllowMemberReview: false,
+  });
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState({});
   const [saveRejected, setSaveRejected] = useState({});
@@ -72,12 +78,19 @@ export default function WorkspaceKnowledgePage() {
     if (!slug) return;
     setLoading(true);
     try {
-      const [qRes, mRes] = await Promise.all([
+      const [qRes, mRes, gRes, sRes] = await Promise.all([
         KnowledgeMemory.getReviewQueue(slug, "pending"),
         KnowledgeMemory.listMaterials(slug),
+        KnowledgeMemory.getGraph(slug),
+        KnowledgeMemory.getSettings(slug),
       ]);
       setActions(Array.isArray(qRes?.actions) ? qRes.actions : []);
       setMaterials(Array.isArray(mRes?.materials) ? mRes.materials : []);
+      setGraph({
+        nodes: Array.isArray(gRes?.nodes) ? gRes.nodes : [],
+        edges: Array.isArray(gRes?.edges) ? gRes.edges : [],
+      });
+      if (sRes?.settings) setSettings(sRes.settings);
     } finally {
       setLoading(false);
     }
@@ -142,6 +155,28 @@ export default function WorkspaceKnowledgePage() {
               }`}
             >
               Materials ({materials.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("graph")}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+                activeTab === "graph"
+                  ? "bg-sky-600 text-white"
+                  : "bg-zinc-800 light:bg-slate-200 text-zinc-300 light:text-slate-700"
+              }`}
+            >
+              Knowledge Graph
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+                activeTab === "settings"
+                  ? "bg-sky-600 text-white"
+                  : "bg-zinc-800 light:bg-slate-200 text-zinc-300 light:text-slate-700"
+              }`}
+            >
+              Settings & Backup
             </button>
           </div>
         </div>
@@ -256,6 +291,98 @@ export default function WorkspaceKnowledgePage() {
               ))}
             </div>
           )
+        ) : activeTab === "graph" ? (
+          <KnowledgeGraphView
+            nodes={graph.nodes}
+            edges={graph.edges}
+            selectedNodeId={selectedNodeId}
+            onSelectNode={setSelectedNodeId}
+          />
+        ) : activeTab === "settings" ? (
+          <div className="p-6 rounded-xl border border-zinc-800 light:border-slate-200 bg-zinc-900 light:bg-white space-y-5 max-w-2xl">
+            <h2 className="text-base font-semibold">Workspace Knowledge Settings</h2>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(settings.knowledgeMemoryEnabled)}
+                onChange={async (e) => {
+                  const next = {
+                    ...settings,
+                    knowledgeMemoryEnabled: e.target.checked,
+                  };
+                  setSettings(next);
+                  const r = await KnowledgeMemory.updateSettings(slug, next);
+                  if (r?.error) showToast(r.error, "error");
+                  else showToast("Settings updated.", "success");
+                }}
+              />
+              Enable Knowledge Memory Recall in Workspace Chat
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(settings.knowledgeAllowMemberReview)}
+                onChange={async (e) => {
+                  const next = {
+                    ...settings,
+                    knowledgeAllowMemberReview: e.target.checked,
+                  };
+                  setSettings(next);
+                  const r = await KnowledgeMemory.updateSettings(slug, next);
+                  if (r?.error) showToast(r.error, "error");
+                  else showToast("Settings updated.", "success");
+                }}
+              />
+              Allow regular Workspace members to resolve Review Queue items
+            </label>
+            <div className="pt-4 border-t border-zinc-800 light:border-slate-200 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={async () => {
+                  const bundle = await KnowledgeMemory.exportBundle(slug);
+                  if (bundle?.error) return showToast(bundle.error, "error");
+                  const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+                    type: "application/json",
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `knowledge-memory-${slug}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="px-4 py-2 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white"
+              >
+                Export JSON Backup
+              </button>
+              <label className="px-4 py-2 rounded-lg text-xs font-medium bg-zinc-800 light:bg-slate-200 hover:bg-zinc-700 cursor-pointer">
+                Import JSON Backup
+                <input
+                  type="file"
+                  accept="application/json"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const bundle = JSON.parse(await file.text());
+                      const r = await KnowledgeMemory.importBundle(slug, bundle);
+                      if (r?.error) showToast(r.error, "error");
+                      else {
+                        showToast(
+                          `Imported ${r.importedMaterials} Materials and ${r.importedRelationships} Relationships.`,
+                          "success"
+                        );
+                        await loadAll();
+                      }
+                    } catch {
+                      showToast("Invalid JSON backup file.", "error");
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </div>
         ) : (
           <div className="space-y-4">
             {editingMat && (
@@ -370,6 +497,173 @@ export default function WorkspaceKnowledgePage() {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+const NODE_COLORS = {
+  CONFIRMED: "#10b981",
+  PROPOSED: "#38bdf8",
+  IDEA: "#f59e0b",
+  SUPERSEDED: "#71717a",
+  REJECTED: "#f43f5e",
+};
+
+function KnowledgeGraphView({ nodes, edges, selectedNodeId, onSelectNode }) {
+  if (nodes.length === 0) {
+    return (
+      <div className="p-8 text-center rounded-xl border border-zinc-800 light:border-slate-200 bg-zinc-900/60 light:bg-white">
+        <p className="text-sm text-zinc-400">
+          No Materials to visualize yet. Use /learn in chat to build your Knowledge Graph.
+        </p>
+      </div>
+    );
+  }
+
+  const width = 760;
+  const height = 420;
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(cx, cy) - 65;
+
+  const positions = new Map();
+  nodes.forEach((node, idx) => {
+    const angle = (2 * Math.PI * idx) / Math.max(nodes.length, 1);
+    positions.set(node.publicId, {
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+    });
+  });
+
+  const selectedNode = nodes.find((n) => n.publicId === selectedNodeId) || null;
+  const connectedEdges = selectedNodeId
+    ? edges.filter(
+        (e) =>
+          e.fromPublicId === selectedNodeId || e.toPublicId === selectedNodeId
+      )
+    : edges;
+
+  const evolutionEdges = selectedNodeId
+    ? connectedEdges.filter((e) => e.type === "SUPERSEDES")
+    : edges.filter((e) => e.type === "SUPERSEDES");
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="lg:col-span-2 p-4 rounded-xl border border-zinc-800 light:border-slate-200 bg-zinc-900 light:bg-white">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-[420px] select-none"
+        >
+          {edges.map((edge) => {
+            const p1 = positions.get(edge.fromPublicId);
+            const p2 = positions.get(edge.toPublicId);
+            if (!p1 || !p2) return null;
+            const highlighted =
+              !selectedNodeId ||
+              edge.fromPublicId === selectedNodeId ||
+              edge.toPublicId === selectedNodeId;
+            return (
+              <g key={edge.id} opacity={highlighted ? 0.9 : 0.15}>
+                <line
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke={edge.type === "CONTRADICTS" ? "#f43f5e" : "#64748b"}
+                  strokeWidth={highlighted ? 2 : 1}
+                  strokeDasharray={edge.type === "SUPERSEDES" ? "5,4" : undefined}
+                />
+                <text
+                  x={(p1.x + p2.x) / 2}
+                  y={(p1.y + p2.y) / 2 - 4}
+                  textAnchor="middle"
+                  fontSize="9"
+                  fill="#94a3b8"
+                >
+                  {edge.type}
+                </text>
+              </g>
+            );
+          })}
+
+          {nodes.map((node) => {
+            const pos = positions.get(node.publicId);
+            if (!pos) return null;
+            const isSelected = node.publicId === selectedNodeId;
+            return (
+              <g
+                key={node.publicId}
+                onClick={() =>
+                  onSelectNode(isSelected ? null : node.publicId)
+                }
+                className="cursor-pointer"
+              >
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={isSelected ? 18 : 14}
+                  fill={NODE_COLORS[node.status] || "#94a3b8"}
+                  stroke={isSelected ? "#ffffff" : "none"}
+                  strokeWidth={2}
+                />
+                <text
+                  x={pos.x}
+                  y={pos.y + 26}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fill="currentColor"
+                >
+                  {node.title.slice(0, 18)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="p-4 rounded-xl border border-zinc-800 light:border-slate-200 bg-zinc-900 light:bg-white space-y-4">
+        <h3 className="text-sm font-semibold">
+          {selectedNode ? selectedNode.publicId : "Evolution Timeline & Details"}
+        </h3>
+        {selectedNode ? (
+          <div className="space-y-2 text-xs">
+            <p className="font-semibold text-sm">{selectedNode.title}</p>
+            <p className="text-zinc-300 light:text-slate-600">
+              {selectedNode.content}
+            </p>
+            <p className="text-zinc-400">
+              Status: {selectedNode.status} · Kind: {selectedNode.kind}
+            </p>
+          </div>
+        ) : (
+          <p className="text-xs text-zinc-400">
+            Click any node to highlight its 1-hop Relationships and inspect Evolution lineage.
+          </p>
+        )}
+
+        <div className="pt-3 border-t border-zinc-800 light:border-slate-200 space-y-2">
+          <p className="text-xs font-semibold uppercase text-zinc-400">
+            Evolution Lineage (SUPERSEDES)
+          </p>
+          {evolutionEdges.length === 0 ? (
+            <p className="text-xs text-zinc-500">No evolution chains recorded yet.</p>
+          ) : (
+            evolutionEdges.map((e) => (
+              <div
+                key={e.id}
+                className="p-2 rounded bg-zinc-800/70 light:bg-slate-100 text-xs font-mono"
+              >
+                {e.fromPublicId} → SUPERSEDES → {e.toPublicId}
+                {e.note && (
+                  <p className="font-sans text-[11px] text-zinc-400 mt-0.5">
+                    {e.note}
+                  </p>
+                )}
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

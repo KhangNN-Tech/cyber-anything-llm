@@ -780,4 +780,69 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     });
     expect(searchMsg).toContain("Cloud Storage Engine");
   });
+
+  it("returns Workspace Knowledge Graph, updates Workspace settings, and round-trips JSON Export/Import with FTS5 + vector rebuild", async () => {
+    // 1. Graph API
+    const graphRes = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/graph`
+    );
+    expect(graphRes.status).toBe(200);
+    expect(Array.isArray(graphRes.body.nodes)).toBe(true);
+    expect(Array.isArray(graphRes.body.edges)).toBe(true);
+    expect(graphRes.body.nodes.length).toBeGreaterThan(0);
+    expect(
+      graphRes.body.edges.some((e) => e.type === "SUPERSEDES")
+    ).toBe(true);
+
+    // 2. Settings API
+    const patchSettings = await request(
+      app,
+      "PATCH",
+      `/workspaces/${wsA.slug}/knowledge/settings`,
+      {
+        knowledgeMemoryEnabled: true,
+        knowledgeAllowMemberReview: true,
+        knowledgeAnalysisProvider: "agentcli",
+        knowledgeAnalysisModel: "gemini-2.5-pro",
+      }
+    );
+    expect(patchSettings.status).toBe(200);
+    expect(patchSettings.body.settings.knowledgeAllowMemberReview).toBe(true);
+    expect(patchSettings.body.settings.knowledgeAnalysisModel).toBe(
+      "gemini-2.5-pro"
+    );
+
+    // 3. Export from wsA and Import into wsB (which was empty)
+    const exportRes = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/export`
+    );
+    expect(exportRes.status).toBe(200);
+    expect(exportRes.body.version).toBe(1);
+    expect(exportRes.body.materials.length).toBeGreaterThan(0);
+
+    const importRes = await request(
+      app,
+      "POST",
+      `/workspaces/${wsB.slug}/knowledge/import`,
+      exportRes.body
+    );
+    expect(importRes.status).toBe(200);
+    expect(importRes.body.importedMaterials).toBe(
+      exportRes.body.materials.length
+    );
+
+    // Verify FTS5 & isolated vector index were rebuilt for wsB
+    const searchB = await request(
+      app,
+      "GET",
+      `/workspaces/${wsB.slug}/knowledge/materials?q=MongoDB`
+    );
+    expect(searchB.status).toBe(200);
+    expect(searchB.body.materials.length).toBeGreaterThan(0);
+    expect(vectorStore.has(`km_ws_${wsB.id}`)).toBe(true);
+  });
 });

@@ -129,6 +129,53 @@ const KnowledgeMemory = {
       .then((res) => res.json())
       .catch((e) => ({ error: e.message }));
   },
+
+  getGraph: async function (slug) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/graph`, {
+      method: "GET",
+      headers: baseHeaders(),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ nodes: [], edges: [], error: e.message }));
+  },
+
+  getSettings: async function (slug) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/settings`, {
+      method: "GET",
+      headers: baseHeaders(),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ settings: null, error: e.message }));
+  },
+
+  updateSettings: async function (slug, settings) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/settings`, {
+      method: "PATCH",
+      headers: baseHeaders(),
+      body: JSON.stringify(settings),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  exportBundle: async function (slug) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/export`, {
+      method: "GET",
+      headers: baseHeaders(),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  importBundle: async function (slug, bundle) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/import`, {
+      method: "POST",
+      headers: baseHeaders(),
+      body: JSON.stringify(bundle),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
 };
 
 export default KnowledgeMemory;

@@ -548,6 +548,288 @@ function knowledgeMemoryEndpoints(app) {
       }
     }
   );
+
+  app.get(
+    "/workspaces/:slug/knowledge/graph",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (_request, response) => {
+      try {
+        const workspace = response.locals.workspace;
+        const [materials, relationships] = await Promise.all([
+          prisma.knowledge_materials.findMany({
+            where: { workspaceId: workspace.id, archivedAt: null },
+            orderBy: { createdAt: "asc" },
+          }),
+          prisma.knowledge_relationships.findMany({
+            where: { workspaceId: workspace.id },
+            include: {
+              fromMaterial: { select: { publicId: true } },
+              toMaterial: { select: { publicId: true } },
+            },
+          }),
+        ]);
+
+        const nodes = materials.map((m) => ({
+          id: m.publicId,
+          publicId: m.publicId,
+          title: m.title,
+          content: m.content,
+          kind: m.kind,
+          status: m.status,
+          pinned: m.pinned,
+          salience: m.salience,
+          createdAt: m.createdAt,
+        }));
+
+        const edges = relationships
+          .filter((r) => r.fromMaterial?.publicId && r.toMaterial?.publicId)
+          .map((r) => ({
+            id: r.id,
+            fromPublicId: r.fromMaterial.publicId,
+            toPublicId: r.toMaterial.publicId,
+            type: r.type,
+            origin: r.origin,
+            note: r.note,
+            createdAt: r.createdAt,
+          }));
+
+        return response.status(200).json({ nodes, edges });
+      } catch (error) {
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
+
+  app.get(
+    "/workspaces/:slug/knowledge/settings",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (_request, response) => {
+      const ws = response.locals.workspace;
+      return response.status(200).json({
+        settings: {
+          knowledgeMemoryEnabled: ws.knowledgeMemoryEnabled ?? true,
+          knowledgeAnalysisProvider: ws.knowledgeAnalysisProvider ?? null,
+          knowledgeAnalysisModel: ws.knowledgeAnalysisModel ?? null,
+          knowledgeAllowMemberReview: ws.knowledgeAllowMemberReview ?? false,
+        },
+      });
+    }
+  );
+
+  app.patch(
+    "/workspaces/:slug/knowledge/settings",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (request, response) => {
+      try {
+        const user = await userFromSession(request, response);
+        const workspace = response.locals.workspace;
+        const isMultiUser = multiUserMode(response);
+        if (isMultiUser && user?.role !== "admin" && user?.role !== "manager") {
+          return response.status(403).json({
+            error: "Only Workspace admins or managers can update Knowledge Memory settings.",
+          });
+        }
+
+        const {
+          knowledgeMemoryEnabled,
+          knowledgeAnalysisProvider,
+          knowledgeAnalysisModel,
+          knowledgeAllowMemberReview,
+        } = reqBody(request);
+
+        const data = {};
+        if (typeof knowledgeMemoryEnabled === "boolean")
+          data.knowledgeMemoryEnabled = knowledgeMemoryEnabled;
+        if (knowledgeAnalysisProvider !== undefined)
+          data.knowledgeAnalysisProvider = knowledgeAnalysisProvider || null;
+        if (knowledgeAnalysisModel !== undefined)
+          data.knowledgeAnalysisModel = knowledgeAnalysisModel || null;
+        if (typeof knowledgeAllowMemberReview === "boolean")
+          data.knowledgeAllowMemberReview = knowledgeAllowMemberReview;
+
+        const updated = await prisma.workspaces.update({
+          where: { id: workspace.id },
+          data,
+        });
+
+        return response.status(200).json({
+          settings: {
+            knowledgeMemoryEnabled: updated.knowledgeMemoryEnabled ?? true,
+            knowledgeAnalysisProvider: updated.knowledgeAnalysisProvider ?? null,
+            knowledgeAnalysisModel: updated.knowledgeAnalysisModel ?? null,
+            knowledgeAllowMemberReview: updated.knowledgeAllowMemberReview ?? false,
+          },
+        });
+      } catch (error) {
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
+
+  app.get(
+    "/workspaces/:slug/knowledge/export",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (_request, response) => {
+      try {
+        const workspace = response.locals.workspace;
+        const [rawInputs, materials, relationships, revisions, pendingActions] =
+          await Promise.all([
+            prisma.knowledge_raw_inputs.findMany({
+              where: { workspaceId: workspace.id },
+              orderBy: { createdAt: "asc" },
+            }),
+            prisma.knowledge_materials.findMany({
+              where: { workspaceId: workspace.id },
+              orderBy: { createdAt: "asc" },
+            }),
+            prisma.knowledge_relationships.findMany({
+              where: { workspaceId: workspace.id },
+              include: {
+                fromMaterial: { select: { publicId: true } },
+                toMaterial: { select: { publicId: true } },
+              },
+            }),
+            prisma.knowledge_revisions.findMany({
+              where: { material: { workspaceId: workspace.id } },
+              include: { material: { select: { publicId: true } } },
+            }),
+            prisma.knowledge_pending_actions.findMany({
+              where: { workspaceId: workspace.id },
+              orderBy: { createdAt: "asc" },
+            }),
+          ]);
+
+        return response.status(200).json({
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          workspaceSlug: workspace.slug,
+          settings: {
+            knowledgeMemoryEnabled: workspace.knowledgeMemoryEnabled ?? true,
+            knowledgeAnalysisProvider: workspace.knowledgeAnalysisProvider ?? null,
+            knowledgeAnalysisModel: workspace.knowledgeAnalysisModel ?? null,
+            knowledgeAllowMemberReview:
+              workspace.knowledgeAllowMemberReview ?? false,
+          },
+          rawInputs,
+          materials,
+          relationships: relationships.map((r) => ({
+            fromPublicId: r.fromMaterial?.publicId,
+            toPublicId: r.toMaterial?.publicId,
+            type: r.type,
+            origin: r.origin,
+            note: r.note,
+          })),
+          revisions: revisions.map((rev) => ({
+            materialPublicId: rev.material?.publicId,
+            previousTitle: rev.previousTitle,
+            previousContent: rev.previousContent,
+            previousStatus: rev.previousStatus,
+            changeType: rev.changeType,
+            reason: rev.reason,
+          })),
+          pendingActions,
+        });
+      } catch (error) {
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
+
+  app.post(
+    "/workspaces/:slug/knowledge/import",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (request, response) => {
+      try {
+        const workspace = response.locals.workspace;
+        const bundle = reqBody(request);
+        const incomingMaterials = Array.isArray(bundle?.materials)
+          ? bundle.materials
+          : [];
+        const incomingRelationships = Array.isArray(bundle?.relationships)
+          ? bundle.relationships
+          : [];
+
+        const oldPublicIdToNewMat = new Map();
+        const createdMaterials = [];
+
+        for (const m of incomingMaterials) {
+          if (!m?.title || !m?.content) continue;
+          let targetPublicId = m.publicId || generateMaterialPublicId();
+          const conflict = await prisma.knowledge_materials.findUnique({
+            where: { publicId: targetPublicId },
+          });
+          if (conflict) {
+            targetPublicId = generateMaterialPublicId();
+          }
+
+          const created = await prisma.knowledge_materials.create({
+            data: {
+              publicId: targetPublicId,
+              workspaceId: workspace.id,
+              title: String(m.title).slice(0, 120),
+              content: String(m.content),
+              normalizedContent: normalizeVietnamese(
+                `${m.title} ${m.content}`
+              ),
+              kind: m.kind || "fact",
+              status: m.status ?? "PROPOSED",
+              pinned: Boolean(m.pinned),
+              salience: Number.isFinite(m.salience) ? m.salience : 1.0,
+              reinforcementCount: Number.isInteger(m.reinforcementCount)
+                ? m.reinforcementCount
+                : 1,
+              archivedAt: m.archivedAt ? new Date(m.archivedAt) : null,
+            },
+          });
+
+          if (m.publicId) oldPublicIdToNewMat.set(m.publicId, created);
+          createdMaterials.push(created);
+
+          await upsertMaterialFts(created);
+          if (
+            !created.archivedAt &&
+            created.status !== "SUPERSEDED" &&
+            created.status !== "REJECTED"
+          ) {
+            await upsertMaterialVector(created);
+          }
+        }
+
+        let importedRelationships = 0;
+        for (const rel of incomingRelationships) {
+          const fromMat = oldPublicIdToNewMat.get(rel.fromPublicId);
+          const toMat = oldPublicIdToNewMat.get(rel.toPublicId);
+          if (!fromMat || !toMat) continue;
+          await prisma.knowledge_relationships.upsert({
+            where: {
+              fromMaterialId_toMaterialId_type: {
+                fromMaterialId: fromMat.id,
+                toMaterialId: toMat.id,
+                type: rel.type || "RELATED_TO",
+              },
+            },
+            create: {
+              workspaceId: workspace.id,
+              fromMaterialId: fromMat.id,
+              toMaterialId: toMat.id,
+              type: rel.type || "RELATED_TO",
+              origin: rel.origin || "human_confirmed",
+              note: rel.note || null,
+            },
+            update: {},
+          });
+          importedRelationships++;
+        }
+
+        return response.status(200).json({
+          importedMaterials: createdMaterials.length,
+          importedRelationships,
+        });
+      } catch (error) {
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
 }
 
 module.exports = { knowledgeMemoryEndpoints };
