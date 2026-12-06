@@ -1,7 +1,9 @@
 import React, { memo, useState } from "react";
 import useCopyText from "@/hooks/useCopyText";
-import { Check, ThumbsUp, ArrowsClockwise, Copy } from "@phosphor-icons/react";
+import { Check, ThumbsUp, ArrowsClockwise, Copy, Brain } from "@phosphor-icons/react";
 import Workspace from "@/models/workspace";
+import KnowledgeMemory from "@/models/knowledgeMemory";
+import showToast from "@/utils/toast";
 import { EditMessageAction } from "./EditMessage";
 import RenderMetrics from "./RenderMetrics";
 import ActionMenu from "./ActionMenu";
@@ -38,6 +40,13 @@ const Actions = ({
             className={`flex justify-start items-center gap-x-[8px] ${role === "user" ? "flex-row-reverse" : ""}`}
           >
             <CopyMessage message={message} />
+            {slug && message && !isEditing && (
+              <RememberMessageButton
+                slug={slug}
+                message={message}
+                chatId={chatId}
+              />
+            )}
             <EditMessageAction
               chatId={chatId}
               role={role}
@@ -72,6 +81,47 @@ const Actions = ({
     </div>
   );
 };
+
+function RememberMessageButton({ slug, message, chatId }) {
+  const [saving, setSaving] = useState(false);
+
+  async function handleRemember() {
+    if (saving || !message?.trim()) return;
+    setSaving(true);
+    try {
+      const res = await KnowledgeMemory.learn(slug, {
+        content: message,
+        triggerType: "message_action",
+        sourceChatId: chatId ?? null,
+      });
+      if (res?.error) {
+        showToast(`Failed to save to Knowledge Memory: ${res.error}`, "error");
+      } else {
+        showToast(
+          `Saved Raw Input (#${res?.rawInput?.id}) to Knowledge Memory for analysis.`,
+          "success"
+        );
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 relative">
+      <button
+        type="button"
+        disabled={saving}
+        onClick={handleRemember}
+        title="Remember this message in Workspace Knowledge Memory"
+        className="text-zinc-300 light:text-slate-500 hover:text-sky-400 light:hover:text-sky-600 disabled:opacity-50"
+        aria-label="Remember this message"
+      >
+        <Brain size={20} className="mb-1" />
+      </button>
+    </div>
+  );
+}
 
 function FeedbackButton({
   isSelected,

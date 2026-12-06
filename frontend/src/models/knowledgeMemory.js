@@ -24,6 +24,18 @@ const KnowledgeMemory = {
       .catch((e) => ({ error: e.message }));
   },
 
+  retryRun: async function (slug, runId) {
+    return fetch(
+      `${API_BASE}/workspaces/${slug}/knowledge/runs/${runId}/retry`,
+      {
+        method: "POST",
+        headers: baseHeaders(),
+      }
+    )
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
   listMaterials: async function (slug, { q = "", archived = false } = {}) {
     const params = new URLSearchParams();
     if (q) params.set("q", q);

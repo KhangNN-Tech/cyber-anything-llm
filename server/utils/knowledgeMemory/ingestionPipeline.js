@@ -2,14 +2,18 @@ const PQueue = require("p-queue").default || require("p-queue");
 const extractJson = require("extract-json-from-string");
 const { jsonrepair } = require("jsonrepair");
 const prisma = require("../prisma");
-const { resolveProviderConnector } = require("../helpers");
+const { resolveProviderConnector, getVectorDbClass } = require("../helpers");
 const {
   normalizeVietnamese,
   sha256Content,
   generateMaterialPublicId,
 } = require("./textNormalize");
-const { upsertMaterialFts } = require("./ftsIndex");
-const { upsertMaterialVector } = require("./vectorIndex");
+const { upsertMaterialFts, searchMaterialsFts } = require("./ftsIndex");
+const {
+  upsertMaterialVector,
+  knowledgeVectorNamespace,
+} = require("./vectorIndex");
+const { reinforceSalience } = require("./salience");
 
 const VALID_KINDS = new Set([
   "fact",
@@ -44,7 +48,17 @@ function parseAnalyzerJson(rawText = "") {
   try {
     return JSON.parse(text);
   } catch {
-    // Fall through to extraction + repair
+    // Fall through
+  }
+
+  // Try extracting fenced ```json ... ``` block and repairing it first
+  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && fenceMatch[1]) {
+    try {
+      return JSON.parse(jsonrepair(fenceMatch[1].trim()));
+    } catch {
+      // Fall through
+    }
   }
 
   try {
@@ -53,25 +67,74 @@ function parseAnalyzerJson(rawText = "") {
       return candidates[0];
     }
   } catch {
-    // Fall through to jsonrepair
+    // Fall through
   }
 
   try {
-    const cleaned = text
-      .replace(/^```(?:json)?\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
-    return JSON.parse(jsonrepair(cleaned));
+    return JSON.parse(jsonrepair(text));
   } catch {
     return null;
   }
 }
 
-function buildIngestionPrompt(rawContent) {
+async function retrieveCandidateMaterials(workspace, queryText, llmConnector) {
+  const publicIdSet = new Set();
+
+  try {
+    const ftsIds = await searchMaterialsFts(workspace.id, queryText, 10);
+    ftsIds.forEach((id) => publicIdSet.add(id));
+  } catch {
+    // Non-fatal if FTS query has no valid tokens
+  }
+
+  try {
+    const vectorDB = getVectorDbClass();
+    if (typeof vectorDB.performSimilaritySearch === "function") {
+      const { sources = [] } = await vectorDB.performSimilaritySearch({
+        namespace: knowledgeVectorNamespace(workspace.id),
+        input: queryText,
+        LLMConnector: llmConnector,
+        similarityThreshold: 0.25,
+        topN: 8,
+        rerank: false,
+      });
+      for (const src of sources) {
+        if (src?.id && /^MAT-[A-F0-9]{8}$/i.test(src.id)) {
+          publicIdSet.add(src.id);
+        }
+      }
+    }
+  } catch {
+    // Non-fatal if vector namespace does not exist yet
+  }
+
+  if (publicIdSet.size === 0) return [];
+
+  return prisma.knowledge_materials.findMany({
+    where: {
+      workspaceId: workspace.id,
+      archivedAt: null,
+      publicId: { in: Array.from(publicIdSet) },
+    },
+    take: 10,
+  });
+}
+
+function buildIngestionPrompt(rawContent, candidates = []) {
+  const candidateBlock =
+    candidates.length > 0
+      ? `\nExisting Workspace Materials for comparison:\n${candidates
+          .map(
+            (c) =>
+              `- [${c.publicId}] (${c.kind}/${c.status || "UNSET"}) ${c.title}: ${c.content}`
+          )
+          .join("\n")}\n`
+      : "\nNo existing candidate Materials found.\n";
+
   return [
     {
       role: "system",
-      content: `You are a Knowledge Memory analyzer. Decompose the user's intentional learning input into one or more atomic, self-contained Materials.
+      content: `You are a Knowledge Memory analyzer. Decompose the user's intentional learning input into one or more atomic, self-contained Materials and compare against existing candidates.
 Return ONLY valid JSON matching this exact schema:
 {
   "materials": [
@@ -79,14 +142,17 @@ Return ONLY valid JSON matching this exact schema:
       "title": "Short concise title (max 80 chars)",
       "content": "Self-contained, clear statement of the knowledge",
       "kind": "fact | decision | concept | procedure | lesson | requirement",
-      "status": "IDEA | PROPOSED"
+      "status": "IDEA | PROPOSED",
+      "classification": "new | semantic_duplicate | extension",
+      "matchedPublicId": "MAT-XXXXXXXX or null"
     }
   ]
 }
 Rules:
 - Never output CONFIRMED, SUPERSEDED, or REJECTED.
+- Use "semantic_duplicate" with the exact matchedPublicId ONLY when the meaning is truly equivalent to an existing Material.
 - Do not over-split a single coherent thought.
-- Preserve the user's original language.`,
+- Preserve the user's original language.${candidateBlock}`,
     },
     {
       role: "user",
@@ -105,6 +171,8 @@ function normalizeExtractedMaterials(parsed, fallbackContent) {
         content: trimmed,
         kind: "fact",
         status: "PROPOSED",
+        classification: "new",
+        matchedPublicId: null,
       },
     ];
   }
@@ -121,8 +189,49 @@ function normalizeExtractedMaterials(parsed, fallbackContent) {
       const status = ALLOWED_INGESTION_STATUSES.has(m.status)
         ? m.status
         : "PROPOSED";
-      return { title, content, kind, status };
+      const classification =
+        typeof m.classification === "string" ? m.classification : "new";
+      const matchedPublicId =
+        typeof m.matchedPublicId === "string" && m.matchedPublicId.trim()
+          ? m.matchedPublicId.trim()
+          : null;
+      return { title, content, kind, status, classification, matchedPublicId };
     });
+}
+
+async function reinforceExistingMaterial(material, rawInputId) {
+  const updated = await prisma.knowledge_materials.update({
+    where: { id: material.id },
+    data: {
+      reinforcementCount: { increment: 1 },
+      salience: reinforceSalience(material.salience),
+      lastUsedAt: new Date(),
+    },
+  });
+
+  await prisma.knowledge_material_sources.upsert({
+    where: {
+      materialId_rawInputId: {
+        materialId: material.id,
+        rawInputId,
+      },
+    },
+    create: {
+      materialId: material.id,
+      rawInputId,
+    },
+    update: {},
+  });
+
+  return {
+    id: updated.id,
+    publicId: updated.publicId,
+    title: updated.title,
+    kind: updated.kind,
+    status: updated.status,
+    salience: updated.salience,
+    reinforcementCount: updated.reinforcementCount,
+  };
 }
 
 async function processIngestionRun(runId) {
@@ -142,13 +251,68 @@ async function processIngestionRun(runId) {
   });
 
   try {
+    // Step 1: Exact SHA-256 duplicate short-circuit (zero LLM calls)
+    const priorExactInputs = await prisma.knowledge_raw_inputs.findMany({
+      where: {
+        workspaceId: run.workspaceId,
+        contentHash: run.rawInput.contentHash,
+        id: { not: run.rawInputId },
+      },
+      include: {
+        materialLinks: {
+          include: { material: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    });
+
+    const exactMaterialsMap = new Map();
+    for (const prior of priorExactInputs) {
+      for (const link of prior.materialLinks) {
+        if (link.material && !link.material.archivedAt) {
+          exactMaterialsMap.set(link.material.id, link.material);
+        }
+      }
+    }
+
+    if (exactMaterialsMap.size > 0) {
+      const reinforcedMaterials = [];
+      for (const mat of exactMaterialsMap.values()) {
+        reinforcedMaterials.push(
+          await reinforceExistingMaterial(mat, run.rawInputId)
+        );
+      }
+
+      return await prisma.knowledge_ingestion_runs.update({
+        where: { id: runId },
+        data: {
+          status: "completed",
+          resultSummaryJson: JSON.stringify({
+            exactDuplicate: true,
+            createdMaterials: [],
+            reinforcedMaterials,
+            pendingActions: [],
+          }),
+          completedAt: new Date(),
+        },
+      });
+    }
+
+    // Step 2: Resolve LLM & retrieve hybrid candidates (FTS5 + isolated vector namespace)
     const { connector: llmConnector } = await resolveProviderConnector({
       workspace: run.workspace,
       prompt: run.rawInput.content,
     });
+    const candidates = await retrieveCandidateMaterials(
+      run.workspace,
+      run.rawInput.content,
+      llmConnector
+    );
 
+    // Step 3: Consolidated LLM analysis with JSON repair
     const completion = await llmConnector.getChatCompletion(
-      buildIngestionPrompt(run.rawInput.content),
+      buildIngestionPrompt(run.rawInput.content, candidates),
       { temperature: 0.1 }
     );
     const responseText =
@@ -159,7 +323,25 @@ async function processIngestionRun(runId) {
     const extracted = normalizeExtractedMaterials(parsed, run.rawInput.content);
 
     const createdMaterials = [];
+    const reinforcedMaterials = [];
+
     for (const item of extracted) {
+      if (item.classification === "semantic_duplicate" && item.matchedPublicId) {
+        const matched = await prisma.knowledge_materials.findFirst({
+          where: {
+            workspaceId: run.workspaceId,
+            publicId: item.matchedPublicId,
+            archivedAt: null,
+          },
+        });
+        if (matched) {
+          reinforcedMaterials.push(
+            await reinforceExistingMaterial(matched, run.rawInputId)
+          );
+          continue;
+        }
+      }
+
       const publicId = generateMaterialPublicId();
       const normalizedContent = normalizeVietnamese(
         `${item.title} ${item.content}`
@@ -191,17 +373,16 @@ async function processIngestionRun(runId) {
       });
     }
 
-    const resultSummary = {
-      createdMaterials,
-      reinforcedMaterials: [],
-      pendingActions: [],
-    };
-
     return await prisma.knowledge_ingestion_runs.update({
       where: { id: runId },
       data: {
         status: "completed",
-        resultSummaryJson: JSON.stringify(resultSummary),
+        resultSummaryJson: JSON.stringify({
+          exactDuplicate: false,
+          createdMaterials,
+          reinforcedMaterials,
+          pendingActions: [],
+        }),
         completedAt: new Date(),
       },
     });
@@ -251,7 +432,8 @@ async function submitRawInput({
         workspaceId: workspace.id,
         rawInputId: createdRawInput.id,
         status: "queued",
-        provider: workspace.knowledgeAnalysisProvider || workspace.chatProvider || null,
+        provider:
+          workspace.knowledgeAnalysisProvider || workspace.chatProvider || null,
         model: workspace.knowledgeAnalysisModel || workspace.chatModel || null,
       },
     });
@@ -265,8 +447,33 @@ async function submitRawInput({
   return { rawInput, run };
 }
 
+/**
+ * Idempotently retry a failed Ingestion Run in the given Workspace.
+ */
+async function retryIngestionRun(workspaceId, runId) {
+  const existing = await prisma.knowledge_ingestion_runs.findFirst({
+    where: { id: runId, workspaceId },
+  });
+  if (!existing) return null;
+  if (existing.status !== "failed") return existing;
+
+  const updated = await prisma.knowledge_ingestion_runs.update({
+    where: { id: runId },
+    data: {
+      status: "queued",
+      errorMessage: null,
+      completedAt: null,
+    },
+  });
+
+  const queue = getWorkspaceQueue(workspaceId);
+  queue.add(() => processIngestionRun(updated.id));
+  return updated;
+}
+
 module.exports = {
   submitRawInput,
+  retryIngestionRun,
   processIngestionRun,
   parseAnalyzerJson,
 };

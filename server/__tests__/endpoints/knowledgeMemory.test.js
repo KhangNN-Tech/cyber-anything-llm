@@ -302,4 +302,168 @@ describe("Knowledge Memory — Ticket 01 Core Intentional Learning & Drawer", ()
     );
     expect(finishedRun.status).toBe("completed");
   });
+
+  it("short-circuits exact SHA-256 duplicates without calling LLM and reinforces Salience", async () => {
+    const content = "Hệ thống ưu tiên lưu trữ cục bộ bằng SQLite.";
+    mockLlmConnector.getChatCompletion.mockResolvedValueOnce({
+      textResponse: JSON.stringify({
+        materials: [
+          {
+            title: "Lưu trữ cục bộ",
+            content,
+            kind: "decision",
+            status: "PROPOSED",
+            classification: "new",
+          },
+        ],
+      }),
+    });
+    const first = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/learn`,
+      { content, triggerType: "slash_learn" }
+    );
+    expect(first.status).toBe(202);
+    const firstRun = await waitForRunComplete(app, wsA.slug, first.body.run.id);
+    expect(firstRun.status).toBe("completed");
+    expect(mockLlmConnector.getChatCompletion).toHaveBeenCalledTimes(1);
+
+    mockLlmConnector.getChatCompletion.mockClear();
+
+    // Submit exact same content again
+    const second = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/learn`,
+      { content, triggerType: "slash_learn" }
+    );
+    expect(second.status).toBe(202);
+    const secondRun = await waitForRunComplete(
+      app,
+      wsA.slug,
+      second.body.run.id
+    );
+    expect(secondRun.status).toBe("completed");
+    expect(mockLlmConnector.getChatCompletion).not.toHaveBeenCalled();
+    expect(secondRun.resultSummary.reinforcedMaterials.length).toBeGreaterThan(0);
+
+    // Search with unaccented Vietnamese query via FTS5
+    const searchRes = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/materials?q=luu+tru+cuc+bo`
+    );
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.materials.length).toBeGreaterThan(0);
+    const reinforced = searchRes.body.materials.find(
+      (m) =>
+        m.publicId === secondRun.resultSummary.reinforcedMaterials[0].publicId
+    );
+    expect(reinforced.reinforcementCount).toBeGreaterThanOrEqual(2);
+    expect(reinforced.salience).toBeGreaterThan(1.0);
+  });
+
+  it("recovers from malformed/fenced JSON (AgentCli) and handles semantic_duplicate reinforcement", async () => {
+    const existingList = await request(
+      app,
+      "GET",
+      `/workspaces/${wsA.slug}/knowledge/materials`
+    );
+    const existingPublicId = existingList.body.materials[0].publicId;
+
+    // Simulate AgentCli fenced + slightly malformed JSON (trailing comma)
+    mockLlmConnector.getChatCompletion.mockResolvedValueOnce({
+      textResponse: `Here is the analysis:\n\`\`\`json\n{\n  "materials": [\n    {\n      "title": "Primary database",\n      "content": "SQLite with FTS5 is our local DB",\n      "kind": "decision",\n      "status": "PROPOSED",\n      "classification": "semantic_duplicate",\n      "matchedPublicId": "${existingPublicId}",\n    }\n  ]\n}\n\`\`\``,
+    });
+
+    const res = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/learn`,
+      {
+        content: "We use SQLite + FTS5 locally as our primary database.",
+        triggerType: "message_action",
+      }
+    );
+    const run = await waitForRunComplete(app, wsA.slug, res.body.run.id);
+    expect(run.status).toBe("completed");
+    expect(run.resultSummary.createdMaterials).toHaveLength(0);
+    expect(run.resultSummary.reinforcedMaterials).toHaveLength(1);
+    expect(run.resultSummary.reinforcedMaterials[0].publicId).toBe(
+      existingPublicId
+    );
+  });
+
+  it("retries failed Ingestion Runs idempotently without creating duplicate Materials", async () => {
+    mockLlmConnector.getChatCompletion.mockRejectedValueOnce(
+      new Error("CLI timeout")
+    );
+
+    const submit = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/learn`,
+      {
+        content: "Retry test unique knowledge statement 9981",
+        triggerType: "slash_learn",
+      }
+    );
+    const failedRun = await waitForRunComplete(
+      app,
+      wsA.slug,
+      submit.body.run.id
+    );
+    expect(failedRun.status).toBe("failed");
+    expect(failedRun.errorMessage).toContain("CLI timeout");
+
+    // Retry should succeed
+    const retryRes = await request(
+      app,
+      "POST",
+      `/workspaces/${wsA.slug}/knowledge/runs/${failedRun.id}/retry`
+    );
+    expect(retryRes.status).toBe(202);
+    const retriedRun = await waitForRunComplete(
+      app,
+      wsA.slug,
+      failedRun.id
+    );
+    expect(retriedRun.status).toBe("completed");
+    expect(retriedRun.resultSummary.createdMaterials).toHaveLength(1);
+  });
+
+  it("applies time decay to unconfirmed Materials while preserving Decay Floor for CONFIRMED/pinned Materials", () => {
+    const {
+      computeEffectiveSalience,
+      DECAY_FLOOR,
+    } = require("../../utils/knowledgeMemory/salience");
+    const oneYearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+
+    const oldIdea = computeEffectiveSalience({
+      salience: 1.0,
+      status: "IDEA",
+      pinned: false,
+      lastUsedAt: oneYearAgo,
+      updatedAt: oneYearAgo,
+    });
+    const oldConfirmed = computeEffectiveSalience({
+      salience: 1.0,
+      status: "CONFIRMED",
+      pinned: false,
+      lastUsedAt: oneYearAgo,
+      updatedAt: oneYearAgo,
+    });
+    const oldPinned = computeEffectiveSalience({
+      salience: 1.0,
+      status: "IDEA",
+      pinned: true,
+      lastUsedAt: oneYearAgo,
+      updatedAt: oneYearAgo,
+    });
+
+    expect(oldIdea).toBeLessThan(DECAY_FLOOR);
+    expect(oldConfirmed).toBeGreaterThanOrEqual(DECAY_FLOOR);
+    expect(oldPinned).toBeGreaterThanOrEqual(DECAY_FLOOR);
+  });
 });

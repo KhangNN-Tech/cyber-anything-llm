@@ -6,7 +6,10 @@ const {
   ROLES,
 } = require("../utils/middleware/multiUserProtected");
 const { validWorkspaceSlug } = require("../utils/middleware/validWorkspace");
-const { submitRawInput } = require("../utils/knowledgeMemory/ingestionPipeline");
+const {
+  submitRawInput,
+  retryIngestionRun,
+} = require("../utils/knowledgeMemory/ingestionPipeline");
 const { searchMaterialsFts } = require("../utils/knowledgeMemory/ftsIndex");
 
 function serializeRun(run) {
@@ -98,6 +101,30 @@ function knowledgeMemoryEndpoints(app) {
         return response.status(200).json({ run: serializeRun(run) });
       } catch (error) {
         console.error("[KnowledgeMemory] get run error:", error);
+        return response.status(500).json({ error: error.message });
+      }
+    }
+  );
+
+  app.post(
+    "/workspaces/:slug/knowledge/runs/:runId/retry",
+    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    async (request, response) => {
+      try {
+        const workspace = response.locals.workspace;
+        const runId = Number(request.params.runId);
+        if (!Number.isInteger(runId)) {
+          return response.status(400).json({ error: "Invalid runId." });
+        }
+
+        const run = await retryIngestionRun(workspace.id, runId);
+        if (!run) {
+          return response.status(404).json({ error: "Ingestion run not found." });
+        }
+
+        return response.status(202).json({ run: serializeRun(run) });
+      } catch (error) {
+        console.error("[KnowledgeMemory] retry run error:", error);
         return response.status(500).json({ error: error.message });
       }
     }
