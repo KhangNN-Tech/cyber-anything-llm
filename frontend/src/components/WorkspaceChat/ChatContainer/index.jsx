@@ -38,6 +38,7 @@ import ChatSettingsMenu from "./ChatSettingsMenu";
 import { ChatSidebarProvider } from "./ChatSidebar";
 import SourcesSidebar from "./SourcesSidebar";
 import MemoriesSidebar from "./MemoriesSidebar";
+import KnowledgeMemorySidebar from "./KnowledgeMemorySidebar";
 import ActiveGenerationGuard from "./ActiveGenerationGuard";
 
 export default function ChatContainer({
@@ -518,6 +519,7 @@ export default function ChatContainer({
             <ChatTooltips />
           </div>
           <MemoriesSidebar workspace={workspace} />
+          <KnowledgeMemorySidebar workspace={workspace} />
         </div>
       </ChatSidebarProvider>
     );

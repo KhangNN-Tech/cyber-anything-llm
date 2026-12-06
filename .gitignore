@@ -13,3 +13,4 @@ yarn.lock
 dist/
 macos/.build/
 macos/.swiftpm/
+.scratch/

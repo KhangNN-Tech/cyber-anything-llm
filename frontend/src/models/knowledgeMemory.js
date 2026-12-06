@@ -1,0 +1,41 @@
+import { API_BASE } from "@/utils/constants";
+import { baseHeaders } from "@/utils/request";
+
+const KnowledgeMemory = {
+  learn: async function (
+    slug,
+    { content, triggerType = "composer_toggle", sourceChatId = null }
+  ) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/learn`, {
+      method: "POST",
+      headers: baseHeaders(),
+      body: JSON.stringify({ content, triggerType, sourceChatId }),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  getRun: async function (slug, runId) {
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/runs/${runId}`, {
+      method: "GET",
+      headers: baseHeaders(),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ error: e.message }));
+  },
+
+  listMaterials: async function (slug, { q = "", archived = false } = {}) {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (archived) params.set("archived", "true");
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return fetch(`${API_BASE}/workspaces/${slug}/knowledge/materials${qs}`, {
+      method: "GET",
+      headers: baseHeaders(),
+    })
+      .then((res) => res.json())
+      .catch((e) => ({ materials: [], error: e.message }));
+  },
+};
+
+export default KnowledgeMemory;

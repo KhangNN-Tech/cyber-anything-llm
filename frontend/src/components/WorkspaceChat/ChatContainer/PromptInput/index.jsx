@@ -403,6 +403,11 @@ export default function PromptInput({
                     textareaRef={textareaRef}
                     autoOpenedToolsRef={autoOpenedToolsRef}
                   />
+                  <LearnModeButton
+                    promptInput={promptInput}
+                    setPromptInput={setPromptInput}
+                    textareaRef={textareaRef}
+                  />
                 </div>
                 <div className="flex gap-x-2 items-center">
                   <WorkspaceModelPicker
@@ -504,6 +509,37 @@ function ToolsButton({
       >
         {t("chat_window.tools")}
       </span>
+    </button>
+  );
+}
+
+function LearnModeButton({ promptInput, setPromptInput, textareaRef }) {
+  const isLearnActive = /^\/(learn|remember)\b/i.test(
+    String(promptInput || "").trim()
+  );
+
+  function handleToggle() {
+    const current = String(promptInput || "");
+    if (isLearnActive) {
+      setPromptInput(current.replace(/^\s*\/(learn|remember)\b\s*/i, ""));
+    } else {
+      setPromptInput(`/learn ${current.replace(/^\s+/, "")}`);
+    }
+    textareaRef.current?.focus();
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleToggle}
+      className={`group border-none cursor-pointer flex items-center justify-center h-6 px-2 rounded-full transition-colors ${
+        isLearnActive
+          ? "bg-sky-600/30 text-sky-300 light:bg-sky-100 light:text-sky-700"
+          : "hover:bg-zinc-700 light:hover:bg-slate-200 text-zinc-300 light:text-slate-600"
+      }`}
+      title="Toggle /learn mode to save knowledge into Workspace Knowledge Memory"
+    >
+      <span className="text-xs font-medium">Learn</span>
     </button>
   );
 }

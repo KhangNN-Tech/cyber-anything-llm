@@ -140,6 +140,10 @@ model workspaces {
   queryRefusalResponse         String?
   vectorSearchMode             String?                        @default("default")
   router_id                    Int? // No relation to prevent whole table migration (SQLite limitation)
+  knowledgeMemoryEnabled       Boolean?                       @default(true) @map("knowledge_memory_enabled")
+  knowledgeAnalysisProvider    String?                        @map("knowledge_analysis_provider")
+  knowledgeAnalysisModel       String?                        @map("knowledge_analysis_model")
+  knowledgeAllowMemberReview   Boolean?                       @default(false) @map("knowledge_allow_member_review")
   workspace_users              workspace_users[]
   documents                    workspace_documents[]
   workspace_suggested_messages workspace_suggested_messages[]
@@ -149,6 +153,9 @@ model workspaces {
   prompt_history               prompt_history[]
   workspace_parsed_files       workspace_parsed_files[]
   memories                     memories[]
+  knowledge_raw_inputs         knowledge_raw_inputs[]
+  knowledge_materials          knowledge_materials[]
+  knowledge_ingestion_runs     knowledge_ingestion_runs[]
 }
 
 model workspace_threads {
@@ -485,4 +492,81 @@ model model_router_rules {
   @@unique([router_id, title])
   @@index([router_id])
   @@index([router_id, enabled, priority])
+}
+
+model knowledge_raw_inputs {
+  id           Int                          @id @default(autoincrement())
+  workspaceId  Int                          @map("workspace_id")
+  userId       Int?                         @map("user_id")
+  sourceChatId Int?                         @map("source_chat_id")
+  content      String
+  contentHash  String                       @map("content_hash")
+  triggerType  String                       @default("slash_learn") @map("trigger_type")
+  createdAt    DateTime                     @default(now()) @map("created_at")
+
+  workspace      workspaces                   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  materialLinks  knowledge_material_sources[]
+  ingestionRuns  knowledge_ingestion_runs[]
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, contentHash])
+}
+
+model knowledge_materials {
+  id                 Int                          @id @default(autoincrement())
+  publicId           String                       @unique @map("public_id")
+  workspaceId        Int                          @map("workspace_id")
+  title              String
+  content            String
+  normalizedContent  String                       @map("normalized_content")
+  kind               String                       @default("fact")
+  status             String?                      @default("PROPOSED")
+  pinned             Boolean                      @default(false)
+  salience           Float                        @default(1.0)
+  reinforcementCount Int                          @default(1) @map("reinforcement_count")
+  lastUsedAt         DateTime?                    @map("last_used_at")
+  archivedAt         DateTime?                    @map("archived_at")
+  createdByUserId    Int?                         @map("created_by_user_id")
+  confirmedByUserId  Int?                         @map("confirmed_by_user_id")
+  createdAt          DateTime                     @default(now()) @map("created_at")
+  updatedAt          DateTime                     @default(now()) @updatedAt @map("updated_at")
+
+  workspace   workspaces                   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sourceLinks knowledge_material_sources[]
+
+  @@index([workspaceId, status, archivedAt])
+  @@index([workspaceId, createdAt])
+}
+
+model knowledge_material_sources {
+  id         Int                  @id @default(autoincrement())
+  materialId Int                  @map("material_id")
+  rawInputId Int                  @map("raw_input_id")
+  createdAt  DateTime             @default(now()) @map("created_at")
+
+  material knowledge_materials  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  rawInput knowledge_raw_inputs @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
+
+  @@unique([materialId, rawInputId])
+  @@index([rawInputId])
+}
+
+model knowledge_ingestion_runs {
+  id                Int                  @id @default(autoincrement())
+  workspaceId       Int                  @map("workspace_id")
+  rawInputId        Int                  @map("raw_input_id")
+  status            String               @default("queued")
+  provider          String?
+  model             String?
+  resultSummaryJson String?              @map("result_summary_json")
+  errorMessage      String?              @map("error_message")
+  attempts          Int                  @default(0)
+  createdAt         DateTime             @default(now()) @map("created_at")
+  completedAt       DateTime?            @map("completed_at")
+
+  workspace workspaces           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rawInput  knowledge_raw_inputs @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([rawInputId])
 }
