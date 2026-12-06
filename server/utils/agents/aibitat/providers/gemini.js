@@ -4,6 +4,7 @@ const Provider = require("./ai-provider.js");
 const { temperatureParam } = require("./helpers/tooled.js");
 const { RetryError } = require("../error.js");
 const { safeJsonParse } = require("../../../http");
+const { extractReasoningContent } = require("../../../helpers/chat/responses");
 const { v4 } = require("uuid");
 
 /**
@@ -286,6 +287,7 @@ class GeminiProvider extends Provider {
 
       const completion = {
         content: "",
+        reasoningText: "",
         /** @type {null|{name: string, call_id: string, arguments: string|object}} */
         functionCall: null,
       };
@@ -301,7 +303,18 @@ class GeminiProvider extends Provider {
 
         // Capture usage from final chunk (when stream_options.include_usage is true)
         if (chunk?.usage) usage = chunk.usage;
-        const { content, tool_calls } = chunk?.choices?.[0]?.delta || {};
+        const delta = chunk?.choices?.[0]?.delta || {};
+        const reasoningToken = extractReasoningContent(delta);
+        if (reasoningToken) {
+          completion.reasoningText += reasoningToken;
+          eventHandler?.("reportStreamEvent", {
+            type: "agentThoughtChunk",
+            uuid: `${msgUUID}:thought`,
+            content: reasoningToken,
+          });
+        }
+
+        const { content, tool_calls } = delta;
 
         if (content) {
           completion.content += content;
@@ -332,6 +345,9 @@ class GeminiProvider extends Provider {
           eventHandler?.("reportStreamEvent", {
             type: "toolCallInvocation",
             uuid: `${msgUUID}:tool_call_invocation`,
+            toolName: completion.functionCall.name,
+            argumentsText: completion.functionCall.arguments,
+            status: "preparing",
             content: `Assembling Tool Call: ${completion.functionCall.name}(${completion.functionCall.arguments})`,
           });
         }
@@ -346,6 +362,7 @@ class GeminiProvider extends Provider {
         );
         return {
           textResponse: completion.content,
+          reasoningText: completion.reasoningText,
           functionCall: {
             id: completion.functionCall.call_id,
             name: completion.functionCall.name,
@@ -359,6 +376,7 @@ class GeminiProvider extends Provider {
 
       return {
         textResponse: completion.content,
+        reasoningText: completion.reasoningText,
         functionCall: null,
         cost: this.getCost(),
         uuid: msgUUID,
@@ -418,12 +436,14 @@ class GeminiProvider extends Provider {
 
       /** @type {OpenAI.OpenAI.Chat.ChatCompletionMessage} */
       const completion = response.choices[0].message;
+      const reasoningText = extractReasoningContent(completion) || "";
       const cost = this.getCost(response.usage);
       if (completion?.tool_calls?.length > 0) {
         const toolCall = completion.tool_calls[0];
         let functionArgs = safeJsonParse(toolCall.function.arguments, {});
         return {
           textResponse: null,
+          reasoningText,
           functionCall: {
             name: this.prefixToolCall(toolCall.function.name, "strip"),
             arguments: functionArgs,
@@ -438,6 +458,7 @@ class GeminiProvider extends Provider {
 
       return {
         textResponse: completion.content,
+        reasoningText,
         cost,
         usage: this.getUsage(),
       };

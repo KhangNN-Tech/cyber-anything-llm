@@ -29,6 +29,7 @@ import {
   THOUGHT_REGEX_OPEN,
   THOUGHT_REGEX_CLOSE,
   THOUGHT_REGEX_COMPLETE,
+  stripThoughtTags,
 } from "./ThoughtContainer";
 import { MessageActionsProvider } from "./MessageActionsContext";
 import CompletedReplyAnnouncement from "./CompletedReplyAnnouncement";
@@ -247,7 +248,17 @@ function buildMessages({
       index === history.length - 1 && props.role === "assistant";
 
     if (props?.type === "statusResponse" && !!props.content) {
-      pushActivity(acc, props);
+      pushActivity(acc, { ...props, kind: "status" });
+      return acc;
+    }
+
+    if (props?.type === "thoughtChain" && !!props.content) {
+      pushActivity(acc, { ...props, kind: "thought" });
+      return acc;
+    }
+
+    if (props?.type === "toolCallInvocation") {
+      pushActivity(acc, { ...props, kind: "tool" });
       return acc;
     }
 
@@ -320,15 +331,88 @@ function buildMessages({
         />
       );
     } else {
-      // Assistant replies can carry a <think> segment. Split it into the
-      // activity chain so it rolls up with any surrounding agent statuses;
-      // only the visible remainder renders as an actual message, which is
-      // what breaks the chain.
-      if (props.role === "assistant" && typeof props.content === "string") {
+      // Persisted agent runs carry an `activityTrace` array of thoughts,
+      // tool calls, and status events so the toggleable thinking/activity
+      // panel renders right above the response even after reloading.
+      if (
+        props.role === "assistant" &&
+        Array.isArray(props.activityTrace) &&
+        props.activityTrace.length > 0
+      ) {
+        const persistedThoughts = new Set();
+        for (const step of props.activityTrace) {
+          if (!step) continue;
+          if (step.kind === "thought" && step.content) {
+            persistedThoughts.add(stripThoughtTags(step.content).trim());
+            pushActivity(acc, {
+              type: "thoughtChain",
+              kind: "thought",
+              uuid: step.id,
+              content: step.content,
+              durationMs: step.durationMs ?? null,
+              startedAt: step.startedAt ?? null,
+              endedAt: step.endedAt ?? null,
+              persisted: true,
+            });
+          } else if (step.kind === "tool" && step.toolName) {
+            pushActivity(acc, {
+              type: "toolCallInvocation",
+              kind: "tool",
+              uuid: step.id,
+              toolName: step.toolName,
+              caller: step.caller || "agent",
+              arguments: step.arguments ?? null,
+              resultPreview: step.resultPreview ?? null,
+              status: step.status || "complete",
+              error: step.error ?? null,
+              durationMs: step.durationMs ?? null,
+              startedAt: step.startedAt ?? null,
+              endedAt: step.endedAt ?? null,
+              content: step.toolName,
+              persisted: true,
+            });
+          } else if (step.kind === "status" && step.content) {
+            pushActivity(acc, {
+              type: "statusResponse",
+              kind: "status",
+              uuid: step.id,
+              content: step.content,
+              durationMs: step.durationMs ?? null,
+              startedAt: step.startedAt ?? null,
+              endedAt: step.endedAt ?? null,
+              persisted: true,
+            });
+          }
+        }
+
+        if (typeof props.content === "string") {
+          const { thought, hasVisible } = splitAssistantThought(props);
+          const cleanedThought = thought
+            ? stripThoughtTags(thought).trim()
+            : "";
+          if (cleanedThought && !persistedThoughts.has(cleanedThought)) {
+            pushActivity(acc, {
+              type: "thoughtChain",
+              kind: "thought",
+              uuid: props.uuid ? `thought-${props.uuid}` : undefined,
+              content: thought,
+            });
+          }
+          if (!hasVisible) return acc;
+        }
+      } else if (
+        props.role === "assistant" &&
+        typeof props.content === "string"
+      ) {
+        // Assistant replies can carry a <think> segment. Split it into the
+        // activity chain so it rolls up with any surrounding agent statuses;
+        // only the visible remainder renders as an actual message, which is
+        // what breaks the chain.
         const { thought, hasVisible } = splitAssistantThought(props);
         if (thought) {
           pushActivity(acc, {
             type: "thoughtChain",
+            kind: "thought",
             uuid: props.uuid ? `thought-${props.uuid}` : undefined,
             content: thought,
           });

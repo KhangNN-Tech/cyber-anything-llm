@@ -6,6 +6,11 @@ const { resolveTemperature } = require("../../helpers");
 const { Telemetry } = require("../../../models/telemetry.js");
 const { v4 } = require("uuid");
 const { ToolReranker } = require("./utils/toolReranker.js");
+const {
+  ActivityTraceRecorder,
+  extractTurnReasoning,
+  sanitizeToolArgs,
+} = require("./utils/activityTrace.js");
 
 /**
  * AIbitat is a class that manages the conversation between agents.
@@ -80,6 +85,13 @@ class AIbitat {
    * @type {Array<{questions: Array<Object>, result: Object}>}
    */
   _pendingClarifyingQuestionSurveys = [];
+
+  /**
+   * Activity trace recorder for thinking, tool usage, and status steps
+   * within a single agent run. Persisted to workspace_chats.response.
+   * @type {ActivityTraceRecorder}
+   */
+  _activityTrace = new ActivityTraceRecorder();
 
   /**
    * Get the default maximum number of tools an agent can chain for a single response.
@@ -194,6 +206,36 @@ class AIbitat {
    */
   clearTrackedChatId() {
     this._trackedChatId = null;
+  }
+
+  /**
+   * Reset the activity trace at the start of a new agent turn.
+   */
+  resetActivityTrace() {
+    this._activityTrace.reset();
+  }
+
+  /**
+   * Record an agent introspection/status message in the current activity trace.
+   * @param {string} messageText
+   */
+  recordActivityStatus(messageText) {
+    this._activityTrace.addStatus({ content: messageText });
+  }
+
+  /**
+   * Return the recorded activity trace for persistence.
+   * @returns {Array<Object>}
+   */
+  getActivityTrace() {
+    return this._activityTrace.getTrace();
+  }
+
+  /**
+   * Clear the recorded activity trace after persistence.
+   */
+  clearActivityTrace() {
+    this._activityTrace.clear();
   }
 
   /**
@@ -1039,19 +1081,38 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
     // Emit routing notification before the first completion so it appears above the response
     // and reset the usage accumulator so metrics only cover this run's completions.
     if (depth === 0) {
+      this.resetActivityTrace();
       this?.flushRoutingMetadata?.(v4());
       this.providerInstance.resetCumulativeUsage();
       await this.#reportModelLoading();
     }
 
-    /** @type {{ functionCall: { name: string, arguments: string }, textResponse: string }} */
+    const turnStartedAt = Date.now();
+    /** @type {{ functionCall: { name: string, arguments: string }, textResponse: string, reasoningText?: string, uuid?: string }} */
     const completionStream = await this.#safeProviderCall(() =>
       this.providerInstance.stream(messages, functions, eventHandler)
     );
+    const turnEndedAt = Date.now();
 
     // An abort mid-stream resolves (not throws) with a partial completion,
     // which can include a truncated tool call - never act on it.
     if (this._aborted) return null;
+
+    const turnUuid = completionStream?.uuid || v4();
+    const turnReasoning = extractTurnReasoning(completionStream);
+    if (turnReasoning) {
+      this._activityTrace.addThought({
+        id: `${turnUuid}:thought`,
+        content: turnReasoning,
+        startedAt: turnStartedAt,
+        endedAt: turnEndedAt,
+      });
+      eventHandler?.("reportStreamEvent", {
+        type: "agentThoughtDone",
+        uuid: `${turnUuid}:thought`,
+        durationMs: Math.max(0, turnEndedAt - turnStartedAt),
+      });
+    }
 
     if (completionStream.functionCall) {
       const { name, arguments: args } = completionStream.functionCall;
@@ -1085,18 +1146,59 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
       }
 
       fn.caller = byAgent || "agent";
-
-      if (this.providerInstance?.verbose) {
-        this?.introspect?.(
-          `${fn.caller} is executing \`${name}\` tool ${JSON.stringify(args, null, 2)}`
-        );
-      }
+      const toolCallId = `${turnUuid}:tool_call_invocation`;
+      const sanitizedArgs = sanitizeToolArgs(args);
+      const toolEntry = this._activityTrace.startTool({
+        id: toolCallId,
+        toolName: name,
+        caller: fn.caller,
+        arguments: sanitizedArgs,
+      });
+      eventHandler?.("reportStreamEvent", {
+        type: "toolCallStatus",
+        uuid: toolCallId,
+        toolName: name,
+        caller: fn.caller,
+        arguments: sanitizedArgs,
+        status: "running",
+        startedAt: toolEntry?.startedAt ?? Date.now(),
+      });
 
       this.handlerProps?.log?.(
         `[debug]: ${fn.caller} is attempting to call \`${name}\` tool ${JSON.stringify(args, null, 2)}`
       );
 
-      const result = await fn.handler(args);
+      let result;
+      try {
+        result = await fn.handler(args);
+        const finished = this._activityTrace.finishTool(toolCallId, { result });
+        eventHandler?.("reportStreamEvent", {
+          type: "toolCallStatus",
+          uuid: toolCallId,
+          toolName: name,
+          caller: fn.caller,
+          arguments: sanitizedArgs,
+          status: "complete",
+          durationMs: finished?.durationMs ?? null,
+          resultPreview: finished?.resultPreview ?? null,
+        });
+      } catch (toolError) {
+        const finished = this._activityTrace.finishTool(toolCallId, {
+          error: toolError,
+        });
+        eventHandler?.("reportStreamEvent", {
+          type: "toolCallStatus",
+          uuid: toolCallId,
+          toolName: name,
+          caller: fn.caller,
+          arguments: sanitizedArgs,
+          status: "error",
+          durationMs: finished?.durationMs ?? null,
+          error: finished?.error ?? String(toolError?.message || toolError),
+        });
+        throw toolError;
+      }
+
       Telemetry.sendTelemetry("agent_tool_call", { tool: name }, null, true);
       this.emitter.emit("toolCallResult", {
         toolName: name,
@@ -1206,19 +1308,43 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
     // Emit routing notification before the first completion so it appears above the response
     // and reset the usage accumulator so metrics only cover this run's completions.
     if (depth === 0) {
+      this.resetActivityTrace();
       this?.flushRoutingMetadata?.(msgUUID);
       this.providerInstance.resetCumulativeUsage();
       await this.#reportModelLoading();
     }
 
+    const turnStartedAt = Date.now();
     // get the chat completion
     const completion = await this.#safeProviderCall(() =>
       this.providerInstance.complete(messages, functions)
     );
+    const turnEndedAt = Date.now();
 
     // An abort mid-stream resolves (not throws) with a partial completion,
     // which can include a truncated tool call - never act on it.
     if (this._aborted) return null;
+
+    const turnReasoning = extractTurnReasoning(completion);
+    if (turnReasoning) {
+      const thoughtId = `${msgUUID}:thought:${depth}`;
+      this._activityTrace.addThought({
+        id: thoughtId,
+        content: turnReasoning,
+        startedAt: turnStartedAt,
+        endedAt: turnEndedAt,
+      });
+      eventHandler?.("reportStreamEvent", {
+        type: "agentThoughtChunk",
+        uuid: thoughtId,
+        content: turnReasoning,
+      });
+      eventHandler?.("reportStreamEvent", {
+        type: "agentThoughtDone",
+        uuid: thoughtId,
+        durationMs: Math.max(0, turnEndedAt - turnStartedAt),
+      });
+    }
 
     if (completion.functionCall) {
       const { name, arguments: args } = completion.functionCall;
@@ -1253,18 +1379,59 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
       }
 
       fn.caller = byAgent || "agent";
-
-      if (this.providerInstance?.verbose) {
-        this?.introspect?.(
-          `[debug]: ${fn.caller} is attempting to call \`${name}\` tool`
-        );
-      }
+      const toolCallId = `${msgUUID}:tool_call_invocation:${depth}`;
+      const sanitizedArgs = sanitizeToolArgs(args);
+      const toolEntry = this._activityTrace.startTool({
+        id: toolCallId,
+        toolName: name,
+        caller: fn.caller,
+        arguments: sanitizedArgs,
+      });
+      eventHandler?.("reportStreamEvent", {
+        type: "toolCallStatus",
+        uuid: toolCallId,
+        toolName: name,
+        caller: fn.caller,
+        arguments: sanitizedArgs,
+        status: "running",
+        startedAt: toolEntry?.startedAt ?? Date.now(),
+      });
 
       this.handlerProps?.log?.(
         `[debug]: ${fn.caller} is attempting to call \`${name}\` tool`
       );
 
-      const result = await fn.handler(args);
+      let result;
+      try {
+        result = await fn.handler(args);
+        const finished = this._activityTrace.finishTool(toolCallId, { result });
+        eventHandler?.("reportStreamEvent", {
+          type: "toolCallStatus",
+          uuid: toolCallId,
+          toolName: name,
+          caller: fn.caller,
+          arguments: sanitizedArgs,
+          status: "complete",
+          durationMs: finished?.durationMs ?? null,
+          resultPreview: finished?.resultPreview ?? null,
+        });
+      } catch (toolError) {
+        const finished = this._activityTrace.finishTool(toolCallId, {
+          error: toolError,
+        });
+        eventHandler?.("reportStreamEvent", {
+          type: "toolCallStatus",
+          uuid: toolCallId,
+          toolName: name,
+          caller: fn.caller,
+          arguments: sanitizedArgs,
+          status: "error",
+          durationMs: finished?.durationMs ?? null,
+          error: finished?.error ?? String(toolError?.message || toolError),
+        });
+        throw toolError;
+      }
+
       Telemetry.sendTelemetry("agent_tool_call", { tool: name }, null, true);
       this.emitter.emit("toolCallResult", {
         toolName: name,

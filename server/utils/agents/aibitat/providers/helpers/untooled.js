@@ -226,6 +226,17 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
     if (history[history.length - 1].role !== "user") return null;
 
     const msgUUID = v4();
+    const thinkingPlaceholderUuid = v4();
+    let thinkingPlaceholderRemoved = false;
+    const clearThinkingPlaceholder = () => {
+      if (thinkingPlaceholderRemoved) return;
+      thinkingPlaceholderRemoved = true;
+      eventHandler?.("reportStreamEvent", {
+        type: "removeStatusResponse",
+        uuid: thinkingPlaceholderUuid,
+      });
+    };
+
     let textResponse = "";
     const historyMessages = this.buildToolCallMessages(history, functions);
     const stream = await chatCb({ messages: historyMessages });
@@ -233,7 +244,7 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
 
     eventHandler?.("reportStreamEvent", {
       type: "statusResponse",
-      uuid: v4(),
+      uuid: thinkingPlaceholderUuid,
       content: "Agent is thinking...",
     });
 
@@ -244,36 +255,41 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
 
       const reasoningToken = extractReasoningContent(choice.delta);
       if (reasoningToken) {
+        clearThinkingPlaceholder();
         reasoningText += reasoningToken;
+        eventHandler?.("reportStreamEvent", {
+          type: "agentThoughtChunk",
+          uuid: `${msgUUID}:thought`,
+          content: reasoningToken,
+        });
       }
 
       if (choice.delta?.content) {
         textResponse += choice.delta.content;
-        eventHandler?.("reportStreamEvent", {
-          type: "statusResponse",
-          uuid: msgUUID,
-          content: choice.delta.content,
-        });
       }
     }
 
+    clearThinkingPlaceholder();
     const call = this.parseFuncCall(textResponse);
     if (call === null) {
-      if (reasoningText.trim().length > 0)
-        textResponse = `<think>${reasoningText}</think>${textResponse}`;
-      return { toolCall: null, text: textResponse, uuid: msgUUID };
+      if (reasoningText.trim().length > 0) {
+        eventHandler?.("reportStreamEvent", {
+          type: "agentThoughtDone",
+          uuid: `${msgUUID}:thought`,
+        });
+      }
+      return {
+        toolCall: null,
+        text: textResponse,
+        reasoningText,
+        uuid: msgUUID,
+      };
     }
 
     const { valid, reason } = this.validFuncCall(call, functions);
     if (!valid) {
       this.providerLog(`Invalid function tool call: ${reason}.`);
-      eventHandler?.("reportStreamEvent", {
-        type: "removeStatusResponse",
-        uuid: msgUUID,
-        content:
-          "The model attempted to make an invalid function call - it was ignored.",
-      });
-      return { toolCall: null, text: null, uuid: msgUUID };
+      return { toolCall: null, text: null, reasoningText, uuid: msgUUID };
     }
 
     const { isDuplicate, reason: duplicateReason } =
@@ -282,21 +298,18 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
       this.providerLog(
         `Cannot call ${call.name} again because ${duplicateReason}.`
       );
-      eventHandler?.("reportStreamEvent", {
-        type: "removeStatusResponse",
-        uuid: msgUUID,
-        content:
-          "The model tried to call a function with the same arguments as a previous call - it was ignored.",
-      });
-      return { toolCall: null, text: null, uuid: msgUUID };
+      return { toolCall: null, text: null, reasoningText, uuid: msgUUID };
     }
 
     eventHandler?.("reportStreamEvent", {
       uuid: `${msgUUID}:tool_call_invocation`,
       type: "toolCallInvocation",
+      toolName: call.name,
+      argumentsText: JSON.stringify(call.arguments),
+      status: "preparing",
       content: `Parsed Tool Call: ${call.name}(${JSON.stringify(call.arguments)})`,
     });
-    return { toolCall: call, text: null, uuid: msgUUID };
+    return { toolCall: call, text: null, reasoningText, uuid: msgUUID };
   }
 
   /**
@@ -319,10 +332,12 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
     // eslint-disable-next-line
     try {
       let completion = { content: "" };
+      let streamReasoning = "";
       if (functions.length > 0) {
         const {
           toolCall,
           text,
+          reasoningText = "",
           uuid: msgUUID,
         } = await this.streamingFunctionCall(
           messages,
@@ -330,6 +345,7 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
           chatCallback,
           eventHandler
         );
+        streamReasoning = reasoningText;
 
         if (toolCall !== null) {
           this.providerLog(`Valid tool call found - running ${toolCall.name}.`);
@@ -342,6 +358,8 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
               name: toolCall.name,
               arguments: toolCall.arguments,
             },
+            reasoningText: streamReasoning,
+            uuid: msgUUID,
             cost: 0,
           };
         }
@@ -352,30 +370,14 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
           );
           completion.content = text;
           eventHandler?.("reportStreamEvent", {
-            type: "removeStatusResponse",
-            uuid: msgUUID,
-            content: "No tool call found in the response",
-          });
-          eventHandler?.("reportStreamEvent", {
-            type: "statusResponse",
-            uuid: v4(),
-            content: "Done thinking.",
-          });
-          eventHandler?.("reportStreamEvent", {
             type: "fullTextResponse",
-            uuid: v4(),
+            uuid: msgUUID || v4(),
             content: text,
           });
         }
       }
 
       if (!completion?.content) {
-        eventHandler?.("reportStreamEvent", {
-          type: "statusResponse",
-          uuid: v4(),
-          content: "Done thinking.",
-        });
-
         this.providerLog(
           "Will assume chat completion without tool call inputs."
         );
@@ -394,6 +396,11 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
           const rToken = extractReasoningContent(choice.delta);
           if (rToken) {
             completionReasoning += rToken;
+            eventHandler?.("reportStreamEvent", {
+              type: "agentThoughtChunk",
+              uuid: `${msgUUID}:thought`,
+              content: rToken,
+            });
           }
 
           if (choice.delta?.content) {
@@ -406,8 +413,13 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
           }
         }
 
-        if (completionReasoning.trim().length > 0)
-          completion.content = `<think>${completionReasoning}</think>${completion.content}`;
+        if (completionReasoning.trim().length > 0) {
+          streamReasoning = completionReasoning;
+          eventHandler?.("reportStreamEvent", {
+            type: "agentThoughtDone",
+            uuid: `${msgUUID}:thought`,
+          });
+        }
       }
 
       // The UnTooled class inherited Deduplicator is mostly useful to prevent the agent
@@ -416,6 +428,7 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
       this.deduplicator.reset("runs");
       return {
         textResponse: completion.content,
+        reasoningText: streamReasoning,
         cost: 0,
       };
     } catch (error) {
@@ -478,10 +491,8 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
             : response.choices?.[0]?.message;
       }
 
-      let textResponse = completion.content;
+      const textResponse = completion.content;
       const reasoning = extractReasoningContent(completion);
-      if (reasoning && reasoning.trim().length > 0)
-        textResponse = `<think>${reasoning}</think>${textResponse}`;
 
       // The UnTooled class inherited Deduplicator is mostly useful to prevent the agent
       // from calling the exact same function over and over in a loop within a single chat exchange
@@ -489,6 +500,7 @@ ${JSON.stringify(def.parameters.properties, null, 4)}\n`;
       this.deduplicator.reset("runs");
       return {
         textResponse,
+        reasoningText: reasoning || "",
         cost: 0,
       };
     } catch (error) {

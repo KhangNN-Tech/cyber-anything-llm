@@ -239,6 +239,9 @@ async function responsesTooledStream(
         eventHandler?.("reportStreamEvent", {
           type: "toolCallInvocation",
           uuid: `${msgUUID}:tool_call_invocation`,
+          toolName: completion.functionCall.name,
+          argumentsText: completion.functionCall.arguments,
+          status: "preparing",
           content: `Assembling Tool Call: ${completion.functionCall.name}(${completion.functionCall.arguments})`,
         });
         continue;
@@ -249,6 +252,9 @@ async function responsesTooledStream(
         eventHandler?.("reportStreamEvent", {
           type: "toolCallInvocation",
           uuid: `${msgUUID}:tool_call_invocation`,
+          toolName: completion.functionCall.name,
+          argumentsText: completion.functionCall.arguments,
+          status: "preparing",
           content: `Assembling Tool Call: ${completion.functionCall.name}(${completion.functionCall.arguments})`,
         });
         continue;
@@ -267,6 +273,7 @@ async function responsesTooledStream(
       result.textResponse = `<think>${reasoningText.trim()}</think>${result.textResponse}`;
     return {
       ...result,
+      reasoningText: reasoningText.trim(),
       cost: provider?.getCost?.() ?? 0,
       uuid: msgUUID,
     };

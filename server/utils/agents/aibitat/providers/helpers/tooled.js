@@ -345,6 +345,9 @@ async function tooledStream(
           eventHandler?.("reportStreamEvent", {
             uuid: `${msgUUID}:tool_call_invocation`,
             type: "toolCallInvocation",
+            toolName: toolCallsByIndex[idx].name,
+            argumentsText: toolCallsByIndex[idx].arguments,
+            status: "preparing",
             content: `Assembling Tool Call: ${toolCallsByIndex[idx].name}(${toolCallsByIndex[idx].arguments})`,
           });
         }
@@ -387,6 +390,7 @@ async function tooledStream(
 
   return {
     textResponse,
+    reasoningText: reasoningText.trim(),
     functionCall: result.functionCall,
     uuid: msgUUID,
     usage,
@@ -451,6 +455,7 @@ async function tooledComplete(
     } catch {}
   }
 
+  const reasoning = extractReasoningContent(completion);
   if (completion.tool_calls && completion.tool_calls.length > 0) {
     const toolCall = completion.tool_calls[0];
     const functionArgs = toolCall.function.arguments?.trim()
@@ -460,6 +465,7 @@ async function tooledComplete(
     if (functionArgs === null) {
       return {
         textResponse: null,
+        reasoningText: reasoning || "",
         retryWithError: {
           role: "function",
           name: toolCall.function.name,
@@ -480,6 +486,7 @@ async function tooledComplete(
 
     return {
       textResponse: null,
+      reasoningText: reasoning || "",
       functionCall: {
         id: toolCall.id,
         name: toolCall.function.name,
@@ -493,7 +500,6 @@ async function tooledComplete(
     };
   }
 
-  const reasoning = extractReasoningContent(completion);
   let textResponse = completion.content;
   if (reasoning && reasoning.trim().length > 0) {
     textResponse = `<think>${reasoning}</think>${textResponse}`;
@@ -501,6 +507,7 @@ async function tooledComplete(
 
   return {
     textResponse,
+    reasoningText: reasoning || "",
     cost,
     usage,
   };

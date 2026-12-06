@@ -1617,7 +1617,20 @@ const TRANSLATIONS = {
       "description": "O trenutno napuštate ovu razgovornu sesiju. To će zaustaviti generiranje odgovora i ne postoji mogućnost da se to vrati.",
       "cancel": "Otkazati",
       "confirm": "Nastavite"
-    }
+    },
+    "thinking_step": null,
+    "using_tool": null,
+    "used_tools_one": null,
+    "used_tools_other": null,
+    "thought_for_with_tools_one": null,
+    "thought_for_with_tools_other": null,
+    "tool_preparing": null,
+    "tool_running": null,
+    "tool_done": null,
+    "tool_failed": null,
+    "tool_input": null,
+    "tool_output": null,
+    "tool_error": null
   },
   "profile_settings": {
     "edit_account": "Uredi račun",

@@ -285,6 +285,7 @@ class AnthropicProvider extends Provider {
       const result = {
         functionCall: null,
         textResponse: "",
+        reasoningText: "",
       };
 
       // Track usage from streaming events
@@ -302,6 +303,18 @@ class AnthropicProvider extends Provider {
         }
 
         if (chunk.type === "content_block_start") {
+          if (chunk.content_block.type === "thinking") {
+            const initialThinking = chunk.content_block.thinking || "";
+            if (initialThinking) {
+              result.reasoningText += initialThinking;
+              eventHandler?.("reportStreamEvent", {
+                type: "agentThoughtChunk",
+                uuid: `${msgUUID}:thought`,
+                content: initialThinking,
+              });
+            }
+          }
+
           if (chunk.content_block.type === "text") {
             result.textResponse += chunk.content_block.text;
             eventHandler?.("reportStreamEvent", {
@@ -323,12 +336,24 @@ class AnthropicProvider extends Provider {
             eventHandler?.("reportStreamEvent", {
               type: "toolCallInvocation",
               uuid: `${msgUUID}:tool_call_invocation`,
+              toolName: result.functionCall.name,
+              argumentsText: result.functionCall.arguments,
+              status: "preparing",
               content: `Assembling Tool Call: ${result.functionCall.name}(${result.functionCall.arguments})`,
             });
           }
         }
 
         if (chunk.type === "content_block_delta") {
+          if (chunk.delta.type === "thinking_delta" && chunk.delta.thinking) {
+            result.reasoningText += chunk.delta.thinking;
+            eventHandler?.("reportStreamEvent", {
+              type: "agentThoughtChunk",
+              uuid: `${msgUUID}:thought`,
+              content: chunk.delta.thinking,
+            });
+          }
+
           if (chunk.delta.type === "text_delta") {
             result.textResponse += chunk.delta.text;
             eventHandler?.("reportStreamEvent", {
@@ -343,6 +368,9 @@ class AnthropicProvider extends Provider {
             eventHandler?.("reportStreamEvent", {
               type: "toolCallInvocation",
               uuid: `${msgUUID}:tool_call_invocation`,
+              toolName: result.functionCall.name,
+              argumentsText: result.functionCall.arguments,
+              status: "preparing",
               content: `Assembling Tool Call: ${result.functionCall.name}(${result.functionCall.arguments})`,
             });
           }
@@ -370,6 +398,7 @@ class AnthropicProvider extends Provider {
         });
         return {
           textResponse: result.textResponse,
+          reasoningText: result.reasoningText,
           functionCall: {
             name: result.functionCall.name,
             arguments: result.functionCall.arguments,
@@ -381,6 +410,7 @@ class AnthropicProvider extends Provider {
 
       return {
         textResponse: result.textResponse,
+        reasoningText: result.reasoningText,
         functionCall: null,
         cost: 0,
         uuid: msgUUID,
@@ -437,6 +467,11 @@ class AnthropicProvider extends Provider {
       // Record usage from response (Anthropic uses input_tokens/output_tokens)
       if (response.usage) this.recordUsage(response.usage);
 
+      const thinkingText = response.content
+        .filter((res) => res.type === "thinking" && res.thinking)
+        .map((res) => res.thinking)
+        .join("\n\n");
+
       // We know that we need to call a tool. So we are about to recurse through completions/handleExecution
       // https://docs.anthropic.com/claude/docs/tool-use#how-tool-use-works
       if (response.stop_reason === "tool_use") {
@@ -479,6 +514,7 @@ class AnthropicProvider extends Provider {
         const functionArgs = toolCall.input;
         return {
           result: null,
+          reasoningText: thinkingText,
           functionCall: {
             name: toolCall.name,
             arguments: functionArgs,
@@ -493,6 +529,7 @@ class AnthropicProvider extends Provider {
         textResponse:
           completion?.text ??
           "The model failed to complete the task and return back a valid response.",
+        reasoningText: thinkingText,
         cost: 0,
         usage: this.getUsage(),
       };

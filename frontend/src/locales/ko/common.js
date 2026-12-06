@@ -1385,7 +1385,20 @@ const TRANSLATIONS = {
       "description": "현재 대화를 종료하면 모델이 응답을 생성하는 것을 중단시키고, 이 상태를 되돌릴 수 없습니다.",
       "cancel": "취소",
       "confirm": "계속"
-    }
+    },
+    "thinking_step": null,
+    "using_tool": null,
+    "used_tools_one": null,
+    "used_tools_other": null,
+    "thought_for_with_tools_one": null,
+    "thought_for_with_tools_other": null,
+    "tool_preparing": null,
+    "tool_running": null,
+    "tool_done": null,
+    "tool_failed": null,
+    "tool_input": null,
+    "tool_output": null,
+    "tool_error": null
   },
   "profile_settings": {
     "edit_account": "계정 정보 수정",

@@ -110,6 +110,7 @@ const chatHistory = {
         const outputs = aibitat._pendingOutputs ?? [];
         const clarifyingQuestions =
           aibitat._pendingClarifyingQuestionSurveys ?? [];
+        const activityTrace = aibitat.getActivityTrace?.() ?? [];
         await WorkspaceChats.upsert(aibitat.trackedChatId, {
           workspaceId: Number(invocation.workspace_id),
           prompt,
@@ -121,6 +122,7 @@ const chatHistory = {
             metrics,
             ...(outputs.length > 0 ? { outputs } : {}),
             ...(clarifyingQuestions.length > 0 ? { clarifyingQuestions } : {}),
+            ...(activityTrace.length > 0 ? { activityTrace } : {}),
           },
           user: { id: invocation?.user_id || null },
           threadId: invocation?.thread_id || null,
@@ -145,6 +147,7 @@ const chatHistory = {
         const outputs = aibitat._pendingOutputs ?? [];
         const clarifyingQuestions =
           aibitat._pendingClarifyingQuestionSurveys ?? [];
+        const activityTrace = aibitat.getActivityTrace?.() ?? [];
         const existingSources = options?.sources ?? [];
         await WorkspaceChats.upsert(aibitat.trackedChatId, {
           workspaceId: Number(invocation.workspace_id),
@@ -161,6 +164,7 @@ const chatHistory = {
             metrics,
             ...(outputs.length > 0 ? { outputs } : {}),
             ...(clarifyingQuestions.length > 0 ? { clarifyingQuestions } : {}),
+            ...(activityTrace.length > 0 ? { activityTrace } : {}),
           },
           user: { id: invocation?.user_id || null },
           threadId: invocation?.thread_id || null,
@@ -207,6 +211,7 @@ const chatHistory = {
         aibitat.clearCitations?.();
         aibitat._pendingOutputs = [];
         aibitat.clearClarifyingQuestionSurveys?.();
+        aibitat.clearActivityTrace?.();
         aibitat.clearTrackedChatId();
       },
     };

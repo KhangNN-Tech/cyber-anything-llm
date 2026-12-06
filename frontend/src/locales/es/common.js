@@ -1385,7 +1385,20 @@ const TRANSLATIONS = {
       "description": "A continuación, finalizará esta conversación, lo que impedirá que el modelo genere una respuesta y no podrá recuperarse.",
       "cancel": "Cancelar",
       "confirm": "Continúa"
-    }
+    },
+    "thinking_step": null,
+    "using_tool": null,
+    "used_tools_one": null,
+    "used_tools_other": null,
+    "thought_for_with_tools_one": null,
+    "thought_for_with_tools_other": null,
+    "tool_preparing": null,
+    "tool_running": null,
+    "tool_done": null,
+    "tool_failed": null,
+    "tool_input": null,
+    "tool_output": null,
+    "tool_error": null
   },
   "profile_settings": {
     "edit_account": "Editar cuenta",

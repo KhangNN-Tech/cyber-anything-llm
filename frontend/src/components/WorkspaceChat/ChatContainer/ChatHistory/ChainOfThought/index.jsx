@@ -94,12 +94,14 @@ export function ChainOfThoughtHeader({
       aria-controls={contentId}
       onClick={() => setIsOpen(!isOpen)}
       className={cn(
-        "border-none bg-transparent p-0 flex w-full items-center gap-2 text-zinc-400 transition-colors hover:text-zinc-50 light:text-zinc-500 light:hover:text-zinc-950",
+        "border-none bg-transparent px-2.5 py-1 -ml-2.5 rounded-lg flex w-fit max-w-full items-center gap-2 text-xs font-medium text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-100 light:text-zinc-600 light:hover:bg-slate-100 light:hover:text-zinc-950",
+        isOpen &&
+          "bg-white/5 text-zinc-200 light:bg-slate-100 light:text-zinc-900",
         className
       )}
       {...props}
     >
-      {icon ?? <Brain className="size-5 flex-shrink-0" />}
+      {icon ?? <Brain className="size-4 flex-shrink-0" />}
       {/*
         No `flex-1` here: the caret should sit next to the label rather than
         out at the container edge. The label still shrinks and truncates when
@@ -115,11 +117,13 @@ export function ChainOfThoughtHeader({
         {children ?? "Thoughts"}
       </span>
       {trailing && (
-        <span className="flex-shrink-0 tabular-nums">{trailing}</span>
+        <span className="flex-shrink-0 tabular-nums text-zinc-400 light:text-zinc-500">
+          {trailing}
+        </span>
       )}
       <CaretRight
         className={cn(
-          "size-3 flex-shrink-0 transition-transform",
+          "size-3 flex-shrink-0 transition-transform duration-150",
           isOpen ? "rotate-90" : "rotate-0"
         )}
       />
@@ -205,7 +209,7 @@ export function ChainOfThoughtContent({ className, children, ...props }) {
         setIsPresent(false);
       }}
       className={cn(
-        "mt-2 space-y-3",
+        "mt-1.5 space-y-3 rounded-xl border border-white/10 light:border-slate-200 bg-zinc-950/40 light:bg-slate-50/80 px-3.5 py-3 max-h-[420px] overflow-y-auto",
         "text-zinc-50 outline-none light:text-zinc-950 data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=open]:animate-in",
         className
       )}

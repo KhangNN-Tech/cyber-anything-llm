@@ -206,6 +206,7 @@ const websocket = {
 
         aibitat.introspect = (messageText) => {
           if (!introspection) return; // Dump thoughts when not wanted.
+          aibitat.recordActivityStatus?.(messageText);
           socket.send(
             JSON.stringify({
               type: "statusResponse",

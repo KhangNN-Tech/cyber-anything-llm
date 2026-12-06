@@ -213,7 +213,17 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
     if (history[history.length - 1].role !== "user") return null;
 
     const msgUUID = v4();
-    let token = "";
+    const thinkingPlaceholderUuid = v4();
+    let thinkingPlaceholderRemoved = false;
+    const clearThinkingPlaceholder = () => {
+      if (thinkingPlaceholderRemoved) return;
+      thinkingPlaceholderRemoved = true;
+      eventHandler?.("reportStreamEvent", {
+        type: "removeStatusResponse",
+        uuid: thinkingPlaceholderUuid,
+      });
+    };
+
     let textResponse = "";
     let reasoningText = "";
     const historyMessages = this.buildToolCallMessages(history, functions);
@@ -222,7 +232,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
 
     eventHandler?.("reportStreamEvent", {
       type: "statusResponse",
-      uuid: v4(),
+      uuid: thinkingPlaceholderUuid,
       content: "Agent is thinking...",
     });
 
@@ -232,44 +242,39 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
       const content = chunk.message?.content;
       const reasoningToken = chunk.message?.thinking;
       if (reasoningToken) {
-        if (reasoningText.length === 0) {
-          reasoningText = `Thinking:\n\n${reasoningToken}`;
-          token = reasoningText;
-        } else {
-          reasoningText += reasoningToken;
-          token = reasoningToken;
-        }
-      } else if (content.length > 0) {
-        if (reasoningText.length > 0) {
-          token = `\n\nDone thinking.\n\n${content}`;
-          reasoningText = "";
-        } else {
-          token = content;
-        }
+        clearThinkingPlaceholder();
+        reasoningText += reasoningToken;
+        eventHandler?.("reportStreamEvent", {
+          type: "agentThoughtChunk",
+          uuid: `${msgUUID}:thought`,
+          content: reasoningToken,
+        });
+      } else if (content?.length > 0) {
         textResponse += content;
       }
-
-      eventHandler?.("reportStreamEvent", {
-        type: "statusResponse",
-        uuid: msgUUID,
-        content: token,
-      });
     }
 
+    clearThinkingPlaceholder();
     const call = this.parseFuncCall(textResponse);
-    if (call === null)
-      return { toolCall: null, text: textResponse, uuid: msgUUID }; // failed to parse, so must be regular text response.
+    if (call === null) {
+      if (reasoningText.trim().length > 0) {
+        eventHandler?.("reportStreamEvent", {
+          type: "agentThoughtDone",
+          uuid: `${msgUUID}:thought`,
+        });
+      }
+      return {
+        toolCall: null,
+        text: textResponse,
+        reasoningText,
+        uuid: msgUUID,
+      }; // failed to parse, so must be regular text response.
+    }
 
     const { valid, reason } = this.validFuncCall(call, functions);
     if (!valid) {
       this.providerLog(`Invalid function tool call: ${reason}.`);
-      eventHandler?.("reportStreamEvent", {
-        type: "removeStatusResponse",
-        uuid: msgUUID,
-        content:
-          "The model attempted to make an invalid function call - it was ignored.",
-      });
-      return { toolCall: null, text: null, uuid: msgUUID };
+      return { toolCall: null, text: null, reasoningText, uuid: msgUUID };
     }
 
     const { isDuplicate, reason: duplicateReason } =
@@ -278,21 +283,18 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
       this.providerLog(
         `Cannot call ${call.name} again because ${duplicateReason}.`
       );
-      eventHandler?.("reportStreamEvent", {
-        type: "removeStatusResponse",
-        uuid: msgUUID,
-        content:
-          "The model tried to call a function with the same arguments as a previous call - it was ignored.",
-      });
-      return { toolCall: null, text: null, uuid: msgUUID };
+      return { toolCall: null, text: null, reasoningText, uuid: msgUUID };
     }
 
     eventHandler?.("reportStreamEvent", {
       uuid: `${msgUUID}:tool_call_invocation`,
       type: "toolCallInvocation",
+      toolName: call.name,
+      argumentsText: JSON.stringify(call.arguments),
+      status: "preparing",
       content: `Parsed Tool Call: ${call.name}(${JSON.stringify(call.arguments)})`,
     });
-    return { toolCall: call, text: null, uuid: msgUUID };
+    return { toolCall: call, text: null, reasoningText, uuid: msgUUID };
   }
 
   /**
@@ -353,10 +355,17 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
 
         if (chunk.message.tool_calls?.length > 0) {
           toolCalls = chunk.message.tool_calls;
+          const rawArgs =
+            typeof toolCalls[0].function.arguments === "string"
+              ? toolCalls[0].function.arguments
+              : JSON.stringify(toolCalls[0].function.arguments);
           eventHandler?.("reportStreamEvent", {
             uuid: `${msgUUID}:tool_call_invocation`,
             type: "toolCallInvocation",
-            content: `Tool Call: ${toolCalls[0].function.name}(${JSON.stringify(toolCalls[0].function.arguments)})`,
+            toolName: toolCalls[0].function.name,
+            argumentsText: rawArgs,
+            status: "preparing",
+            content: `Tool Call: ${toolCalls[0].function.name}(${rawArgs})`,
           });
         }
       }
@@ -390,10 +399,12 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
     // eslint-disable-next-line
     try {
       let completion = { content: "" };
+      let streamReasoning = "";
       if (functions.length > 0) {
         const {
           toolCall,
           text,
+          reasoningText = "",
           uuid: msgUUID,
         } = await this.streamingFunctionCall(
           messages,
@@ -401,6 +412,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
           this.#handleFunctionCallStream.bind(this),
           eventHandler
         );
+        streamReasoning = reasoningText;
 
         if (toolCall !== null) {
           this.providerLog(`Valid tool call found - running ${toolCall.name}.`);
@@ -413,6 +425,8 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
               name: toolCall.name,
               arguments: toolCall.arguments,
             },
+            reasoningText: streamReasoning,
+            uuid: msgUUID,
             cost: 0,
           };
         }
@@ -423,36 +437,20 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
           );
           completion.content = text;
           eventHandler?.("reportStreamEvent", {
-            type: "removeStatusResponse",
-            uuid: msgUUID,
-            content: "No tool call found in the response",
-          });
-          eventHandler?.("reportStreamEvent", {
-            type: "statusResponse",
-            uuid: v4(),
-            content: "Done thinking.",
-          });
-          eventHandler?.("reportStreamEvent", {
             type: "fullTextResponse",
-            uuid: v4(),
+            uuid: msgUUID || v4(),
             content: text,
           });
         }
       }
 
       if (!completion?.content) {
-        eventHandler?.("reportStreamEvent", {
-          type: "statusResponse",
-          uuid: v4(),
-          content: "Done thinking.",
-        });
         this.providerLog(
           "Will assume chat completion without tool call inputs."
         );
         const msgUUID = v4();
         completion = { content: "" };
         let reasoningText = "";
-        let token = "";
         const stream = await this.#handleFunctionCallStream({
           messages: this.cleanMsgs(messages),
         });
@@ -464,27 +462,27 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
           const content = chunk.message?.content;
           const reasoningToken = chunk.message?.thinking;
           if (reasoningToken) {
-            if (reasoningText.length === 0) {
-              reasoningText = `<think>${reasoningToken}`;
-              token = `<think>${reasoningToken}`;
-            } else {
-              reasoningText += reasoningToken;
-              token = reasoningToken;
-            }
-          } else if (content.length > 0) {
-            if (reasoningText.length > 0) {
-              token = `</think>${content}`;
-              reasoningText = "";
-            } else {
-              token = content;
-            }
+            reasoningText += reasoningToken;
+            eventHandler?.("reportStreamEvent", {
+              type: "agentThoughtChunk",
+              uuid: `${msgUUID}:thought`,
+              content: reasoningToken,
+            });
+          } else if (content?.length > 0) {
+            completion.content += content;
+            eventHandler?.("reportStreamEvent", {
+              type: "textResponseChunk",
+              uuid: msgUUID,
+              content,
+            });
           }
+        }
 
-          completion.content += token;
+        if (reasoningText.trim().length > 0) {
+          streamReasoning = reasoningText;
           eventHandler?.("reportStreamEvent", {
-            type: "textResponseChunk",
-            uuid: msgUUID,
-            content: token,
+            type: "agentThoughtDone",
+            uuid: `${msgUUID}:thought`,
           });
         }
       }
@@ -492,6 +490,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
       this.deduplicator.reset("runs");
       return {
         textResponse: completion.content,
+        reasoningText: streamReasoning,
         cost: 0,
       };
     } catch (error) {

@@ -59,6 +59,13 @@ export function agentEventLoadingState(data) {
 // replays the send, so the citations event can land before its message exists in history.
 // Buffer by uuid (module scope survives the remount) and attach when the message appears.
 const bufferedCitations = new Map();
+function parseToolNameFromContent(content = "") {
+  const match = String(content).match(
+    /(?:Assembling Tool Call|Parsed Tool Call|Tool Call):\s*([^\s(]+)/
+  );
+  return match?.[1] || "tool";
+}
+
 function takeBufferedCitations(uuid) {
   if (!uuid || !bufferedCitations.has(uuid)) return [];
   const citations = bufferedCitations.get(uuid);
@@ -223,6 +230,167 @@ export default function handleSocketResponse(socket, event, setChatHistory) {
         return next;
       }
 
+      if (data.content.type === "agentThoughtChunk") {
+        const { uuid, content } = data.content;
+        if (!uuid || !content) return prev;
+        const exists = prev.some((msg) => msg.uuid === uuid);
+        if (exists) {
+          return prev.map((msg) =>
+            msg.uuid === uuid
+              ? {
+                  ...msg,
+                  type: "thoughtChain",
+                  kind: "thought",
+                  content: (msg.content || "") + content,
+                  thinkingActive: true,
+                  animate: true,
+                  closed: false,
+                }
+              : msg
+          );
+        }
+        return [
+          ...prev.filter((msg) => !!msg.content),
+          {
+            uuid,
+            type: "thoughtChain",
+            kind: "thought",
+            content,
+            role: "assistant",
+            sources: [],
+            closed: false,
+            error: null,
+            animate: true,
+            pending: false,
+            thinkingActive: true,
+            startedAt: Date.now(),
+            metrics: {},
+          },
+        ];
+      }
+
+      if (data.content.type === "agentThoughtDone") {
+        const { uuid, durationMs } = data.content;
+        if (!uuid) return prev;
+        return prev.map((msg) =>
+          msg.uuid === uuid
+            ? {
+                ...msg,
+                thinkingActive: false,
+                closed: true,
+                animate: false,
+                ...(durationMs != null ? { durationMs } : {}),
+              }
+            : msg
+        );
+      }
+
+      if (data.content.type === "toolCallInvocation") {
+        const { uuid, content, toolName, argumentsText, status } = data.content;
+        if (!uuid) return prev;
+        const resolvedName = toolName || parseToolNameFromContent(content);
+        const exists = prev.some((msg) => msg.uuid === uuid);
+        if (exists) {
+          return prev.map((msg) =>
+            msg.uuid === uuid
+              ? {
+                  ...msg,
+                  type: "toolCallInvocation",
+                  kind: "tool",
+                  toolName: resolvedName || msg.toolName,
+                  argumentsText: argumentsText ?? msg.argumentsText ?? null,
+                  status: status || msg.status || "preparing",
+                  content: content || msg.content,
+                }
+              : msg
+          );
+        }
+        return [
+          ...prev.filter((msg) => !!msg.content),
+          {
+            uuid,
+            type: "toolCallInvocation",
+            kind: "tool",
+            toolName: resolvedName,
+            argumentsText: argumentsText ?? null,
+            arguments: null,
+            status: status || "preparing",
+            content: content || `Preparing ${resolvedName}...`,
+            role: "assistant",
+            sources: [],
+            closed: false,
+            error: null,
+            animate: true,
+            pending: false,
+            startedAt: Date.now(),
+            metrics: {},
+          },
+        ];
+      }
+
+      if (data.content.type === "toolCallStatus") {
+        const {
+          uuid,
+          toolName,
+          caller,
+          arguments: args,
+          status,
+          startedAt,
+          durationMs,
+          resultPreview,
+          error,
+        } = data.content;
+        if (!uuid) return prev;
+        const exists = prev.some((msg) => msg.uuid === uuid);
+        const isTerminal = status === "complete" || status === "error";
+        if (exists) {
+          return prev.map((msg) =>
+            msg.uuid === uuid
+              ? {
+                  ...msg,
+                  type: "toolCallInvocation",
+                  kind: "tool",
+                  toolName: toolName ?? msg.toolName,
+                  caller: caller ?? msg.caller,
+                  arguments: args !== undefined ? args : msg.arguments,
+                  status,
+                  startedAt: startedAt ?? msg.startedAt ?? Date.now(),
+                  durationMs: durationMs ?? msg.durationMs ?? null,
+                  resultPreview: resultPreview ?? msg.resultPreview ?? null,
+                  error: error ?? null,
+                  closed: isTerminal,
+                  animate: !isTerminal,
+                  content: msg.content || `Using ${toolName || "tool"}`,
+                }
+              : msg
+          );
+        }
+        return [
+          ...prev.filter((msg) => !!msg.content),
+          {
+            uuid,
+            type: "toolCallInvocation",
+            kind: "tool",
+            toolName: toolName || "tool",
+            caller: caller || "agent",
+            arguments: args !== undefined ? args : null,
+            argumentsText: null,
+            status,
+            startedAt: startedAt ?? Date.now(),
+            durationMs: durationMs ?? null,
+            resultPreview: resultPreview ?? null,
+            error: error ?? null,
+            content: `Using ${toolName || "tool"}`,
+            role: "assistant",
+            sources: [],
+            closed: isTerminal,
+            animate: !isTerminal,
+            pending: false,
+            metrics: {},
+          },
+        ];
+      }
+
       const knownMessage = data.content.uuid
         ? prev.find((msg) => msg.uuid === data.content.uuid)
         : null;
@@ -287,17 +455,6 @@ export default function handleSocketResponse(socket, event, setChatHistory) {
         ];
       } else {
         const { type, content, uuid } = data.content;
-        // For tool call invocations, we need to update the existing message entirely since it is accumulated
-        // and we dont know if the function will have arguments or not while streaming - so replace the existing message entirely
-        if (type === "toolCallInvocation") {
-          const knownMessage = prev.find((msg) => msg.uuid === uuid);
-          if (!knownMessage)
-            return [...prev, { uuid, type: "toolCallInvocation", content }]; // If the message is not known, add it to the end of the list
-          return [
-            ...prev.filter((msg) => msg.uuid !== uuid),
-            { ...knownMessage, content },
-          ]; // If the message is known, replace it with the new content
-        }
 
         if (type === "usageMetrics") {
           if (!data.content.metrics) return prev;

@@ -1385,7 +1385,20 @@ const TRANSLATIONS = {
       "description": "您即将退出此对话，这将阻止模型生成回复，并且无法恢复。",
       "cancel": "取消",
       "confirm": "继续"
-    }
+    },
+    "thinking_step": null,
+    "using_tool": null,
+    "used_tools_one": null,
+    "used_tools_other": null,
+    "thought_for_with_tools_one": null,
+    "thought_for_with_tools_other": null,
+    "tool_preparing": null,
+    "tool_running": null,
+    "tool_done": null,
+    "tool_failed": null,
+    "tool_input": null,
+    "tool_output": null,
+    "tool_error": null
   },
   "profile_settings": {
     "edit_account": "编辑帐户",

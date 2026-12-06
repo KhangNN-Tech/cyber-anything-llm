@@ -194,7 +194,7 @@ async function anthropicTooledStream(
     );
     provider?.watchTokenLimit?.(response);
 
-    const result = { functionCall: null, textResponse: "" };
+    const result = { functionCall: null, textResponse: "", reasoningText: "" };
     const usage = { input_tokens: 0, output_tokens: 0 };
 
     for await (const chunk of response) {
@@ -207,6 +207,18 @@ async function anthropicTooledStream(
       }
 
       if (chunk.type === "content_block_start") {
+        if (chunk.content_block.type === "thinking") {
+          const initialThinking = chunk.content_block.thinking || "";
+          if (initialThinking) {
+            result.reasoningText += initialThinking;
+            eventHandler?.("reportStreamEvent", {
+              type: "agentThoughtChunk",
+              uuid: `${msgUUID}:thought`,
+              content: initialThinking,
+            });
+          }
+        }
+
         if (chunk.content_block.type === "text") {
           result.textResponse += chunk.content_block.text;
           eventHandler?.("reportStreamEvent", {
@@ -225,12 +237,24 @@ async function anthropicTooledStream(
           eventHandler?.("reportStreamEvent", {
             type: "toolCallInvocation",
             uuid: `${msgUUID}:tool_call_invocation`,
+            toolName: result.functionCall.name,
+            argumentsText: result.functionCall.arguments,
+            status: "preparing",
             content: `Assembling Tool Call: ${result.functionCall.name}(${result.functionCall.arguments})`,
           });
         }
       }
 
       if (chunk.type === "content_block_delta") {
+        if (chunk.delta.type === "thinking_delta" && chunk.delta.thinking) {
+          result.reasoningText += chunk.delta.thinking;
+          eventHandler?.("reportStreamEvent", {
+            type: "agentThoughtChunk",
+            uuid: `${msgUUID}:thought`,
+            content: chunk.delta.thinking,
+          });
+        }
+
         if (chunk.delta.type === "text_delta") {
           result.textResponse += chunk.delta.text;
           eventHandler?.("reportStreamEvent", {
@@ -245,6 +269,9 @@ async function anthropicTooledStream(
           eventHandler?.("reportStreamEvent", {
             type: "toolCallInvocation",
             uuid: `${msgUUID}:tool_call_invocation`,
+            toolName: result.functionCall.name,
+            argumentsText: result.functionCall.arguments,
+            status: "preparing",
             content: `Assembling Tool Call: ${result.functionCall.name}(${result.functionCall.arguments})`,
           });
         }
@@ -272,6 +299,7 @@ async function anthropicTooledStream(
       });
       return {
         textResponse: result.textResponse,
+        reasoningText: result.reasoningText,
         functionCall: {
           name: result.functionCall.name,
           arguments: result.functionCall.arguments,
@@ -284,6 +312,7 @@ async function anthropicTooledStream(
 
     return {
       textResponse: result.textResponse,
+      reasoningText: result.reasoningText,
       functionCall: null,
       cost: 0,
       uuid: msgUUID,
@@ -341,6 +370,11 @@ async function anthropicTooledComplete(
     if (provider?.recordUsage && response.usage)
       provider.recordUsage(response.usage);
 
+    const thinkingText = response.content
+      .filter((res) => res.type === "thinking" && res.thinking)
+      .map((res) => res.thinking)
+      .join("\n\n");
+
     if (response.stop_reason === "tool_use") {
       const toolCall = response.content.find((res) => res.type === "tool_use");
       let thought = response.content.find((res) => res.type === "text");
@@ -365,6 +399,7 @@ async function anthropicTooledComplete(
 
       return {
         result: null,
+        reasoningText: thinkingText,
         functionCall: {
           name: toolCall.name,
           arguments: toolCall.input,
@@ -379,6 +414,7 @@ async function anthropicTooledComplete(
       textResponse:
         completion?.text ??
         "The model failed to complete the task and return back a valid response.",
+      reasoningText: thinkingText,
       cost: 0,
       usage: provider?.getUsage ? provider.getUsage() : null,
     };
