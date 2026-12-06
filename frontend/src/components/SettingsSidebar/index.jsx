@@ -515,9 +515,26 @@ function HoldToReveal({ children, holdForMs = 3_000 }) {
 function AppVersion() {
   const { version, isLoading } = useAppVersion();
   if (isLoading || !version) return null;
+
+  const isDesktop =
+    typeof window !== "undefined" &&
+    typeof window.cyberDesktop?.openUpdates === "function";
+
+  if (isDesktop) {
+    return (
+      <button
+        type="button"
+        onClick={() => window.cyberDesktop.openUpdates()}
+        className="text-left text-theme-text-secondary light:opacity-80 opacity-60 hover:opacity-100 text-xs mx-3 underline-offset-2 hover:underline"
+      >
+        v{version} — Updates
+      </button>
+    );
+  }
+
   return (
     <Link
-      to={`https://github.com/Mintplex-Labs/anything-llm/releases/tag/v${version}`}
+      to={`https://github.com/KhangNN-Tech/cyber-anything-llm/releases/tag/v${version}`}
       target="_blank"
       rel="noreferrer"
       className="text-theme-text-secondary light:opacity-80 opacity-50 text-xs mx-3"

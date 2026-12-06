@@ -42,14 +42,15 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
-      - name: Build macOS Runtime Archive & latest.json
+      - name: Build macOS Layered Runtime & latest.json
         env:
           GITHUB_REPO: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUPPETEER_SKIP_DOWNLOAD: "true"
         run: |
           chmod +x scripts/build-mac-runtime.sh scripts/build-mac-dmg.sh
-          ./scripts/build-mac-runtime.sh "${{ steps.meta.outputs.version }}"
+          PREV_URL="https://github.com/${{ github.repository }}/releases/latest/download/latest.json"
+          ./scripts/build-mac-runtime.sh "${{ steps.meta.outputs.version }}" --prev-manifest "${PREV_URL}"
 
       - name: Build Thin .dmg Installer
         run: |
@@ -63,5 +64,5 @@ jobs:
           generate_release_notes: true
           files: |
             dist/mac/CyberAnythingLLM.dmg
-            dist/mac/runtime-darwin-arm64.tar.gz
             dist/mac/latest.json
+            dist/mac/layer-*.tar.gz

@@ -9,6 +9,18 @@ enum AppConfig {
         URL(string: "https://github.com/\(githubRepo)/releases/latest/download/latest.json")!
     }
 
+    static var releasesAPIURL: URL {
+        URL(string: "https://api.github.com/repos/\(githubRepo)/releases?per_page=20")!
+    }
+
+    static var releasesPageURL: URL {
+        URL(string: "https://github.com/\(githubRepo)/releases")!
+    }
+
+    static var currentAppVersion: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.0.0"
+    }
+
     static var manifestURL: URL {
         if let custom = UserDefaults.standard.string(forKey: "CustomManifestURL"),
            !custom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -71,9 +83,25 @@ enum AppConfig {
         currentRuntimeDir.appendingPathComponent("version.txt", isDirectory: false)
     }
 
+    static var installedManifestFile: URL {
+        currentRuntimeDir.appendingPathComponent("manifest.json", isDirectory: false)
+    }
+
+    static var cacheDir: URL {
+        appSupportDir.appendingPathComponent("cache", isDirectory: true)
+    }
+
+    static var releasesCacheFile: URL {
+        cacheDir.appendingPathComponent("releases-cache.json", isDirectory: false)
+    }
+
+    static var dbBackupsDir: URL {
+        appSupportDir.appendingPathComponent("backups", isDirectory: true)
+    }
+
     static func ensureDirectories() throws {
         let fm = FileManager.default
-        for dir in [appSupportDir, runtimeDir, storageDir, envDir, logsDir] {
+        for dir in [appSupportDir, runtimeDir, storageDir, envDir, logsDir, cacheDir, dbBackupsDir] {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
     }

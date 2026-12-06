@@ -6,13 +6,14 @@ struct ContentView: View {
     @ObservedObject var runtimeManager: RuntimeManager
     @ObservedObject var processManager: ProcessManager
     @Binding var reloadTrigger: UUID
+    @Binding var showUpdatesSheet: Bool
 
     var body: some View {
         ZStack {
             Color(nsColor: NSColor(red: 0.08, green: 0.09, blue: 0.11, alpha: 1.0))
                 .ignoresSafeArea()
 
-            if !runtimeManager.isInstalled || runtimeManager.isBusy {
+            if !runtimeManager.isInstalled || (runtimeManager.isBusy && !showUpdatesSheet) {
                 setupView
             } else if let err = processManager.startError {
                 errorView(err)
@@ -21,13 +22,46 @@ struct ContentView: View {
                     if let update = runtimeManager.availableUpdate {
                         updateBanner(update)
                     }
-                    WebViewContainer(url: processManager.appURL, reloadTrigger: $reloadTrigger)
+                    WebViewContainer(
+                        url: processManager.appURL,
+                        reloadTrigger: $reloadTrigger,
+                        onOpenUpdates: { showUpdatesSheet = true }
+                    )
                 }
             } else {
                 startingView
             }
         }
         .frame(minWidth: 1024, minHeight: 700)
+        .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    showUpdatesSheet = true
+                } label: {
+                    HStack(spacing: 6) {
+                        if runtimeManager.availableUpdate != nil {
+                            Circle()
+                                .fill(Color.cyan)
+                                .frame(width: 7, height: 7)
+                        }
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 11, weight: .medium))
+                        Text(runtimeManager.installedVersion.map { "v\($0)" } ?? "Updates")
+                            .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    }
+                    .padding(.horizontal, 6)
+                }
+                .help("Check for updates and view releases (⌘U)")
+            }
+        }
+        .sheet(isPresented: $showUpdatesSheet) {
+            UpdatesView(
+                runtimeManager: runtimeManager,
+                processManager: processManager,
+                reloadTrigger: $reloadTrigger,
+                onClose: { showUpdatesSheet = false }
+            )
+        }
         .task {
             await bootstrap()
         }
@@ -141,10 +175,22 @@ struct ContentView: View {
         HStack {
             Image(systemName: "arrow.down.circle.fill")
                 .foregroundStyle(.cyan)
-            Text("New runtime update available: v\(update.version)")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.white)
+            if let plan = runtimeManager.availableUpdatePlan, !plan.isLegacyFullArchive {
+                Text("Update available: v\(update.version) — \(ByteFormat.string(plan.totalDownloadBytes)) patch")
+                    .font(.system(size: 12, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.white)
+            } else {
+                Text("New runtime update available: v\(update.version)")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white)
+            }
             Spacer()
+            Button("Details") {
+                showUpdatesSheet = true
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+
             Button("Update Now") {
                 Task { await performUpdate(update) }
             }
@@ -153,6 +199,7 @@ struct ContentView: View {
 
             Button("Later") {
                 runtimeManager.availableUpdate = nil
+                runtimeManager.availableUpdatePlan = nil
             }
             .buttonStyle(.plain)
             .font(.system(size: 12))
@@ -173,10 +220,15 @@ struct ContentView: View {
 
     private func installOnlineAndStart() async {
         do {
-            try await runtimeManager.installFromManifest {
-                await processManager.stopServices()
-            }
-            await processManager.startServices()
+            try await runtimeManager.installFromManifest(
+                beforeSwap: {
+                    await processManager.stopServices()
+                },
+                afterSwap: {
+                    await processManager.startServices()
+                    return processManager.isRunning
+                }
+            )
             reloadTrigger = UUID()
         } catch {
             runtimeManager.errorMessage = error.localizedDescription
@@ -185,14 +237,22 @@ struct ContentView: View {
 
     private func performUpdate(_ manifest: RuntimeManifest) async {
         do {
-            try await runtimeManager.installFromManifest(manifest) {
-                await processManager.stopServices()
-            }
-            await processManager.startServices()
+            try await runtimeManager.installFromManifest(
+                manifest,
+                beforeSwap: {
+                    await processManager.stopServices()
+                },
+                afterSwap: {
+                    await processManager.startServices()
+                    return processManager.isRunning
+                }
+            )
             reloadTrigger = UUID()
         } catch {
             runtimeManager.errorMessage = error.localizedDescription
-            await processManager.startServices()
+            if !processManager.isRunning {
+                await processManager.startServices()
+            }
         }
     }
 

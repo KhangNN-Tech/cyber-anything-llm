@@ -5,15 +5,29 @@ import AppKit
 struct WebViewContainer: NSViewRepresentable {
     let url: URL
     @Binding var reloadTrigger: UUID
+    var onOpenUpdates: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(baseURL: url)
+        Coordinator(baseURL: url, onOpenUpdates: onOpenUpdates)
     }
 
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+
+        let bridgeScript = """
+        window.cyberDesktop = {
+          isDesktop: true,
+          openUpdates: function() {
+            window.webkit.messageHandlers.cyberDesktop.postMessage({ action: 'openUpdates' });
+          }
+        };
+        """
+        config.userContentController.addUserScript(
+            WKUserScript(source: bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        )
+        config.userContentController.add(context.coordinator, name: "cyberDesktop")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.uiDelegate = context.coordinator
@@ -34,13 +48,26 @@ struct WebViewContainer: NSViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
         let baseURL: URL
+        let onOpenUpdates: (() -> Void)?
         var lastReloadTrigger: UUID = UUID()
         weak var webView: WKWebView?
 
-        init(baseURL: URL) {
+        init(baseURL: URL, onOpenUpdates: (() -> Void)?) {
             self.baseURL = baseURL
+            self.onOpenUpdates = onOpenUpdates
+        }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "cyberDesktop",
+                  let dict = message.body as? [String: Any],
+                  let action = dict["action"] as? String else { return }
+            if action == "openUpdates" {
+                DispatchQueue.main.async { [weak self] in
+                    self?.onOpenUpdates?()
+                }
+            }
         }
 
         func webView(

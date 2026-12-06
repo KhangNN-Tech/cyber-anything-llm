@@ -24,13 +24,15 @@ struct CyberAnythingLLMApp: App {
     @StateObject private var runtimeManager = RuntimeManager()
     @StateObject private var processManager = ProcessManager()
     @State private var reloadTrigger = UUID()
+    @State private var showUpdatesSheet = false
 
     var body: some Scene {
         WindowGroup("Cyber AnythingLLM") {
             ContentView(
                 runtimeManager: runtimeManager,
                 processManager: processManager,
-                reloadTrigger: $reloadTrigger
+                reloadTrigger: $reloadTrigger,
+                showUpdatesSheet: $showUpdatesSheet
             )
             .onAppear {
                 appDelegate.onWillTerminate = { [processManager] in
@@ -40,11 +42,10 @@ struct CyberAnythingLLMApp: App {
         }
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates...") {
-                    Task {
-                        await runtimeManager.checkForUpdates(silent: false)
-                    }
+                Button("Updates & Versions...") {
+                    showUpdatesSheet = true
                 }
+                .keyboardShortcut("u", modifiers: .command)
                 Divider()
                 Button("Open Data Folder") {
                     try? AppConfig.ensureDirectories()
