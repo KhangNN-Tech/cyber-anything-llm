@@ -7,6 +7,7 @@ import { Tooltip } from "react-tooltip";
 import AttachmentManager from "./Attachments";
 import AttachItem from "./AttachItem";
 import ReasoningEffortButton from "./ReasoningEffortButton";
+import WorkspaceModelPicker from "../WorkspaceModelPicker";
 import {
   ATTACHMENTS_PROCESSED_EVENT,
   ATTACHMENTS_PROCESSING_EVENT,
@@ -404,6 +405,10 @@ export default function PromptInput({
                   />
                 </div>
                 <div className="flex gap-x-2 items-center">
+                  <WorkspaceModelPicker
+                    workspaceSlug={workspaceSlug ?? workspace?.slug}
+                    centered={centered}
+                  />
                   <SpeechToText sendCommand={sendCommand} />
                   {isStreaming ? (
                     <StopGenerationButton />

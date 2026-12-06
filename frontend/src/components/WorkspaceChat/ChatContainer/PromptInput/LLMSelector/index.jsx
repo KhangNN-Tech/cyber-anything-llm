@@ -21,6 +21,7 @@ import { withEmbeddedLemonade } from "@/components/LLMSelection/EmbeddedLemonade
 export default function LLMSelectorModal({
   workspaceSlug = null,
   initialProvider = null,
+  className = "h-[388px]",
 }) {
   const { slug: urlSlug } = useParams();
   const slug = urlSlug ?? workspaceSlug;
@@ -126,7 +127,7 @@ export default function LLMSelectorModal({
     return (
       <div
         id="llm-selector-modal"
-        className="w-full h-[388px] flex flex-col items-center justify-center gap-2"
+        className={`w-full ${className} flex flex-col items-center justify-center gap-2`}
       >
         <PreLoader size={12} />
         <p className="text-zinc-400 light:text-slate-500 text-sm">
@@ -137,14 +138,14 @@ export default function LLMSelectorModal({
   }
 
   return (
-    <div id="llm-selector-modal" className="w-full h-[388px] flex">
+    <div id="llm-selector-modal" className={`w-full ${className} flex`}>
       <LLMSelectorSidePanel
         availableProviders={availableProviders}
         selectedLLMProvider={selectedLLMProvider}
         onSearchChange={handleSearch}
         onProviderClick={handleProviderSelection}
       />
-      <div className="w-[60%] h-full p-[18px] flex flex-col gap-2.5">
+      <div className="w-[60%] h-full p-[18px] flex flex-col gap-2.5 overflow-y-auto">
         <div className="flex flex-col gap-[15px]">
           <div className="flex flex-col gap-1.5">
             <p className="text-sm font-medium text-white light:text-slate-800">
