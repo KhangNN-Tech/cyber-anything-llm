@@ -48,7 +48,6 @@ rsync -a \
   --exclude "public" \
   --exclude ".env*" \
   --exclude "__tests__" \
-  --exclude "swagger" \
   "${ROOT_DIR}/server/" "${RUNTIME_DIR}/server/"
 
 cp -R "${ROOT_DIR}/frontend/dist" "${RUNTIME_DIR}/server/public"
